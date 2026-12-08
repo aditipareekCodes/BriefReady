@@ -1,0 +1,30 @@
+@'
+# Secrets
+.env
+.env.*
+!.env.example
+backend/.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Local databases
+*.db
+*.sqlite
+*.sqlite3
+
+# Frontend
+node_modules/
+dist/
+dist-ssr/
+
+# Logs and editor files
+*.log
+.vscode/
+.idea/
+'@ | Set-Content -Encoding utf8 .gitignore
