@@ -30,6 +30,28 @@ import {
   MutualAgreementBadge,
   OriginBadge,
 } from './blueprintBadges';
+import { useI18n, type TranslationKey } from '../../i18n';
+
+const FEEDBACK_ACTION_KEYS: Record<BlueprintFeedbackAction, TranslationKey> = {
+  confirm: 'blueprint.actionConfirm',
+  modify: 'blueprint.actionModify',
+  reject: 'blueprint.actionReject',
+  remove_element: 'blueprint.actionRemoveElement',
+  request_new_screen: 'blueprint.actionRequestNewScreen',
+  request_new_element: 'blueprint.actionRequestNewElement',
+};
+
+const LAYOUT_TYPE_KEYS: Record<BlueprintLayoutType, TranslationKey> = {
+  landing: 'blueprint.layoutLanding',
+  catalog: 'blueprint.layoutCatalog',
+  detail: 'blueprint.layoutDetail',
+  form: 'blueprint.layoutForm',
+  booking: 'blueprint.layoutBooking',
+  checkout: 'blueprint.layoutCheckout',
+  dashboard: 'blueprint.layoutDashboard',
+  workflow: 'blueprint.layoutWorkflow',
+  settings: 'blueprint.layoutSettings',
+};
 
 interface BlueprintPrototypeViewerProps {
   projectName: string;
@@ -63,6 +85,11 @@ export function BlueprintPrototypeViewer({
   onClientFeedbackChange,
   onFreelancerEditScreen,
 }: BlueprintPrototypeViewerProps) {
+  const { t } = useI18n();
+  const feedbackActionLabel = (action: BlueprintFeedbackAction) =>
+    FEEDBACK_ACTION_KEYS[action] ? t(FEEDBACK_ACTION_KEYS[action]) : action;
+  const layoutTypeLabel = (layout: BlueprintLayoutType) =>
+    LAYOUT_TYPE_KEYS[layout] ? t(LAYOUT_TYPE_KEYS[layout]) : layout;
   const [viewport, setViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [activeRoleId, setActiveRoleId] = useState<string>(
     blueprint.userRoles[0]?.id ?? ''
@@ -208,8 +235,8 @@ export function BlueprintPrototypeViewer({
 
   if (!activeScreen) {
     return (
-      <Card padding="lg" className="text-center text-[13.5px] text-[#66708f]">
-        No screens available in this blueprint yet.
+      <Card padding="lg" className="text-center text-[13.5px] text-[#6D6C6B]">
+        {t('blueprint.noScreens')}
       </Card>
     );
   }
@@ -227,8 +254,8 @@ export function BlueprintPrototypeViewer({
               <span className="inline-flex items-center gap-1">
                 <Sparkles className="h-3 w-3" />
                 {blueprint.generationMode === 'gemini'
-                  ? 'Gemini Structured Blueprint'
-                  : 'Deterministic Requirement Blueprint'}
+                  ? t('blueprint.modeGemini')
+                  : t('blueprint.modeDeterministic')}
                 {' · '}v{blueprint.version}
               </span>
             </Badge>
@@ -238,45 +265,45 @@ export function BlueprintPrototypeViewer({
             <button
               type="button"
               onClick={() => setViewport('desktop')}
-              className={`br-glass-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[12px] font-medium border cursor-pointer ${
+              className={`br-glass-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[12px] font-medium border cursor-pointer ${
                 viewport === 'desktop'
-                  ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/20 shadow-[0_4px_12px_rgba(81,72,169,0.22)]'
-                  : 'bg-white/75 text-[#414b70] border-[#d6dbf3] hover:bg-white'
+                  ? 'bg-[#1A1919] text-white border-white/20'
+                  : 'bg-white text-[#4B4947] border-[#D2CECB] hover:bg-white'
               }`}
             >
               <Laptop className="h-3.5 w-3.5" />
-              Desktop
+              {t('blueprint.desktop')}
             </button>
             <button
               type="button"
               onClick={() => setViewport('mobile')}
-              className={`br-glass-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[12px] font-medium border cursor-pointer ${
+              className={`br-glass-btn inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-[12px] font-medium border cursor-pointer ${
                 viewport === 'mobile'
-                  ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/20 shadow-[0_4px_12px_rgba(81,72,169,0.22)]'
-                  : 'bg-white/75 text-[#414b70] border-[#d6dbf3] hover:bg-white'
+                  ? 'bg-[#1A1919] text-white border-white/20'
+                  : 'bg-white text-[#4B4947] border-[#D2CECB] hover:bg-white'
               }`}
             >
               <Smartphone className="h-3.5 w-3.5" />
-              Mobile
+              {t('blueprint.mobile')}
             </button>
           </div>
         </div>
 
         {/* Role Switcher */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#e6e9f7]">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#E5E2DF]">
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#66708f] mr-1">
-              User Role:
+            <span className="text-[11.5px] font-semibold uppercase tracking-wider text-[#6D6C6B] mr-1">
+              {t('blueprint.userRole')}
             </span>
             {blueprint.userRoles.map((role) => (
               <button
                 key={role.id}
                 type="button"
                 onClick={() => handleRoleSwitch(role.id)}
-                className={`br-glass-btn px-3 py-1 rounded-xl text-[12px] font-medium cursor-pointer ${
+                className={`br-glass-btn px-3 py-1 rounded-lg text-[12px] font-medium cursor-pointer ${
                   activeRoleId === role.id
-                    ? 'bg-gradient-to-r from-[#7769d8] to-[#5148a9] text-white font-semibold shadow-[0_4px_12px_rgba(119,105,216,0.28)]'
-                    : 'bg-white/70 border border-[#d6dbf3] text-[#414b70] hover:bg-white'
+                    ? 'bg-[#1A1919] text-white font-semibold'
+                    : 'bg-white border border-[#D2CECB] text-[#4B4947] hover:bg-white'
                 }`}
               >
                 {role.name}
@@ -284,7 +311,7 @@ export function BlueprintPrototypeViewer({
             ))}
           </div>
 
-          <div className="text-[11.5px] text-[#66708f] flex items-center gap-1">
+          <div className="text-[11.5px] text-[#6D6C6B] flex items-center gap-1">
             <AlertTriangle className="h-3.5 w-3.5 text-[#B45309]" />
             <span>{blueprint.disclaimer}</span>
           </div>
@@ -292,10 +319,10 @@ export function BlueprintPrototypeViewer({
 
         {/* User Journeys Quick Player */}
         {roleJourneys.length > 0 && (
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#e6e9f7] text-[12px]">
-            <span className="font-semibold text-[#171b3c] inline-flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#E5E2DF] text-[12px]">
+            <span className="font-semibold text-[#0C0A08] inline-flex items-center gap-1">
               <Play className="h-3 w-3 text-[#18A957]" />
-              Journeys:
+              {t('blueprint.journeys')}
             </span>
             {roleJourneys.map((j) => (
               <div key={j.id} className="flex flex-wrap items-center gap-1">
@@ -306,13 +333,13 @@ export function BlueprintPrototypeViewer({
                       onClick={() => navigateTo(st.screenId)}
                       className={`px-2 py-0.5 rounded-lg border text-[11.5px] cursor-pointer transition-colors ${
                         activeScreen.id === st.screenId
-                          ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/20'
-                          : 'bg-white/75 text-[#414b70] border-[#d6dbf3] hover:border-[#7769d8]'
+                          ? 'bg-[#1A1919] text-white border-white/20'
+                          : 'bg-white text-[#4B4947] border-[#D2CECB] hover:border-[#1A1919]'
                       }`}
                     >
                       {idx + 1}. {st.screenTitle}
                     </button>
-                    {idx < j.steps.length - 1 && <span className="text-[#8a91aa]">→</span>}
+                    {idx < j.steps.length - 1 && <span className="text-[#8E8C8A]">→</span>}
                   </React.Fragment>
                 ))}
               </div>
@@ -326,19 +353,19 @@ export function BlueprintPrototypeViewer({
         {/* Screen Navigation Rail */}
         <Card padding="sm" className="lg:col-span-3 space-y-2">
           <div className="px-2 py-1 flex items-center justify-between">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#66708f]">
-              Screens ({roleScreens.length})
+            <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+              {t('blueprint.screensCount', { count: roleScreens.length })}
             </span>
             {viewerRole === 'client' && onClientFeedbackChange && (
               <button
                 type="button"
                 onClick={() =>
-                  openCustomForm('new_screen', 'request_new_screen', 'New Screen Request')
+                  openCustomForm('new_screen', 'request_new_screen', t('blueprint.newScreenRequest'))
                 }
-                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#5148a9] hover:text-[#7769d8] hover:underline cursor-pointer"
+                className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0C0A08] hover:text-[#0C0A08] hover:underline cursor-pointer"
               >
                 <Plus className="h-3 w-3" />
-                Add Screen
+                {t('blueprint.addScreen')}
               </button>
             )}
           </div>
@@ -352,17 +379,17 @@ export function BlueprintPrototypeViewer({
                   key={sc.id}
                   type="button"
                   onClick={() => navigateTo(sc.id)}
-                  className={`w-full text-left px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${
+                  className={`w-full text-left px-3 py-2.5 rounded-lg border transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/20 shadow-[0_6px_16px_rgba(81,72,169,0.22)]'
-                      : 'bg-white/65 text-[#171b3c] border-[#e6e9f7] hover:bg-white'
+                      ? 'bg-[#1A1919] text-white border-white/20'
+                      : 'bg-white text-[#0C0A08] border-[#E5E2DF] hover:bg-white'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[13px] font-medium truncate">{sc.title}</span>
                     {clientAct ? (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#7769d8] text-white font-semibold uppercase">
-                        {clientAct}
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-[#1A1919] text-white font-semibold uppercase">
+                        {feedbackActionLabel(clientAct)}
                       </span>
                     ) : (
                       <span
@@ -373,22 +400,22 @@ export function BlueprintPrototypeViewer({
                             ? 'bg-[#E6A23C]'
                             : sc.expectationStatus === 'rejected'
                             ? 'bg-[#D9534F]'
-                            : 'bg-[#8a91aa]'
+                            : 'bg-[#A8A4A0]'
                         }`}
                       />
                     )}
                   </div>
                   <div
                     className={`text-[11px] mt-0.5 ${
-                      isSelected ? 'text-[#c3cae8]' : 'text-[#66708f]'
+                      isSelected ? 'text-[#A8A4A0]' : 'text-[#6D6C6B]'
                     }`}
                   >
-                    {sc.layoutType} ·{' '}
+                    {layoutTypeLabel(sc.layoutType)} ·{' '}
                     {sc.origin === 'ai_suggested'
-                      ? 'AI Suggestion'
+                      ? t('blueprint.originAiSuggestionShort')
                       : sc.origin === 'client_requested'
-                      ? 'Client Requested'
-                      : 'Requirement Backed'}
+                      ? t('blueprint.originClientRequested')
+                      : t('blueprint.originRequirementBacked')}
                   </div>
                 </button>
               );
@@ -404,14 +431,14 @@ export function BlueprintPrototypeViewer({
               viewport === 'mobile' ? 'max-w-[400px]' : 'w-full'
             }`}
           >
-            <div className="rounded-t-2xl bg-[#eef1ff]/90 backdrop-blur-md border border-b-0 border-[#d6dbf3] px-3 py-2 flex items-center justify-between gap-2">
+            <div className="rounded-t-xl bg-[#F4F2F0] border border-b-0 border-[#D2CECB] px-3 py-2 flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5">
                 <button
                   type="button"
                   disabled={historyIndex <= 0}
                   onClick={() => setHistoryIndex((i) => Math.max(0, i - 1))}
-                  className="p-1 rounded-lg hover:bg-white disabled:opacity-40 cursor-pointer text-[#171b3c]"
-                  aria-label="Back in prototype"
+                  className="p-1 rounded-lg hover:bg-white disabled:opacity-40 cursor-pointer text-[#0C0A08]"
+                  aria-label={t('blueprint.backInPrototype')}
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                 </button>
@@ -421,22 +448,22 @@ export function BlueprintPrototypeViewer({
                   onClick={() =>
                     setHistoryIndex((i) => Math.min(navHistory.length - 1, i + 1))
                   }
-                  className="p-1 rounded-lg hover:bg-white disabled:opacity-40 cursor-pointer text-[#171b3c]"
-                  aria-label="Forward in prototype"
+                  className="p-1 rounded-lg hover:bg-white disabled:opacity-40 cursor-pointer text-[#0C0A08]"
+                  aria-label={t('blueprint.forwardInPrototype')}
                 >
                   <ArrowRight className="h-3.5 w-3.5" />
                 </button>
               </div>
-              <div className="flex-1 mx-2 px-3 py-1 rounded-lg bg-white/90 border border-[#d6dbf3] text-[11.5px] font-mono text-[#66708f] truncate">
+              <div className="flex-1 mx-2 px-3 py-1 rounded-lg bg-white border border-[#D2CECB] text-[11.5px] font-mono text-[#6D6C6B] truncate">
                 prototype://{projectName.toLowerCase().replace(/[^a-z0-9]+/g, '-')}/{activeScreen.slug}
               </div>
-              <span className="text-[11px] font-medium text-[#66708f]">
-                {viewport === 'mobile' ? 'Mobile 390px' : 'Desktop'}
+              <span className="text-[11px] font-medium text-[#6D6C6B]">
+                {viewport === 'mobile' ? t('blueprint.mobileViewport') : t('blueprint.desktop')}
               </span>
             </div>
 
             {simNotice && (
-              <div className="bg-[#EAF7F0] border-x border-[#d6dbf3] px-4 py-2 text-[12px] font-medium text-[#117A40]">
+              <div className="bg-[#EAF7F0] border-x border-[#D2CECB] px-4 py-2 text-[12px] font-medium text-[#117A40]">
                 {simNotice}
               </div>
             )}
@@ -464,7 +491,7 @@ export function BlueprintPrototypeViewer({
                           targetTitle: el.label,
                           clientAction: 'confirm',
                         });
-                        notifySim(`Confirmed "${el.label}" matches your expectation.`);
+                        notifySim(t('blueprint.elementConfirmedNotice', { label: el.label }));
                       } else {
                         openCustomForm('element', act, el.label, el.id, activeScreen.id);
                       }
@@ -480,13 +507,13 @@ export function BlueprintPrototypeViewer({
               <>
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <div className="text-[13.5px] font-semibold text-[#171b3c]">
-                      Expectation Check: {activeScreen.title}
+                    <div className="text-[13.5px] font-semibold text-[#0C0A08]">
+                      {t('blueprint.expectationCheck', { title: activeScreen.title })}
                     </div>
-                    <p className="text-[12px] text-[#66708f]">
+                    <p className="text-[12px] text-[#6D6C6B]">
                       {activeScreen.origin === 'ai_suggested'
-                        ? 'This screen is an AI suggestion. Confirm if you want it, modify it, or reject it.'
-                        : 'Confirm whether this screen matches what you expect, or describe changes in your own words.'}
+                        ? t('blueprint.aiScreenHint')
+                        : t('blueprint.screenHint')}
                     </p>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
@@ -503,10 +530,10 @@ export function BlueprintPrototypeViewer({
                           targetTitle: activeScreen.title,
                           clientAction: 'confirm',
                         });
-                        notifySim(`Confirmed screen "${activeScreen.title}".`);
+                        notifySim(t('blueprint.screenConfirmedNotice', { title: activeScreen.title }));
                       }}
                     >
-                      Confirm Screen
+                      {t('blueprint.confirmScreen')}
                     </Button>
                     <Button
                       type="button"
@@ -523,7 +550,7 @@ export function BlueprintPrototypeViewer({
                         )
                       }
                     >
-                      Modify Screen
+                      {t('blueprint.modifyScreen')}
                     </Button>
                     <Button
                       type="button"
@@ -540,7 +567,7 @@ export function BlueprintPrototypeViewer({
                         )
                       }
                     >
-                      Reject Screen
+                      {t('blueprint.rejectScreen')}
                     </Button>
                     <Button
                       type="button"
@@ -551,13 +578,13 @@ export function BlueprintPrototypeViewer({
                         openCustomForm(
                           'new_element',
                           'request_new_element',
-                          'Missing Element',
+                          t('blueprint.missingElement'),
                           undefined,
                           activeScreen.id
                         )
                       }
                     >
-                      Request Missing Element
+                      {t('blueprint.requestMissingElement')}
                     </Button>
                   </div>
                 </div>
@@ -566,22 +593,24 @@ export function BlueprintPrototypeViewer({
                 {customTarget && (
                   <form
                     onSubmit={handleSubmitCustomForm}
-                    className="rounded-xl bg-[#f4f6ff]/80 border border-[#d6dbf3] p-4 space-y-3"
+                    className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-4 space-y-3"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-[13px] font-semibold text-[#171b3c]">
+                      <span className="text-[13px] font-semibold text-[#0C0A08]">
                         {customTarget.action === 'request_new_screen'
-                          ? 'Request a Completely New Screen'
+                          ? t('blueprint.requestNewScreenTitle')
                           : customTarget.action === 'request_new_element'
-                          ? `Request Missing Feature on "${activeScreen.title}"`
-                          : `${customTarget.action === 'reject' ? 'Reject' : 'Modify'}: ${customTarget.targetTitle}`}
+                          ? t('blueprint.requestMissingFeatureTitle', { title: activeScreen.title })
+                          : customTarget.action === 'reject'
+                          ? t('blueprint.rejectTarget', { title: customTarget.targetTitle })
+                          : t('blueprint.modifyTarget', { title: customTarget.targetTitle })}
                       </span>
                       <button
                         type="button"
                         onClick={() => setCustomTarget(null)}
-                        className="text-[12px] text-[#66708f] hover:text-[#171b3c] cursor-pointer"
+                        className="text-[12px] text-[#6D6C6B] hover:text-[#0C0A08] cursor-pointer"
                       >
-                        Cancel
+                        {t('common.cancel')}
                       </button>
                     </div>
 
@@ -594,23 +623,23 @@ export function BlueprintPrototypeViewer({
                           onChange={(e) => setCustomTitle(e.target.value)}
                           placeholder={
                             customTarget.targetType === 'new_screen'
-                              ? 'New screen name (e.g., Waitlist & Credits)'
-                              : 'Missing feature/button title'
+                              ? t('blueprint.newScreenNamePlaceholder')
+                              : t('blueprint.missingFeaturePlaceholder')
                           }
-                          className="h-9 px-3 rounded-xl bg-white border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                          className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                           required
                         />
                         {customTarget.targetType === 'new_screen' && (
                           <select
                             value={customLayout}
                             onChange={(e) => setCustomLayout(e.target.value as BlueprintLayoutType)}
-                            className="h-9 px-3 rounded-xl bg-white border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                            className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                           >
-                            <option value="dashboard">Dashboard Layout</option>
-                            <option value="catalog">Catalog / List Layout</option>
-                            <option value="detail">Detail View Layout</option>
-                            <option value="form">Input Form Layout</option>
-                            <option value="workflow">Status / Workflow Layout</option>
+                            <option value="dashboard">{t('blueprint.layoutOptionDashboard')}</option>
+                            <option value="catalog">{t('blueprint.layoutOptionCatalog')}</option>
+                            <option value="detail">{t('blueprint.layoutOptionDetail')}</option>
+                            <option value="form">{t('blueprint.layoutOptionForm')}</option>
+                            <option value="workflow">{t('blueprint.layoutOptionWorkflow')}</option>
                           </select>
                         )}
                       </div>
@@ -621,8 +650,8 @@ export function BlueprintPrototypeViewer({
                         type="text"
                         value={customProposed}
                         onChange={(e) => setCustomProposed(e.target.value)}
-                        placeholder="What would you like changed on this screen/element?"
-                        className="w-full h-9 px-3 rounded-xl bg-white border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                        placeholder={t('blueprint.proposedChangePlaceholder')}
+                        className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                       />
                     )}
 
@@ -630,13 +659,13 @@ export function BlueprintPrototypeViewer({
                       rows={2}
                       value={customExplanation}
                       onChange={(e) => setCustomExplanation(e.target.value)}
-                      placeholder="Explain your expectation in your own words..."
-                      className="w-full p-2.5 rounded-xl bg-white border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                      placeholder={t('blueprint.explanationPlaceholder')}
+                      className="w-full p-2.5 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                     />
 
                     <div className="flex justify-end">
                       <Button type="submit" variant="lime" size="sm">
-                        Save Expectation Note
+                        {t('blueprint.saveExpectationNote')}
                       </Button>
                     </div>
                   </form>
@@ -665,30 +694,30 @@ export function BlueprintPrototypeViewer({
                         setEditingScreen((v) => !v);
                       }}
                     >
-                      {editingScreen ? 'Close Editor' : 'Edit Screen'}
+                      {editingScreen ? t('blueprint.closeEditor') : t('blueprint.editScreen')}
                     </Button>
                   )}
                 </div>
 
                 {activeScreen.sourceQuote && (
-                  <div className="text-[12.5px] text-[#414b70]">
-                    <strong>Verified Source Quote:</strong> &ldquo;{activeScreen.sourceQuote}&rdquo;
+                  <div className="text-[12.5px] text-[#4B4947]">
+                    <strong>{t('blueprint.verifiedSourceQuote')}</strong> &ldquo;{activeScreen.sourceQuote}&rdquo;
                   </div>
                 )}
 
                 {editingScreen && onFreelancerEditScreen && (
-                  <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#d6dbf3] p-3.5 space-y-2.5">
+                  <div className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3.5 space-y-2.5">
                     <input
                       type="text"
                       value={editTitle}
                       onChange={(e) => setEditTitle(e.target.value)}
-                      className="w-full h-9 px-3 rounded-xl bg-white border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                      className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                     />
                     <textarea
                       rows={2}
                       value={editPurpose}
                       onChange={(e) => setEditPurpose(e.target.value)}
-                      className="w-full p-2.5 rounded-xl bg-white border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                      className="w-full p-2.5 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                     />
                     <div className="flex justify-end gap-2">
                       <Button
@@ -702,7 +731,7 @@ export function BlueprintPrototypeViewer({
                           setEditingScreen(false);
                         }}
                       >
-                        Save Freelancer Edit
+                        {t('blueprint.saveFreelancerEdit')}
                       </Button>
                     </div>
                   </div>

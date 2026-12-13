@@ -4,6 +4,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AppShell } from './components/layout/AppShell';
 import { BrandLogo } from './components/ui/BrandLogo';
 import { useAuth } from './hooks/authContext';
+import { useI18n } from './i18n';
 import { AuthProvider } from './hooks/useAuth';
 import { BriefStoreProvider } from './hooks/useBriefStore';
 import { AiAnalysisPage } from './pages/AiAnalysisPage';
@@ -41,15 +42,16 @@ import { VagueWordDecoderPage } from './pages/VagueWordDecoderPage';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isAuthLoading } = useAuth();
+  const { t } = useI18n();
   const location = useLocation();
 
   if (isAuthLoading) {
     return (
-      <div className="min-h-screen br-app-bg flex flex-col items-center justify-center gap-3 text-[#171b3c]">
+      <div className="min-h-screen br-app-bg flex flex-col items-center justify-center gap-3 text-[#0C0A08]">
         <BrandLogo />
-        <div className="flex items-center gap-2 text-[13px] text-[#66708f]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#7769d8]" />
-          <span>Verifying freelancer session...</span>
+        <div className="flex items-center gap-2 text-[13px] text-[#6D6C6B]">
+          <Loader2 className="h-4 w-4 animate-spin text-[#0C0A08]" />
+          <span>{t('app.verifyingSession')}</span>
         </div>
       </div>
     );

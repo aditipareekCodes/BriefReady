@@ -32,6 +32,13 @@ GOOGLE_USERINFO_ENDPOINT = "https://www.googleapis.com/oauth2/v2/userinfo"
 GOOGLE_REVOKE_ENDPOINT = "https://oauth2.googleapis.com/revoke"
 GOOGLE_CALENDAR_EVENTS_URL = "https://www.googleapis.com/calendar/v3/calendars/primary/events"
 GOOGLE_SCOPES = "https://www.googleapis.com/auth/calendar.events https://www.googleapis.com/auth/userinfo.email"
+# Opt-in (incremental consent): read-only Google Meet REST API access to the user's conference records, participants
+# and transcripts. Only requested when the user chooses to import Meet transcripts, never for plain calendar use.
+GOOGLE_MEET_READ_SCOPE = "https://www.googleapis.com/auth/meetings.space.readonly"
+GOOGLE_MEET_TRANSCRIPT_SCOPES = f"{GOOGLE_SCOPES} {GOOGLE_MEET_READ_SCOPE}"
+AUTH_FEATURE_CALENDAR = "calendar"
+AUTH_FEATURE_MEET_TRANSCRIPTS = "meet_transcripts"
+AUTH_FEATURES = {AUTH_FEATURE_CALENDAR, AUTH_FEATURE_MEET_TRANSCRIPTS}
 
 
 def _uid(prefix: str) -> str:
@@ -89,6 +96,21 @@ def _has_calendar_scope(scopes_str: Optional[str]) -> bool:
             {
                 "https://www.googleapis.com/auth/calendar.events",
                 "https://www.googleapis.com/auth/calendar",
+            }
+        )
+    )
+
+
+def has_meet_transcript_scope(scopes_str: Optional[str]) -> bool:
+    """True when the stored grant includes read access to Google Meet conference records / transcripts."""
+    if not scopes_str:
+        return False
+    tokens = set(scopes_str.split())
+    return bool(
+        tokens.intersection(
+            {
+                GOOGLE_MEET_READ_SCOPE,
+                "https://www.googleapis.com/auth/meetings.space.created",
             }
         )
     )
@@ -226,6 +248,7 @@ class GoogleCalendarService:
             status="connected",
             redirect_uri=self.settings.google_redirect_uri,
             message=f"Connected to Google Calendar & Meet as {conn.google_email or 'authorized account'}.",
+            meet_transcripts_granted=has_meet_transcript_scope(conn.scopes),
         )
 
     def create_auth_url(
@@ -234,7 +257,10 @@ class GoogleCalendarService:
         *,
         freelancer_id: str,
         redirect_after: Optional[str] = None,
+        feature: str = AUTH_FEATURE_CALENDAR,
     ) -> tuple[str, str]:
+        if feature not in AUTH_FEATURES:
+            raise BriefReadyError("Unknown Google authorization feature.", status_code=422, code="google_auth_feature_invalid")
         if not self.settings.is_google_oauth_configured:
             raise BriefReadyError(
                 "Google Calendar integration requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env.",
@@ -260,12 +286,20 @@ class GoogleCalendarService:
             "client_id": self.settings.google_client_id.strip(),
             "redirect_uri": self.settings.google_redirect_uri.strip(),
             "response_type": "code",
-            "scope": GOOGLE_SCOPES,
+            # Calendar users are only asked for calendar scopes. The Meet transcript scope is requested on top of
+            # them (incremental consent, include_granted_scopes) only when the user opts into transcript import.
+            "scope": GOOGLE_MEET_TRANSCRIPT_SCOPES if feature == AUTH_FEATURE_MEET_TRANSCRIPTS else GOOGLE_SCOPES,
             "access_type": "offline",
             "prompt": "consent select_account",
             "include_granted_scopes": "true",
             "state": state_token,
         }
+        if feature == AUTH_FEATURE_MEET_TRANSCRIPTS:
+            existing = db.scalars(
+                select(GoogleOAuthConnectionRecord).where(GoogleOAuthConnectionRecord.freelancer_id == freelancer_id)
+            ).first()
+            if existing is not None and existing.google_email:
+                params["login_hint"] = existing.google_email
         return f"{GOOGLE_AUTH_ENDPOINT}?{urlencode(params)}", state_token
 
     def complete_oauth_callback(
@@ -460,9 +494,20 @@ class GoogleCalendarService:
                 code="google_calendar_scope_missing",
             )
 
+        return self._access_token_for(db, conn)
+
+    def _access_token_for(
+        self,
+        db: Session,
+        conn: GoogleOAuthConnectionRecord,
+        *,
+        force_refresh: bool = False,
+        reauth_status: int = 401,
+    ) -> str:
+        """Return a usable access token for ``conn``, refreshing it when expired (or when forced after a 401)."""
         now = _now_dt()
-        needs_refresh = False
-        if conn.token_expires_at:
+        needs_refresh = force_refresh
+        if conn.token_expires_at and not needs_refresh:
             try:
                 needs_refresh = _parse_iso(conn.token_expires_at) <= now
             except ValueError:
@@ -476,7 +521,7 @@ class GoogleCalendarService:
             db.commit()
             raise BriefReadyError(
                 "Google session expired and no refresh token is available. Please reconnect Google Calendar.",
-                status_code=401,
+                status_code=reauth_status,
                 code="google_reauth_required",
             )
 
@@ -496,7 +541,7 @@ class GoogleCalendarService:
             db.commit()
             raise BriefReadyError(
                 "Unable to refresh Google OAuth access token. Please reconnect Google Calendar.",
-                status_code=401,
+                status_code=reauth_status,
                 code="google_refresh_failed",
             )
 
@@ -516,6 +561,35 @@ class GoogleCalendarService:
         conn.updated_at = _iso(now)
         db.commit()
         return new_access
+
+    def get_meet_access_token(self, db: Session, freelancer_id: str, *, force_refresh: bool = False) -> str:
+        """
+        Access token for read-only Google Meet REST API calls. Requires the opt-in Meet transcript scope.
+        Re-authentication problems answer 409 (not 401) so the BriefReady session itself is never ended.
+        """
+        if not self.settings.is_google_oauth_configured:
+            raise BriefReadyError(
+                "Google integration requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env.",
+                status_code=503,
+                code="google_oauth_not_configured",
+            )
+        conn = db.scalars(
+            select(GoogleOAuthConnectionRecord).where(GoogleOAuthConnectionRecord.freelancer_id == freelancer_id)
+        ).first()
+        if conn is None or conn.status != "connected":
+            raise BriefReadyError(
+                "Connect your Google account before importing Google Meet transcripts.",
+                status_code=400,
+                code="google_not_connected",
+            )
+        if not has_meet_transcript_scope(conn.scopes):
+            raise BriefReadyError(
+                "Google Meet transcript access has not been granted yet. Choose 'Allow transcript access' and "
+                "approve the Google Meet permission on Google's consent screen.",
+                status_code=403,
+                code="google_meet_scope_missing",
+            )
+        return self._access_token_for(db, conn, force_refresh=force_refresh, reauth_status=409)
 
     def _build_event_description(
         self,

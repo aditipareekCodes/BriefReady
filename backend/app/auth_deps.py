@@ -43,17 +43,17 @@ def get_current_session(
     if _parse_iso(session.expires_at) <= now:
         session.revoked_at = _iso(now)
         db.commit()
-        raise AuthenticationError("Your session has expired. Please sign in again.")
+        raise AuthenticationError("Your session has expired. Please sign in again.", code="session_expired")
 
     # CSRF protection for state-changing requests authenticated by HTTP-only cookie
     if request.method.upper() in {"POST", "PUT", "PATCH", "DELETE"}:
         csrf_header = (request.headers.get("x-csrf-token") or "").strip()
         if not csrf_header or not hmac.compare_digest(csrf_header, session.csrf_token):
-            raise AuthorizationError("Invalid or missing CSRF verification token.")
+            raise AuthorizationError("Invalid or missing CSRF verification token.", code="csrf_invalid")
 
     freelancer = db.get(FreelancerRecord, session.freelancer_id)
     if freelancer is None or not freelancer.is_active:
-        raise AuthenticationError("Freelancer account is inactive or unavailable.")
+        raise AuthenticationError("Freelancer account is inactive or unavailable.", code="account_inactive")
 
     return session
 
@@ -64,7 +64,7 @@ def get_current_freelancer(
 ) -> FreelancerRecord:
     freelancer = db.get(FreelancerRecord, session.freelancer_id)
     if freelancer is None or not freelancer.is_active:
-        raise AuthenticationError("Freelancer account is inactive or unavailable.")
+        raise AuthenticationError("Freelancer account is inactive or unavailable.", code="account_inactive")
     return freelancer
 
 

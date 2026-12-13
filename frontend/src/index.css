@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 @theme {
-  --color-warm-bg: #F5F6FF;
+  --color-warm-bg: #F4F2F0;
   --color-surface: #FFFFFF;
-  --color-soft-surface: #EEF1FF;
-  --color-ink: #171B3C;
-  --color-muted: #66708F;
-  --color-dark-surface: #1D2148;
-  --color-accent-lime: #7769D8;
-  --color-border-main: #D4DAF2;
-  --color-border-subtle: #E6E9F7;
+  --color-soft-surface: #EEECE8;
+  --color-ink: #0C0A08;
+  --color-muted: #6D6C6B;
+  --color-dark-surface: #1A1919;
+  --color-accent-lime: #E4F222;
+  --color-border-main: #D2CECB;
+  --color-border-subtle: #E5E2DF;
   --color-success: #18A957;
   --color-warning: #E6A23C;
   --color-error: #D9534F;
 
-  --font-sans: "Inter", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: "Inter", "Noto Sans Devanagari", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
@@ -22,8 +22,8 @@
   :root {
     color-scheme: light;
     font-family: var(--font-sans);
-    background-color: #F5F6FF;
-    color: #171B3C;
+    background-color: #F4F2F0;
+    color: #0C0A08;
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
@@ -32,14 +32,14 @@
 
   * {
     box-sizing: border-box;
-    border-color: #D4DAF2;
+    border-color: #D2CECB;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: #F5F6FF;
-    color: #171B3C;
+    background-color: #F4F2F0;
+    color: #0C0A08;
     overflow-x: hidden;
   }
 
@@ -50,7 +50,7 @@
 
   h1, h2, h3, h4 {
     letter-spacing: -0.025em;
-    color: #171B3C;
+    color: #0C0A08;
   }
 }
 
@@ -58,57 +58,24 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Sleek soft glowy platform background matching landing page */
+/* Legacy helper classes kept for compatibility; they render the original flat BriefReady surfaces. */
 .br-app-bg {
-  background:
-    radial-gradient(ellipse at 12% 0%, rgba(226, 230, 255, 0.92), transparent 48%),
-    radial-gradient(ellipse at 88% 12%, rgba(204, 217, 255, 0.72), transparent 42%),
-    radial-gradient(ellipse at 50% 96%, rgba(229, 234, 255, 0.78), transparent 52%),
-    linear-gradient(135deg, #f7f8ff 0%, #eef2ff 54%, #e7edff 100%);
-  background-attachment: fixed;
+  background: #F4F2F0;
 }
 
-/* Sleek glass surfaces */
 .br-glass-card {
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.84), rgba(246, 248, 255, 0.68));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.92);
-  box-shadow:
-    0 10px 28px rgba(76, 91, 150, 0.07),
-    0 1px 2px rgba(23, 27, 60, 0.03),
-    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  background: #FFFFFF;
+  border: 1px solid #D2CECB;
+  box-shadow: 0 1px 2px rgba(12, 10, 8, 0.03);
 }
 
 .br-glass-dark {
-  background: linear-gradient(135deg, rgba(33, 36, 77, 0.96) 0%, rgba(21, 25, 54, 0.98) 100%);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(142, 130, 233, 0.3);
-  box-shadow:
-    0 16px 36px rgba(26, 30, 72, 0.22),
-    inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  background: #1A1919;
+  border: 1px solid #2E2C2A;
 }
 
-/* Hover 3D Glass Button base */
 .br-glass-btn {
-  position: relative;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  transition:
-    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
-    background 0.22s ease,
-    border-color 0.22s ease,
-    color 0.2s ease;
-}
-
-.br-glass-btn:not(:disabled):hover {
-  transform: translateY(-2px);
-}
-
-.br-glass-btn:not(:disabled):active {
-  transform: translateY(0.5px) scale(0.988);
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
 /* Subtle custom scrollbar */
@@ -120,11 +87,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(121, 128, 190, 0.32);
+  background: #D2CECB;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(119, 105, 216, 0.55);
+  background: #9E9B98;
 }
 
 @media print {
@@ -158,3 +125,52 @@
 @media(max-width:760px){.br-nav-wrap{top:12px;padding:0 14px}.br-nav{height:60px;padding:0 15px;border-radius:18px}.br-brand{font-size:18px}.br-brand-mark{font-size:29px}.br-nav-links{position:absolute;top:68px;left:14px;right:14px;display:none;flex-direction:column;align-items:stretch;gap:0;padding:10px;border:1px solid white;border-radius:17px;background:rgba(250,251,255,.96);box-shadow:0 15px 35px rgba(60,70,130,.13)}.br-nav-links.is-open{display:flex}.br-nav-links a{padding:13px}.br-nav-actions{gap:13px}.br-login-link{font-size:12px}.br-nav-cta{min-height:38px;padding:0 13px;font-size:11px}.br-menu-toggle{display:block;padding:5px}.br-hero{min-height:0;padding:112px 20px 25px}.br-hero-grid{grid-template-columns:1fr;gap:0}.br-hero-copy{padding:10px 0 0}.br-hero h1{max-width:590px;margin:18px 0 14px;font-size:clamp(43px,10vw,61px)}.br-hero-description{font-size:14px}.br-hero-art{height:330px;margin-top:-2px}.br-hero-art>img{width:min(100%,390px);max-height:370px}.br-glass-orb.orb-a{left:12%;top:16%}.br-value-strip{grid-template-columns:1fr 1fr;gap:17px;padding:20px;margin-top:5px}.br-value-intro{grid-column:1/-1}.br-value-intro strong{font-size:17px}.br-value-item{gap:9px}.br-value-icon{width:36px;height:36px;flex-basis:36px}.br-value-item strong{font-size:11px}.br-value-item small{font-size:9px}.br-workflow-section{padding:75px 20px}.br-section-heading{margin-bottom:35px}.br-section-heading h2,.br-demo-copy h2,.br-teams-section h2,.br-faq-section h2{font-size:39px}.br-section-heading>p{font-size:13px;line-height:1.6}.br-workflow{grid-template-columns:1fr;gap:12px;max-width:480px}.br-stage-wrap{display:contents}.br-stage{min-height:0;padding:22px;border-radius:22px}.br-stage>p{min-height:0;font-size:13px}.br-stage-visual{height:130px}.br-stage-tags{margin-top:0}.br-flow-arrow{height:37px;transform:rotate(90deg);width:70px;margin:-2px auto}.br-flow-arrow svg{width:100%}.br-workflow-note{align-items:flex-start;text-align:center;font-size:11px;line-height:1.5}.br-demo-section{grid-template-columns:1fr;gap:35px;padding:75px 20px}.br-demo-copy>p{font-size:13px}.br-laptop-wrap{padding:5px 8px 0}.br-laptop-screen{min-height:240px}.br-demo-layout{min-height:200px}.br-demo-main{padding:16px}.br-demo-main h4{font-size:16px}.br-demo-metrics>span{padding:8px}.br-demo-metrics b{font-size:15px}.br-demo-panels>div{padding:8px}.br-capabilities-section{padding:75px 20px}.br-cap-grid{grid-template-columns:1fr 1fr;gap:10px}.br-cap-card{min-height:190px;padding:18px}.br-cap-card h3{font-size:14px}.br-cap-card p{font-size:11px}.br-teams-section,.br-faq-section{grid-template-columns:1fr;gap:30px;padding:75px 22px}.br-team-points>div{padding:15px}.br-final-cta{padding:75px 20px}.br-final-cta h2{font-size:39px}.br-footer{flex-wrap:wrap;justify-content:center;text-align:center}.br-footer>div{width:100%;justify-content:center;order:3}.br-footer>small:last-child{width:100%;order:4}}
 @media(max-width:420px){.br-nav-actions{gap:8px}.br-nav-cta{padding:0 10px}.br-login-link{font-size:11px}.br-hero-actions{gap:9px}.br-hero-actions .br-button{padding:0 15px;font-size:12px}.br-mini-flow{gap:7px;font-size:11px}.br-mini-flow span{gap:5px}.br-value-strip{padding:16px}.br-value-item{align-items:flex-start}.br-value-item small{font-size:8px}.br-cap-grid{grid-template-columns:1fr}.br-cap-card{min-height:150px}.br-laptop{padding:8px 8px 9px}.br-laptop-screen{min-height:210px}.br-demo-layout{grid-template-columns:30px 1fr}.br-demo-layout aside{padding:13px 8px}.br-demo-main{padding:12px}.br-demo-metrics{gap:5px}.br-demo-metrics>span{padding:6px}.br-demo-metrics small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){.br-landing *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Devanagari (Hindi / Marathi) typography: dedicated font, taller line-height so matras are not clipped,
+   and no negative letter-spacing which breaks conjunct glyphs. */
+html[lang="hi"],
+html[lang="mr"] {
+  --font-sans: "Noto Sans Devanagari", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html[lang="hi"] body,
+html[lang="mr"] body {
+  font-family: "Noto Sans Devanagari", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.65;
+}
+
+html[lang="hi"] h1, html[lang="hi"] h2, html[lang="hi"] h3, html[lang="hi"] h4,
+html[lang="mr"] h1, html[lang="mr"] h2, html[lang="mr"] h3, html[lang="mr"] h4 {
+  letter-spacing: 0;
+  line-height: 1.4;
+}
+
+html[data-script="devanagari"] [class*="tracking-"] {
+  letter-spacing: 0 !important;
+}
+
+html[data-script="devanagari"] [class*="uppercase"] {
+  text-transform: none;
+}
+
+/* Long Devanagari words should wrap instead of overflowing narrow cards/buttons. */
+html[data-script="devanagari"] button,
+html[data-script="devanagari"] label,
+html[data-script="devanagari"] p,
+html[data-script="devanagari"] span {
+  overflow-wrap: break-word;
+}
+
+/* Visible keyboard focus for every interactive element. */
+:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid #1A1919;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

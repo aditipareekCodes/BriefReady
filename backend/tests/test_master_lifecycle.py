@@ -293,9 +293,11 @@ def test_part16_complete_sample_lifecycle_and_all_eight_features(app_and_session
         assert other_tc.get(f"/api/briefs/{brief_id}/feasibility").status_code == 403
         assert other_tc.get(f"/api/briefs/{brief_id}/ambiguity").status_code == 403
         assert other_tc.get(f"/api/briefs/{brief_id}/vague-terms").status_code == 403
-        assert other_tc.get(f"/api/briefs/{brief_id}/github/coverage").status_code == 403
+        # GitHub tracker hides other freelancers' briefs entirely (404, not 403).
+        assert other_tc.get(f"/api/briefs/{brief_id}/github/coverage").status_code == 404
         assert other_tc.get(f"/api/briefs/{brief_id}/agreements").status_code == 403
-        assert other_tc.get(f"/api/briefs/{brief_id}/scope-creep").status_code == 403
+        # Scope Creep Radar also hides other freelancers' briefs entirely (404, not 403).
+        assert other_tc.get(f"/api/briefs/{brief_id}/scope-creep").status_code == 404
         assert other_tc.get(f"/api/briefs/{brief_id}/jira").status_code == 403
 
         # 2 & 3. Vague-Word Decoder detects 'modern design' and 'fast checkout', skips measurable spec, saves choice

@@ -164,7 +164,8 @@ def test_audio_upload_validation_and_mocked_gemini_audio_discard(voice_env):
             "durationSeconds": 5,
         },
     )
-    assert bad_mime.status_code == 400
+    assert bad_mime.status_code == 415  # Unsupported Media Type
+    assert bad_mime.json()["error"] == "audio_unsupported_type"
 
     # Reject excessive duration (>120s)
     bad_dur = tc.post(

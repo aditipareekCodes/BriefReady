@@ -23,8 +23,26 @@ def generate_access_code(length: int = 6) -> str:
 
 
 def generate_otp_code(length: int = 6) -> str:
-    """Generate a 6-digit numeric OTP."""
+    """Generate a cryptographically secure numeric OTP (uniform over 000000-999999 for length 6)."""
     return "".join(secrets.choice(string.digits) for _ in range(length))
+
+
+def generate_otp_salt() -> str:
+    """Per-challenge random salt (128-bit, hex)."""
+    return secrets.token_hex(16)
+
+
+def hash_otp(code: str, salt: str, pepper: bytes) -> str:
+    """
+    Keyed + salted OTP digest: HMAC-SHA256(pepper, salt || code).
+    The server-side pepper means a stolen database alone cannot brute-force the 10^6 code space.
+    """
+    normalized = re.sub(r"\s+", "", code or "")
+    return hmac.new(pepper, f"{salt}:{normalized}".encode("utf-8"), hashlib.sha256).hexdigest()
+
+
+def verify_otp_hash(code: str, salt: str, pepper: bytes, expected_hash: str) -> bool:
+    return hmac.compare_digest(hash_otp(code, salt, pepper), expected_hash)
 
 
 def hash_secret(value: str) -> str:

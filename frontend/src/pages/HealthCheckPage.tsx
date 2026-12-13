@@ -11,6 +11,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { ScoreBar } from '../components/ui/ScoreBar';
 import { useBriefStore } from '../hooks/briefContext';
+import { useI18n } from '../i18n';
 
 interface HealthDimension {
   id: string;
@@ -25,6 +26,7 @@ interface HealthDimension {
 export function HealthCheckPage() {
   const navigate = useNavigate();
   const { activeBrief, getScores } = useBriefStore();
+  const { t } = useI18n();
   if (!activeBrief) return null;
   const scores = getScores(activeBrief);
 
@@ -75,47 +77,56 @@ export function HealthCheckPage() {
   const dimensions: HealthDimension[] = [
     {
       id: 'completeness',
-      title: '1. Scope Completeness',
+      title: t('health.completenessTitle'),
       score: completenessScore,
       status: toStatus(completenessScore),
       summary:
         scores.missingCount === 0
-          ? `${confirmedReqs} confirmed requirements and ${activeBrief.finalBrief.acceptanceCriteria.length} acceptance criteria documented.`
-          : `${scores.missingCount} missing prerequisite(s) detected that must be clarified before engineering kickoff.`,
-      actionLabel: 'Review Missing Items',
+          ? t('health.completenessOk', {
+              confirmed: confirmedReqs,
+              criteria: activeBrief.finalBrief.acceptanceCriteria.length,
+            })
+          : t('health.completenessMissing', { count: scores.missingCount }),
+      actionLabel: t('health.completenessAction'),
       actionRoute: '/app/analysis',
     },
     {
       id: 'clarity',
-      title: '2. Requirement Clarity & Contradictions',
+      title: t('health.clarityTitle'),
       score: clarityScore,
       status: toStatus(clarityScore),
       summary:
         scores.unclearCount === 0 && scores.unresolvedRisksCount === 0
-          ? 'No ambiguous clauses or contradictory statements remain unresolved.'
-          : `${scores.unclearCount} unclear requirement(s) and ${scores.unresolvedRisksCount} open contradiction/risk(s).`,
-      actionLabel: 'Inspect Contradictions',
+          ? t('health.clarityOk')
+          : t('health.clarityIssues', {
+              unclear: scores.unclearCount,
+              risks: scores.unresolvedRisksCount,
+            }),
+      actionLabel: t('health.clarityAction'),
       actionRoute: '/app/analysis',
     },
     {
       id: 'decisions',
-      title: '3. Decision Resolution',
+      title: t('health.decisionsTitle'),
       score: decisionScore,
       status: toStatus(decisionScore),
       summary:
         scores.openDecisionsCount === 0
-          ? 'All architecture and scope decisions have confirmed resolutions.'
-          : `${scores.openDecisionsCount} open decision(s) (${scores.highImpactOpenCount} high impact) still blocking build.`,
-      actionLabel: 'Resolve Decisions',
+          ? t('health.decisionsOk')
+          : t('health.decisionsOpen', {
+              count: scores.openDecisionsCount,
+              highImpact: scores.highImpactOpenCount,
+            }),
+      actionLabel: t('health.decisionsAction'),
       actionRoute: '/app/assumption-debt',
     },
       {
         id: 'evidence',
-        title: '4. Source Coverage',
+        title: t('health.evidenceTitle'),
         score: evidenceScore,
         status: toStatus(evidenceScore),
-        summary: `${verifiedReqs} of ${confirmedReqs} confirmed requirements are matched to exact quotes in the original client message.`,
-        actionLabel: 'Check Requirement Sources',
+        summary: t('health.evidenceSummary', { verified: verifiedReqs, confirmed: confirmedReqs }),
+        actionLabel: t('health.evidenceAction'),
         actionRoute: '/app/evidence',
       },
   ];
@@ -127,30 +138,30 @@ export function HealthCheckPage() {
   const verdict =
     overallHealth >= 80 && scores.highImpactOpenCount === 0 && scores.unresolvedRisksCount === 0
       ? {
-          label: 'Go — Ready for Engineering',
+          label: t('health.verdictGo'),
           tone: 'success' as const,
-          detail: 'Requirements are verified, contradictions are cleared, and key decisions are resolved.',
+          detail: t('health.verdictGoDetail'),
         }
       : overallHealth >= 55
       ? {
-          label: 'Almost Ready — Clarify Before Starting',
+          label: t('health.verdictAlmost'),
           tone: 'warning' as const,
-          detail: 'Core requirements are clear, though a few open questions should be confirmed with the client.',
+          detail: t('health.verdictAlmostDetail'),
         }
       : {
-          label: 'Wait — Confirm Key Details First',
+          label: t('health.verdictWait'),
           tone: 'error' as const,
-          detail: 'Several open decisions, missing details, or conflicting statements should be settled before work begins.',
+          detail: t('health.verdictWaitDetail'),
         };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold text-[#171b3c]">Project Readiness</h1>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Pre-project check across completeness, clarity, open decisions, and source coverage for{' '}
-            <strong className="text-[#171b3c]">{activeBrief.name}</strong>.
+          <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('health.title')}</h1>
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {t('health.subtitle')}{' '}
+            <strong className="text-[#0C0A08]">{activeBrief.name}</strong>.
           </p>
         </div>
         <Button
@@ -158,7 +169,7 @@ export function HealthCheckPage() {
           rightIcon={<ArrowRight className="h-4 w-4" />}
           onClick={() => navigate('/app/final-brief')}
         >
-          View Final Project Brief
+          {t('health.viewFinalBrief')}
         </Button>
       </div>
 
@@ -166,23 +177,23 @@ export function HealthCheckPage() {
       <Card dark padding="lg" className="flex flex-col md:flex-row md:items-center justify-between gap-5">
         <div className="space-y-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[#c8c4f5] text-[11.5px] font-semibold uppercase">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/10 border border-white/15 text-[#E4F222] text-[11.5px] font-semibold uppercase">
               <Activity className="h-3.5 w-3.5" />
-              Pre-Build Gate
+              {t('health.preBuildGate')}
             </span>
             <Badge tone={verdict.tone} dot>
               {verdict.label}
             </Badge>
           </div>
           <h2 className="text-[22px] font-semibold text-white">{activeBrief.name}</h2>
-          <p className="text-[13.5px] text-[#c3cae8] max-w-2xl">{verdict.detail}</p>
+          <p className="text-[13.5px] text-[#A8A4A0] max-w-2xl">{verdict.detail}</p>
         </div>
 
-        <div className="rounded-2xl bg-white/8 border border-white/14 px-6 py-4 text-center shrink-0">
-          <div className="text-[11.5px] text-[#b4bce0] uppercase tracking-wider font-semibold">
-            Composite Health
+        <div className="rounded-xl bg-white/8 border border-white/14 px-6 py-4 text-center shrink-0">
+          <div className="text-[11.5px] text-[#A8A4A0] uppercase tracking-wider font-semibold">
+            {t('health.compositeHealth')}
           </div>
-          <div className="text-[36px] font-semibold text-[#c5beff] tabular-nums leading-tight mt-1">
+          <div className="text-[36px] font-semibold text-[#E4F222] tabular-nums leading-tight mt-1">
             {overallHealth}%
           </div>
         </div>
@@ -194,7 +205,7 @@ export function HealthCheckPage() {
           <Card key={dim.id} padding="lg" className="flex flex-col justify-between space-y-4">
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-2">
-                <h3 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
+                <h3 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
                   {dim.status === 'pass' ? (
                     <CheckCircle2 className="h-4 w-4 text-[#18A957]" />
                   ) : dim.status === 'warning' ? (
@@ -204,17 +215,17 @@ export function HealthCheckPage() {
                   )}
                   {dim.title}
                 </h3>
-                <span className="text-[18px] font-semibold text-[#171b3c] tabular-nums">
+                <span className="text-[18px] font-semibold text-[#0C0A08] tabular-nums">
                   {dim.score}%
                 </span>
               </div>
 
               <ScoreBar value={dim.score} height="md" />
 
-              <p className="text-[13.5px] text-[#414b70] leading-relaxed">{dim.summary}</p>
+              <p className="text-[13.5px] text-[#4B4947] leading-relaxed">{dim.summary}</p>
             </div>
 
-            <div className="pt-3 border-t border-[#e6e9f7] flex justify-end">
+            <div className="pt-3 border-t border-[#E5E2DF] flex justify-end">
               <Button
                 variant="secondary"
                 size="sm"

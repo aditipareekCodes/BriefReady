@@ -4,41 +4,49 @@ import { Card } from '../components/ui/Card';
 import { HelpTip } from '../components/ui/HelpTip';
 import { ImpactBadge } from '../components/ui/StatusBadge';
 import { useBriefStore } from '../hooks/briefContext';
-import type { ScopeBucket } from '../types/brief';
+import { useI18n, type TranslationKey } from '../i18n';
+import type { RequirementItem, ScopeBucket } from '../types/brief';
 
 const BUCKETS: Array<{
   id: ScopeBucket;
-  title: string;
-  subtitle: string;
+  titleKey: TranslationKey;
+  subtitleKey: TranslationKey;
   tone: 'dark' | 'success' | 'neutral' | 'warning';
 }> = [
   {
     id: 'must_have',
-    title: 'Essential',
-    subtitle: 'Required for the main launch',
+    titleKey: 'negotiator.bucketEssential',
+    subtitleKey: 'negotiator.bucketEssentialHint',
     tone: 'dark',
   },
   {
     id: 'should_have',
-    title: 'Important',
-    subtitle: 'Include if timeline and budget fit',
+    titleKey: 'negotiator.bucketImportant',
+    subtitleKey: 'negotiator.bucketImportantHint',
     tone: 'success',
   },
   {
     id: 'could_have',
-    title: 'Nice to Have',
-    subtitle: 'Optional features for a later phase',
+    titleKey: 'negotiator.bucketNiceToHave',
+    subtitleKey: 'negotiator.bucketNiceToHaveHint',
     tone: 'neutral',
   },
   {
     id: 'needs_clarification',
-    title: 'Needs Discussion',
-    subtitle: 'Waiting on client confirmation first',
+    titleKey: 'negotiator.bucketNeedsDiscussion',
+    subtitleKey: 'negotiator.bucketNeedsDiscussionHint',
     tone: 'warning',
   },
 ];
 
+const CATEGORY_LABEL_KEYS: Record<RequirementItem['category'], TranslationKey> = {
+  confirmed: 'common.statusConfirmed',
+  unclear: 'common.statusUnclear',
+  missing: 'common.statusMissing',
+};
+
 export function ScopeNegotiatorPage() {
+  const { t, tx } = useI18n();
   const { activeBrief, updateRequirement } = useBriefStore();
   if (!activeBrief) return null;
 
@@ -47,20 +55,20 @@ export function ScopeNegotiatorPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-semibold text-[#171b3c]">Scope Priorities</h1>
+            <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('negotiator.title')}</h1>
             <HelpTip
-              term="Scope Priorities"
-              explanation="Group each requirement into Essential, Important, Nice to Have, or Needs Discussion so everyone agrees what ships first."
+              term={t('negotiator.title')}
+              explanation={t('negotiator.help')}
             />
           </div>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Organize project features by priority and keep unconfirmed items in Needs Discussion until your client answers.
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {t('negotiator.subtitle')}
           </p>
         </div>
         <Badge tone="neutral" dot>
           <span className="flex items-center gap-1.5">
-            <Layers className="h-3.5 w-3.5 text-[#7769d8]" />
-            {activeBrief.requirements.length} total requirements
+            <Layers className="h-3.5 w-3.5 text-[#0C0A08]" />
+            {t('negotiator.totalRequirements', { count: activeBrief.requirements.length })}
           </span>
         </Badge>
       </div>
@@ -74,17 +82,17 @@ export function ScopeNegotiatorPage() {
               <div
                 className={`p-4 border-b ${
                   bucket.id === 'must_have'
-                    ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/15'
-                    : 'bg-[#f4f6ff]/75 text-[#171b3c] border-[#e6e9f7]'
+                    ? 'bg-[#1A1919] text-white border-white/15'
+                    : 'bg-[#F4F2F0] text-[#0C0A08] border-[#E5E2DF]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-[15px] font-semibold">{bucket.title}</h2>
+                  <h2 className="text-[15px] font-semibold">{t(bucket.titleKey)}</h2>
                   <span
                     className={`px-2 py-0.5 rounded-full text-[11.5px] font-semibold tabular-nums ${
                       bucket.id === 'must_have'
                         ? 'bg-white/20 text-white'
-                        : 'bg-white/85 border border-[#d6dbf3] text-[#171b3c]'
+                        : 'bg-white border border-[#D2CECB] text-[#0C0A08]'
                     }`}
                   >
                     {items.length}
@@ -92,23 +100,23 @@ export function ScopeNegotiatorPage() {
                 </div>
                 <p
                   className={`text-[12px] mt-0.5 ${
-                    bucket.id === 'must_have' ? 'text-[#c3cae8]' : 'text-[#66708f]'
+                    bucket.id === 'must_have' ? 'text-[#A8A4A0]' : 'text-[#6D6C6B]'
                   }`}
                 >
-                  {bucket.subtitle}
+                  {t(bucket.subtitleKey)}
                 </p>
               </div>
 
-              <div className="p-3 space-y-2.5 min-h-[240px] bg-[#f4f6ff]/45">
+              <div className="p-3 space-y-2.5 min-h-[240px] bg-[#F4F2F0]">
                 {items.length === 0 ? (
-                  <div className="rounded-xl border border-dashed border-[#c9d1ee] p-6 text-center text-[12.5px] text-[#66708f]">
-                    No requirements in {bucket.title}.
+                  <div className="rounded-lg border border-dashed border-[#D2CECB] p-6 text-center text-[12.5px] text-[#6D6C6B]">
+                    {t('negotiator.emptyBucket', { bucket: t(bucket.titleKey) })}
                   </div>
                 ) : (
                   items.map((req) => (
                     <div
                       key={req.id}
-                      className="rounded-xl bg-white/85 backdrop-blur-sm border border-white/95 p-3.5 space-y-2.5 shadow-[0_4px_14px_rgba(76,91,150,0.06)]"
+                      className="rounded-lg bg-white border border-[#E5E2DF] p-3.5 space-y-2.5"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-1.5">
                         <Badge
@@ -120,22 +128,22 @@ export function ScopeNegotiatorPage() {
                               : 'error'
                           }
                         >
-                          {req.category}
+                          {tx(CATEGORY_LABEL_KEYS[req.category] ?? '', req.category)}
                         </Badge>
                         <ImpactBadge level={req.impactLevel} />
                       </div>
 
-                      <h3 className="text-[13.5px] font-semibold text-[#171b3c] leading-snug">
+                      <h3 className="text-[13.5px] font-semibold text-[#0C0A08] leading-snug">
                         {req.title}
                       </h3>
-                      <p className="text-[12px] text-[#66708f] line-clamp-2">{req.explanation}</p>
+                      <p className="text-[12px] text-[#6D6C6B] line-clamp-2">{req.explanation}</p>
 
-                      <div className="pt-2 border-t border-[#e6e9f7]">
+                      <div className="pt-2 border-t border-[#E5E2DF]">
                         <label
                           htmlFor={`bucket-${req.id}`}
                           className="sr-only"
                         >
-                          Move {req.title} to bucket
+                          {t('negotiator.moveLabel', { title: req.title })}
                         </label>
                         <select
                           id={`bucket-${req.id}`}
@@ -146,12 +154,20 @@ export function ScopeNegotiatorPage() {
                               origin: 'user_edited',
                             })
                           }
-                          className="w-full h-8 px-2.5 rounded-lg bg-[#f4f6ff] border border-[#d6dbf3] text-[12px] font-medium text-[#171b3c] focus:outline-none focus:border-[#7769d8] cursor-pointer"
+                          className="w-full h-8 px-2.5 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[12px] font-medium text-[#0C0A08] focus:outline-none focus:border-[#1A1919] cursor-pointer"
                         >
-                          <option value="must_have">Move to: Essential</option>
-                          <option value="should_have">Move to: Important</option>
-                          <option value="could_have">Move to: Nice to Have</option>
-                          <option value="needs_clarification">Move to: Needs Discussion</option>
+                          <option value="must_have">
+                            {t('negotiator.moveTo', { bucket: t('negotiator.bucketEssential') })}
+                          </option>
+                          <option value="should_have">
+                            {t('negotiator.moveTo', { bucket: t('negotiator.bucketImportant') })}
+                          </option>
+                          <option value="could_have">
+                            {t('negotiator.moveTo', { bucket: t('negotiator.bucketNiceToHave') })}
+                          </option>
+                          <option value="needs_clarification">
+                            {t('negotiator.moveTo', { bucket: t('negotiator.bucketNeedsDiscussion') })}
+                          </option>
                         </select>
                       </div>
                     </div>

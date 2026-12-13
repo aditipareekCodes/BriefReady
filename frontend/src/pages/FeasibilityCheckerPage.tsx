@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { motion } from 'framer-motion';
 import {
   AlertTriangle,
@@ -17,27 +17,44 @@ import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { HelpTip } from '../components/ui/HelpTip';
 import { useBriefStore } from '../hooks/briefContext';
+import { useI18n, type TranslationKey } from '../i18n';
 import { getFeasibilityApi, runFeasibilityApi, selectTradeOffApi } from '../services/api';
 import type { FeasibilityAssessment, FeasibilityConflict } from '../types/brief';
 
 const STATUS_META = {
-  feasible: { label: 'Feasible Scope', tone: 'success' as const },
-  caution: { label: 'Needs Clarification', tone: 'warning' as const },
-  infeasible: { label: 'High Conflict Risk', tone: 'error' as const },
-  insufficient_info: { label: 'Missing Budget / Deadline', tone: 'neutral' as const },
+  feasible: { labelKey: 'feasibility.statusFeasible' as TranslationKey, tone: 'success' as const },
+  caution: { labelKey: 'feasibility.statusCaution' as TranslationKey, tone: 'warning' as const },
+  infeasible: { labelKey: 'feasibility.statusInfeasible' as TranslationKey, tone: 'error' as const },
+  insufficient_info: {
+    labelKey: 'feasibility.statusInsufficientInfo' as TranslationKey,
+    tone: 'neutral' as const,
+  },
 };
 
-const CATEGORY_LABELS: Record<string, string> = {
-  BUDGET_CONFLICT: 'Budget Conflict',
-  DEADLINE_CONFLICT: 'Deadline Conflict',
-  REQUIREMENT_CONFLICT: 'Requirement Conflict',
-  TECHNICAL_CONFLICT: 'Technical Conflict',
-  DEPENDENCY_CONFLICT: 'Dependency Conflict',
-  PERFORMANCE_CONFLICT: 'Performance Conflict',
+const CATEGORY_LABEL_KEYS: Record<string, TranslationKey> = {
+  BUDGET_CONFLICT: 'feasibility.categoryBudget',
+  DEADLINE_CONFLICT: 'feasibility.categoryDeadline',
+  REQUIREMENT_CONFLICT: 'feasibility.categoryRequirement',
+  TECHNICAL_CONFLICT: 'feasibility.categoryTechnical',
+  DEPENDENCY_CONFLICT: 'feasibility.categoryDependency',
+  PERFORMANCE_CONFLICT: 'feasibility.categoryPerformance',
 };
+
+/** Render a translated sentence with a React node substituted for one `{token}` placeholder. */
+function withNode(template: string, token: string, node: ReactNode): ReactNode {
+  const [before, after = ''] = template.split(`{${token}}`);
+  return (
+    <>
+      {before}
+      {node}
+      {after}
+    </>
+  );
+}
 
 export function FeasibilityCheckerPage() {
   const { activeBrief, showToast } = useBriefStore();
+  const { t } = useI18n();
   const [assessment, setAssessment] = useState<FeasibilityAssessment | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
@@ -63,11 +80,11 @@ export function FeasibilityCheckerPage() {
         setSelectedConflictId(null);
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to load feasibility check.', 'error');
+      showToast(err instanceof Error ? err.message : t('feasibility.loadError'), 'error');
     } finally {
       setLoading(false);
     }
-  }, [briefId, showToast]);
+  }, [briefId, showToast, t]);
 
   useEffect(() => {
     void loadFeasibility();
@@ -85,9 +102,9 @@ export function FeasibilityCheckerPage() {
       });
       setAssessment(data);
       setSelectedConflictId(data.conflicts[0]?.id ?? null);
-      showToast('Feasibility and conflict analysis updated.', 'success');
+      showToast(t('feasibility.runSuccess'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Feasibility check failed.', 'error');
+      showToast(err instanceof Error ? err.message : t('feasibility.runError'), 'error');
     } finally {
       setRunning(false);
     }
@@ -109,9 +126,9 @@ export function FeasibilityCheckerPage() {
             }
           : prev
       );
-      showToast('Trade-off option selected and conflict marked resolved.', 'success');
+      showToast(t('feasibility.tradeOffApplied'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Could not apply trade-off option.', 'error');
+      showToast(err instanceof Error ? err.message : t('feasibility.tradeOffError'), 'error');
     } finally {
       setSelectingId(null);
     }
@@ -130,8 +147,8 @@ export function FeasibilityCheckerPage() {
     return (
       <EmptyState
         icon={<ShieldAlert className="h-6 w-6" />}
-        title="No active project selected"
-        description="Select or analyze a project brief to run contradiction & feasibility intelligence."
+        title={t('common.noActiveProject')}
+        description={t('feasibility.emptyDescription')}
       />
     );
   }
@@ -144,17 +161,20 @@ export function FeasibilityCheckerPage() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-semibold text-[#171b3c]">
-              Contradiction &amp; Feasibility Checker
+            <h1 className="text-[26px] font-semibold text-[#0C0A08]">
+              {t('feasibility.title')}
             </h1>
             <HelpTip
-              term="Feasibility Intelligence"
-              explanation="Detects unrealistic budget/deadline pairs, mutually conflicting client expectations, and missing dependencies—and suggests actionable MVP trade-offs instead of rejecting projects."
+              term={t('feasibility.helpTerm')}
+              explanation={t('feasibility.helpExplanation')}
             />
           </div>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Inspect conflicting constraints and explore realistic MVP trade-off paths for{' '}
-            <strong className="text-[#171b3c]">{activeBrief.name}</strong>.
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {withNode(
+              t('feasibility.subtitle'),
+              'project',
+              <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            )}
           </p>
         </div>
 
@@ -166,7 +186,7 @@ export function FeasibilityCheckerPage() {
             disabled={running || loading}
             onClick={() => void handleRunCheck('demo')}
           >
-            Recalculate Rules
+            {t('feasibility.recalculateRules')}
           </Button>
           <Button
             variant="lime"
@@ -175,7 +195,7 @@ export function FeasibilityCheckerPage() {
             disabled={running || loading}
             onClick={() => void handleRunCheck('auto')}
           >
-            {running ? 'Analyzing...' : 'Run Full Feasibility Check'}
+            {running ? t('common.analyzing') : t('feasibility.runFullCheck')}
           </Button>
         </div>
       </div>
@@ -184,41 +204,41 @@ export function FeasibilityCheckerPage() {
       <Card padding="md">
         <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#66708f] mb-1">
-              Hourly Rate ({assessment?.budgetCurrency || 'INR'})
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B] mb-1">
+              {t('feasibility.hourlyRate', { currency: assessment?.budgetCurrency || 'INR' })}
             </label>
             <input
               type="number"
               min={1}
               value={hourlyRateInput}
               onChange={(e) => setHourlyRateInput(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/80 text-[13px] text-[#171b3c]"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#66708f] mb-1">
-              Test Budget Override (Optional)
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B] mb-1">
+              {t('feasibility.budgetOverride')}
             </label>
             <input
               type="number"
               min={0}
-              placeholder="e.g. 20000"
+              placeholder={t('feasibility.budgetOverridePlaceholder')}
               value={budgetOverride}
               onChange={(e) => setBudgetOverride(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/80 text-[13px] text-[#171b3c]"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
             />
           </div>
           <div>
-            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#66708f] mb-1">
-              Test Deadline Days (Optional)
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B] mb-1">
+              {t('feasibility.deadlineOverride')}
             </label>
             <input
               type="number"
               min={1}
-              placeholder="e.g. 10"
+              placeholder={t('feasibility.deadlineOverridePlaceholder')}
               value={deadlineOverride}
               onChange={(e) => setDeadlineOverride(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/80 text-[13px] text-[#171b3c]"
+              className="w-full px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
             />
           </div>
           <Button
@@ -227,76 +247,81 @@ export function FeasibilityCheckerPage() {
             disabled={running}
             onClick={() => void handleRunCheck('auto')}
           >
-            Apply &amp; Re-check
+            {t('feasibility.applyRecheck')}
           </Button>
         </div>
       </Card>
 
       {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Evaluating constraints and dependencies...</span>
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+          <span>{t('feasibility.evaluating')}</span>
         </Card>
       ) : assessment ? (
         <>
           {/* Summary Strip */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <Card padding="md" className="space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#66708f]">
-                Feasibility Status
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                {t('feasibility.feasibilityStatus')}
               </span>
               <div className="pt-1">
                 <Badge tone={STATUS_META[assessment.status].tone} dot>
-                  {STATUS_META[assessment.status].label}
+                  {t(STATUS_META[assessment.status].labelKey)}
                 </Badge>
               </div>
-              <p className="text-[12px] text-[#66708f] pt-1">{assessment.projectType}</p>
+              <p className="text-[12px] text-[#6D6C6B] pt-1">{assessment.projectType}</p>
             </Card>
 
             <Card padding="md" className="space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#66708f]">
-                Stated Client Budget
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                {t('feasibility.statedBudget')}
               </span>
-              <p className="text-[20px] font-semibold text-[#171b3c] tabular-nums flex items-center gap-1">
-                <IndianRupee className="h-4 w-4 text-[#7769d8]" />
+              <p className="text-[20px] font-semibold text-[#0C0A08] tabular-nums flex items-center gap-1">
+                <IndianRupee className="h-4 w-4 text-[#0C0A08]" />
                 {assessment.budgetAmount !== null && assessment.budgetAmount !== undefined
                   ? `${assessment.budgetCurrency} ${assessment.budgetAmount.toLocaleString()}`
-                  : 'Not Stated'}
+                  : t('feasibility.notStated')}
               </p>
-              <p className="text-[11px] text-[#727b99]">Never assumed unless stated</p>
+              <p className="text-[11px] text-[#6D6C6B]">{t('feasibility.neverAssumed')}</p>
             </Card>
 
             <Card padding="md" className="space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#66708f]">
-                Stated Deadline &amp; Est. Effort
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                {t('feasibility.statedDeadline')}
               </span>
-              <p className="text-[20px] font-semibold text-[#171b3c] tabular-nums flex items-center gap-1.5">
-                <Clock className="h-4 w-4 text-[#7769d8]" />
-                {assessment.deadlineDays ? `${assessment.deadlineDays} days` : 'Unstated'}
+              <p className="text-[20px] font-semibold text-[#0C0A08] tabular-nums flex items-center gap-1.5">
+                <Clock className="h-4 w-4 text-[#0C0A08]" />
+                {assessment.deadlineDays
+                  ? t('common.days', { count: assessment.deadlineDays })
+                  : t('feasibility.unstated')}
               </p>
-              <p className="text-[11px] text-[#66708f]">
-                Illustrative build: {assessment.estimatedMinHours}–{assessment.estimatedMaxHours} hrs
+              <p className="text-[11px] text-[#6D6C6B]">
+                {t('feasibility.illustrativeBuild', {
+                  min: assessment.estimatedMinHours,
+                  max: assessment.estimatedMaxHours,
+                })}
               </p>
             </Card>
 
             <Card padding="md" className="space-y-1">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#66708f]">
-                Platforms &amp; Conflicts
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                {t('feasibility.platformsConflicts')}
               </span>
-              <p className="text-[20px] font-semibold text-[#171b3c] tabular-nums">
-                {assessment.conflicts.length} conflict(s)
+              <p className="text-[20px] font-semibold text-[#0C0A08] tabular-nums">
+                {t('feasibility.conflictCount', { count: assessment.conflicts.length })}
               </p>
-              <p className="text-[11px] text-[#66708f]">
-                {assessment.platforms.join(', ') || 'Web'}
+              <p className="text-[11px] text-[#6D6C6B]">
+                {assessment.platforms.join(', ') || t('feasibility.defaultPlatform')}
               </p>
             </Card>
           </div>
 
-          <Card padding="md" className="bg-[#f7f8fd]/80 border-[#dde2f5]">
-            <p className="text-[13px] text-[#3c4568]">{assessment.summary}</p>
+          <Card padding="md" className="bg-[#FAF9F7] border-[#D2CECB]">
+            <p className="text-[13px] text-[#4B4947]">{assessment.summary}</p>
             {assessment.assumptions.length > 0 && (
-              <p className="text-[11px] text-[#727b99] mt-1.5">
-                Assumptions: {assessment.assumptions.join(' • ')}
+              <p className="text-[11px] text-[#6D6C6B] mt-1.5">
+                {t('feasibility.assumptions', { list: assessment.assumptions.join(' • ') })}
               </p>
             )}
           </Card>
@@ -305,14 +330,14 @@ export function FeasibilityCheckerPage() {
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
             <Card padding="md" className="xl:col-span-7 space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-[#171b3c] flex items-center gap-2">
-                  <GitBranch className="h-4 w-4 text-[#7769d8]" />
-                  Interactive Constraint &amp; Conflict Graph
+                <h2 className="text-[15px] font-semibold text-[#0C0A08] flex items-center gap-2">
+                  <GitBranch className="h-4 w-4 text-[#0C0A08]" />
+                  {t('feasibility.graphTitle')}
                 </h2>
-                <span className="text-[11px] text-[#727b99]">Click a conflict node to inspect</span>
+                <span className="text-[11px] text-[#6D6C6B]">{t('feasibility.graphHint')}</span>
               </div>
 
-              <div className="rounded-xl border border-[#e6e9f7] bg-gradient-to-br from-[#f9faff] to-[#eef1fc] p-3 overflow-x-auto">
+              <div className="rounded-lg border border-[#E5E2DF] bg-[#FAF9F7] p-3 overflow-x-auto">
                 <svg viewBox="0 0 680 340" className="w-full min-w-[540px] h-[320px]">
                   {/* Edges connecting Requirements -> Conflicts -> Budget/Deadline */}
                   {conflictNodes.map((c, idx) => {
@@ -358,12 +383,12 @@ export function FeasibilityCheckerPage() {
                           height={36}
                           rx={10}
                           fill="#ffffff"
-                          stroke="#cfd6f0"
+                          stroke="#D2CECB"
                         />
                         <text x={24} y={y + 15} fontSize="10" fontWeight="700" fill="#5148a9">
                           {r.requirementCode || `BR-${idx + 1}`}
                         </text>
-                        <text x={24} y={y + 29} fontSize="10" fill="#171b3c">
+                        <text x={24} y={y + 29} fontSize="10" fill="#0C0A08">
                           {r.title.slice(0, 20)}
                           {r.title.length > 20 ? '…' : ''}
                         </text>
@@ -376,7 +401,7 @@ export function FeasibilityCheckerPage() {
                     <g>
                       <rect x={255} y={140} width={180} height={48} rx={12} fill="#edf8f1" stroke="#8fd1a6" />
                       <text x={345} y={168} textAnchor="middle" fontSize="12" fontWeight="600" fill="#1f6f43">
-                        No Active Conflicts
+                        {t('feasibility.noActiveConflictsNode')}
                       </text>
                     </g>
                   ) : (
@@ -384,7 +409,7 @@ export function FeasibilityCheckerPage() {
                       const y = 45 + idx * 78;
                       const isSel = c.id === activeConflict?.id;
                       const stroke = c.resolved ? '#56a678' : c.severity === 'high' ? '#d9534f' : '#d69e2e';
-                      const fill = c.resolved ? '#f0faf4' : isSel ? '#f4f1ff' : '#ffffff';
+                      const fill = c.resolved ? '#f0faf4' : isSel ? '#FAF9F7' : '#ffffff';
                       return (
                         <g
                           key={c.id}
@@ -402,9 +427,11 @@ export function FeasibilityCheckerPage() {
                             strokeWidth={isSel ? 2.5 : 1.5}
                           />
                           <text x={286} y={y + 17} fontSize="10" fontWeight="700" fill={stroke}>
-                            {CATEGORY_LABELS[c.category] || c.category}
+                            {CATEGORY_LABEL_KEYS[c.category]
+                              ? t(CATEGORY_LABEL_KEYS[c.category])
+                              : c.category}
                           </text>
-                          <text x={286} y={y + 33} fontSize="10.5" fill="#171b3c">
+                          <text x={286} y={y + 33} fontSize="10.5" fill="#0C0A08">
                             {c.title.slice(0, 23)}
                             {c.title.length > 23 ? '…' : ''}
                           </text>
@@ -415,30 +442,32 @@ export function FeasibilityCheckerPage() {
 
                   {/* Constraint Target Nodes */}
                   <g>
-                    <rect x={530} y={70} width={136} height={48} rx={12} fill="#26264f" />
-                    <text x={598} y={90} textAnchor="middle" fontSize="10" fill="#dcd7ff">
-                      BUDGET CAP
+                    <rect x={530} y={70} width={136} height={48} rx={12} fill="#1A1919" />
+                    <text x={598} y={90} textAnchor="middle" fontSize="10" fill="#E4F222">
+                      {t('feasibility.budgetCap')}
                     </text>
                     <text x={598} y={107} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#ffffff">
                       {assessment.budgetAmount !== null && assessment.budgetAmount !== undefined
                         ? `${assessment.budgetCurrency} ${assessment.budgetAmount.toLocaleString()}`
-                        : 'Unstated'}
+                        : t('feasibility.unstated')}
                     </text>
 
-                    <rect x={530} y={165} width={136} height={48} rx={12} fill="#26264f" />
-                    <text x={598} y={185} textAnchor="middle" fontSize="10" fill="#dcd7ff">
-                      DEADLINE TARGET
+                    <rect x={530} y={165} width={136} height={48} rx={12} fill="#1A1919" />
+                    <text x={598} y={185} textAnchor="middle" fontSize="10" fill="#E4F222">
+                      {t('feasibility.deadlineTarget')}
                     </text>
                     <text x={598} y={202} textAnchor="middle" fontSize="11.5" fontWeight="700" fill="#ffffff">
-                      {assessment.deadlineDays ? `${assessment.deadlineDays} days` : 'Unstated'}
+                      {assessment.deadlineDays
+                        ? t('common.days', { count: assessment.deadlineDays })
+                        : t('feasibility.unstated')}
                     </text>
 
-                    <rect x={530} y={255} width={136} height={48} rx={12} fill="#ffffff" stroke="#cfd6f0" />
-                    <text x={598} y={275} textAnchor="middle" fontSize="10" fill="#66708f">
-                      PLATFORMS
+                    <rect x={530} y={255} width={136} height={48} rx={12} fill="#ffffff" stroke="#D2CECB" />
+                    <text x={598} y={275} textAnchor="middle" fontSize="10" fill="#6D6C6B">
+                      {t('feasibility.platforms')}
                     </text>
-                    <text x={598} y={292} textAnchor="middle" fontSize="11" fontWeight="600" fill="#171b3c">
-                      {assessment.platforms.join(' + ') || 'Web'}
+                    <text x={598} y={292} textAnchor="middle" fontSize="11" fontWeight="600" fill="#0C0A08">
+                      {assessment.platforms.join(' + ') || t('feasibility.defaultPlatform')}
                     </text>
                   </g>
                 </svg>
@@ -465,46 +494,48 @@ export function FeasibilityCheckerPage() {
                               : 'warning'
                         }
                       >
-                        {CATEGORY_LABELS[activeConflict.category] || activeConflict.category}
+                        {CATEGORY_LABEL_KEYS[activeConflict.category]
+                          ? t(CATEGORY_LABEL_KEYS[activeConflict.category])
+                          : activeConflict.category}
                       </Badge>
-                      <h3 className="text-[16px] font-semibold text-[#171b3c] mt-2">
+                      <h3 className="text-[16px] font-semibold text-[#0C0A08] mt-2">
                         {activeConflict.title}
                       </h3>
                     </div>
                     {activeConflict.resolved && (
                       <span className="inline-flex items-center gap-1 text-[12px] font-medium text-[#2c7a4b]">
-                        <CheckCircle2 className="h-4 w-4" /> Resolved
+                        <CheckCircle2 className="h-4 w-4" /> {t('feasibility.resolved')}
                       </span>
                     )}
                   </div>
 
-                  <p className="text-[13px] text-[#3c4568] leading-relaxed">
+                  <p className="text-[13px] text-[#4B4947] leading-relaxed">
                     {activeConflict.explanation}
                   </p>
 
                   {activeConflict.supportingEvidence && (
-                    <div className="rounded-lg bg-[#f4f6fc] border border-[#e2e6f5] px-3 py-2 text-[12px] text-[#4c5577]">
-                      <strong className="text-[#171b3c]">Evidence:</strong>{' '}
+                    <div className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] px-3 py-2 text-[12px] text-[#4B4947]">
+                      <strong className="text-[#0C0A08]">{t('feasibility.evidence')}</strong>{' '}
                       {activeConflict.supportingEvidence}
                     </div>
                   )}
 
                   <div className="space-y-2.5">
-                    <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[#66708f]">
-                      Trade-Off Options ({activeConflict.tradeoffs.length})
+                    <h4 className="text-[12px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                      {t('feasibility.tradeOffOptions', { count: activeConflict.tradeoffs.length })}
                     </h4>
                     {activeConflict.tradeoffs.map((opt) => (
                       <div
                         key={opt.id}
-                        className={`rounded-xl border p-3 space-y-2 transition ${
+                        className={`rounded-lg border p-3 space-y-2 transition ${
                           opt.isSelected
                             ? 'bg-[#edf8f1]/80 border-[#8fd1a6]'
-                            : 'bg-white/75 border-[#e6e9f7]'
+                            : 'bg-white border-[#E5E2DF]'
                         }`}
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="text-[13px] font-semibold text-[#171b3c]">
-                            Option {opt.optionLabel}: {opt.title}
+                          <span className="text-[13px] font-semibold text-[#0C0A08]">
+                            {t('feasibility.optionTitle', { label: opt.optionLabel, title: opt.title })}
                           </span>
                           <Button
                             size="sm"
@@ -512,21 +543,21 @@ export function FeasibilityCheckerPage() {
                             disabled={selectingId === opt.id}
                             onClick={() => void handleSelectTradeOff(activeConflict.id, opt.id)}
                           >
-                            {opt.isSelected ? 'Selected' : 'Choose'}
+                            {opt.isSelected ? t('feasibility.selected') : t('feasibility.choose')}
                           </Button>
                         </div>
-                        <p className="text-[12px] text-[#4c5577]">{opt.whatChanges}</p>
-                        <div className="grid grid-cols-2 gap-2 text-[11px] text-[#66708f]">
+                        <p className="text-[12px] text-[#4B4947]">{opt.whatChanges}</p>
+                        <div className="grid grid-cols-2 gap-2 text-[11px] text-[#6D6C6B]">
                           <div>
-                            <strong className="text-[#171b3c]">Timeline:</strong> {opt.timelineImpact}
+                            <strong className="text-[#0C0A08]">{t('feasibility.timeline')}</strong> {opt.timelineImpact}
                           </div>
                           <div>
-                            <strong className="text-[#171b3c]">Budget:</strong> {opt.budgetImpact}
+                            <strong className="text-[#0C0A08]">{t('feasibility.budget')}</strong> {opt.budgetImpact}
                           </div>
                         </div>
                         {opt.removedOrPostponed.length > 0 && (
-                          <p className="text-[11px] text-[#727b99]">
-                            Deferred: {opt.removedOrPostponed.join(', ')}
+                          <p className="text-[11px] text-[#6D6C6B]">
+                            {t('feasibility.deferred', { items: opt.removedOrPostponed.join(', ') })}
                           </p>
                         )}
                       </div>
@@ -536,11 +567,11 @@ export function FeasibilityCheckerPage() {
               ) : (
                 <div className="flex flex-col items-center justify-center py-10 text-center space-y-2">
                   <AlertTriangle className="h-6 w-6 text-[#56a678]" />
-                  <p className="text-[14px] font-medium text-[#171b3c]">
-                    No active conflicts found
+                  <p className="text-[14px] font-medium text-[#0C0A08]">
+                    {t('feasibility.noConflictsTitle')}
                   </p>
-                  <p className="text-[12px] text-[#66708f]">
-                    Try testing tighter budget or deadline overrides above to explore MVP trade-offs.
+                  <p className="text-[12px] text-[#6D6C6B]">
+                    {t('feasibility.noConflictsHint')}
                   </p>
                 </div>
               )}

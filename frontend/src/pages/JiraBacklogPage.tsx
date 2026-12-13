@@ -29,9 +29,11 @@ import type {
   JiraIntegrationStatus,
   JiraProjectSummary,
 } from '../types/brief';
+import { useI18n } from '../i18n';
 
 export function JiraBacklogPage() {
   const { activeBrief, showToast } = useBriefStore();
+  const { t, tx } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [status, setStatus] = useState<JiraIntegrationStatus | null>(null);
@@ -50,15 +52,18 @@ export function JiraBacklogPage() {
     const jState = searchParams.get('jira');
     if (!jState) return;
     if (jState === 'connected') {
-      showToast('Jira Cloud connected successfully.', 'success');
+      showToast(t('jira.connectedToast'), 'success');
     } else if (jState === 'error') {
-      showToast(`Jira Cloud connection failed: ${searchParams.get('reason') || 'denied'}`, 'error');
+      showToast(
+        t('jira.connectionFailed', { reason: searchParams.get('reason') || t('jira.reasonDenied') }),
+        'error'
+      );
     }
     const next = new URLSearchParams(searchParams);
     next.delete('jira');
     next.delete('reason');
     setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams, showToast]);
+  }, [searchParams, setSearchParams, showToast, t]);
 
   const loadData = useCallback(async () => {
     if (!briefId) return;
@@ -81,11 +86,11 @@ export function JiraBacklogPage() {
         setProjects([]);
       }
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to load Jira dashboard.', 'error');
+      showToast(err instanceof Error ? err.message : t('jira.loadFailed'), 'error');
     } finally {
       setLoading(false);
     }
-  }, [briefId, showToast]);
+  }, [briefId, showToast, t]);
 
   useEffect(() => {
     void loadData();
@@ -97,7 +102,7 @@ export function JiraBacklogPage() {
       const { authUrl } = await getJiraAuthUrlApi('/app/jira');
       window.location.href = authUrl;
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Cannot start Jira OAuth.', 'error');
+      showToast(err instanceof Error ? err.message : t('jira.oauthStartFailed'), 'error');
       setBusy(false);
     }
   };
@@ -114,10 +119,10 @@ export function JiraBacklogPage() {
       });
       setStatus(st);
       setApiTokenInput('');
-      showToast('Connected Jira Cloud via API token.', 'success');
+      showToast(t('jira.tokenConnected'), 'success');
       await loadData();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to connect Jira Cloud.', 'error');
+      showToast(err instanceof Error ? err.message : t('jira.connectFailed'), 'error');
     } finally {
       setBusy(false);
     }
@@ -127,10 +132,10 @@ export function JiraBacklogPage() {
     setBusy(true);
     try {
       await disconnectJiraApi();
-      showToast('Jira Cloud disconnected.', 'info');
+      showToast(t('jira.disconnectedToast'), 'info');
       await loadData();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to disconnect Jira.', 'error');
+      showToast(err instanceof Error ? err.message : t('jira.disconnectFailed'), 'error');
     } finally {
       setBusy(false);
     }
@@ -148,10 +153,10 @@ export function JiraBacklogPage() {
         projectKey: proj.key,
         projectName: proj.name,
       });
-      showToast(`Jira project ${proj.key} linked to brief.`, 'success');
+      showToast(t('jira.projectLinked', { key: proj.key }), 'success');
       await loadData();
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to link Jira project.', 'error');
+      showToast(err instanceof Error ? err.message : t('jira.linkFailed'), 'error');
     } finally {
       setBusy(false);
     }
@@ -163,9 +168,9 @@ export function JiraBacklogPage() {
     try {
       const updated = await pushJiraBacklogApi(briefId);
       setDashboard(updated);
-      showToast('Created Epic and Stories in Jira Cloud.', 'success');
+      showToast(t('jira.backlogPushed'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to push Jira backlog.', 'error');
+      showToast(err instanceof Error ? err.message : t('jira.pushFailed'), 'error');
     } finally {
       setBusy(false);
     }
@@ -175,28 +180,31 @@ export function JiraBacklogPage() {
     return (
       <EmptyState
         icon={<KanbanSquare className="h-6 w-6" />}
-        title="No active project selected"
-        description="Select a project brief to convert approved requirements into Jira Epics and Stories."
+        title={t('common.noActiveProject')}
+        description={t('jira.noProjectDescription')}
       />
     );
   }
+
+  const subtitle = t('jira.pageSubtitle');
+  const nameIdx = subtitle.indexOf('{name}');
+  const subtitleBefore = nameIdx >= 0 ? subtitle.slice(0, nameIdx) : subtitle;
+  const subtitleAfter = nameIdx >= 0 ? subtitle.slice(nameIdx + '{name}'.length) : '';
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-semibold text-[#171b3c]">
-              Jira Integration — Brief to Backlog
+            <h1 className="text-[26px] font-semibold text-[#0C0A08]">
+              {t('jira.pageTitle')}
             </h1>
-            <HelpTip
-              term="Jira Cloud OAuth 2.0 (3LO)"
-              explanation="Creates an Epic and idempotent Stories in your authorized Jira Cloud project carrying BR-XXX traceability IDs, original evidence, and acceptance criteria."
-            />
+            <HelpTip term={t('jira.helpTerm')} explanation={t('jira.helpExplanation')} />
           </div>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Convert approved requirements for <strong className="text-[#171b3c]">{activeBrief.name}</strong>{' '}
-            into Jira Epics and Stories.
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {subtitleBefore}
+            <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            {subtitleAfter}
           </p>
         </div>
 
@@ -207,7 +215,7 @@ export function JiraBacklogPage() {
           leftIcon={<UploadCloud className="h-3.5 w-3.5" />}
           onClick={() => void handlePushBacklog()}
         >
-          Push Brief to Jira Backlog
+          {t('jira.pushBacklog')}
         </Button>
       </div>
 
@@ -216,29 +224,31 @@ export function JiraBacklogPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-[16px] font-semibold text-[#171b3c]">Jira Cloud Connection</h2>
+              <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('jira.cloudConnection')}</h2>
               {loading ? (
-                <Badge tone="neutral">Checking...</Badge>
+                <Badge tone="neutral">{t('jira.checking')}</Badge>
               ) : status?.connected ? (
                 <Badge tone="success" dot>
-                  Connected ({status.siteName || status.accountEmail || 'Authorized'})
+                  {t('jira.connectedTo', {
+                    account: status.siteName || status.accountEmail || t('jira.authorizedFallback'),
+                  })}
                 </Badge>
               ) : status?.configured ? (
                 <Badge tone="warning" dot>
-                  Not Connected
+                  {t('jira.notConnected')}
                 </Badge>
               ) : (
                 <Badge tone="error" dot>
-                  Credentials Not Configured
+                  {t('jira.credentialsNotConfigured')}
                 </Badge>
               )}
             </div>
-            <p className="text-[13px] text-[#66708f]">{status?.message}</p>
+            <p className="text-[13px] text-[#6D6C6B]">{status?.message}</p>
           </div>
 
           {status?.connected ? (
             <Button variant="secondary" size="sm" disabled={busy} onClick={() => void handleDisconnect()}>
-              Disconnect Jira
+              {t('jira.disconnectJira')}
             </Button>
           ) : status?.oauthConfigured ? (
             <Button
@@ -247,7 +257,7 @@ export function JiraBacklogPage() {
               disabled={busy}
               onClick={() => void handleConnect()}
             >
-              Connect with Jira OAuth
+              {t('jira.connectOAuth')}
             </Button>
           ) : null}
         </div>
@@ -255,20 +265,20 @@ export function JiraBacklogPage() {
         {!status?.connected && (
           <form
             onSubmit={(e) => void handleConnectToken(e)}
-            className="pt-3 border-t border-[#e6e9f7] space-y-3"
+            className="pt-3 border-t border-[#E5E2DF] space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[12.5px] font-semibold text-[#171b3c] flex items-center gap-1.5">
-                <KeyRound className="h-3.5 w-3.5 text-[#7769d8]" />
-                Connect Directly with Any Jira Cloud Email + API Token (No OAuth App Setup Needed)
+              <p className="text-[12.5px] font-semibold text-[#0C0A08] flex items-center gap-1.5">
+                <KeyRound className="h-3.5 w-3.5 text-[#0C0A08]" />
+                {t('jira.tokenFormTitle')}
               </p>
               <a
                 href="https://id.atlassian.com/manage-profile/security/api-tokens"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[12px] text-[#5148a9] hover:underline inline-flex items-center gap-1"
+                className="text-[12px] text-[#0C0A08] hover:underline inline-flex items-center gap-1"
               >
-                Create Atlassian API Token <ExternalLink className="h-3 w-3" />
+                {t('jira.createToken')} <ExternalLink className="h-3 w-3" />
               </a>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
@@ -278,39 +288,39 @@ export function JiraBacklogPage() {
                 placeholder="https://your-site.atlassian.net"
                 value={siteUrlInput}
                 onChange={(e) => setSiteUrlInput(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
+                className="px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
               />
               <input
                 type="email"
                 required
-                placeholder="Jira account email"
+                placeholder={t('jira.emailPlaceholder')}
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
+                className="px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
               />
               <input
                 type="password"
                 required
-                placeholder="Atlassian API token"
+                placeholder={t('jira.tokenPlaceholder')}
                 value={apiTokenInput}
                 onChange={(e) => setApiTokenInput(e.target.value)}
-                className="px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
+                className="px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
               />
             </div>
             <Button type="submit" variant="primary" size="sm" disabled={busy}>
-              {busy ? 'Verifying with Jira...' : 'Verify & Connect Jira Site'}
+              {busy ? t('jira.verifying') : t('jira.verifyConnect')}
             </Button>
           </form>
         )}
 
         {status?.connected && (
-          <div className="pt-3 border-t border-[#e6e9f7] flex flex-col sm:flex-row gap-2.5 sm:items-center">
+          <div className="pt-3 border-t border-[#E5E2DF] flex flex-col sm:flex-row gap-2.5 sm:items-center">
             <select
               value={selectedProjKey}
               onChange={(e) => setSelectedProjKey(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
+              className="flex-1 px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
             >
-              <option value="">Select Jira Cloud project...</option>
+              <option value="">{t('jira.selectProject')}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.key}>
                   {p.key} — {p.name}
@@ -324,59 +334,61 @@ export function JiraBacklogPage() {
               disabled={!selectedProjKey || busy}
               onClick={() => void handleBindProject()}
             >
-              Link Project
+              {t('jira.linkProject')}
             </Button>
           </div>
         )}
       </Card>
 
       {loading || !dashboard ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Loading Jira backlog preview...</span>
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+          <span>{t('jira.loadingPreview')}</span>
         </Card>
       ) : (
         <>
           <Card padding="md" className="space-y-1.5">
-            <h2 className="text-[15px] font-semibold text-[#171b3c]">Backlog Conversion Preview</h2>
-            <p className="text-[13px] text-[#4c5577]">
-              <strong>Epic:</strong> {dashboard.epicPreviewTitle} •{' '}
-              <strong>Confirmed Stories ready:</strong> {dashboard.storyPreviewCount}
+            <h2 className="text-[15px] font-semibold text-[#0C0A08]">{t('jira.previewTitle')}</h2>
+            <p className="text-[13px] text-[#4B4947]">
+              <strong>{t('jira.epicLabel')}</strong> {dashboard.epicPreviewTitle} •{' '}
+              <strong>{t('jira.storiesReadyLabel')}</strong> {dashboard.storyPreviewCount}
             </p>
-            <p className="text-[11.5px] text-[#727b99]">
-              Includes BR-XXX IDs, client source evidence, Given/When/Then acceptance criteria, and non-binding Ambiguity Cost hour suggestions without duplicating existing issues.
+            <p className="text-[11.5px] text-[#6D6C6B]">
+              {t('jira.previewNote')}
             </p>
           </Card>
 
           <div className="space-y-3">
-            <h2 className="text-[16px] font-semibold text-[#171b3c]">
-              Created Jira Issues ({dashboard.issues.length})
+            <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+              {t('jira.createdIssues', { count: dashboard.issues.length })}
             </h2>
             {dashboard.issues.length === 0 ? (
-              <Card padding="md" className="text-[13px] text-[#66708f]">
-                No Jira issues created yet for this project.
+              <Card padding="md" className="text-[13px] text-[#6D6C6B]">
+                {t('jira.noIssues')}
               </Card>
             ) : (
               dashboard.issues.map((iss) => (
                 <Card key={iss.id} padding="md" className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2 flex-wrap">
                     <Badge tone={iss.issueType === 'Epic' ? 'dark' : 'neutral'}>
-                      {iss.issueType}
+                      {tx(`jira.issueType_${iss.issueType}`, iss.issueType)}
                     </Badge>
-                    <span className="px-2 py-0.5 rounded-md bg-[#eef0fc] text-[#5148a9] text-[11px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F4F2F0] text-[#0C0A08] text-[11px] font-semibold">
                       {iss.requirementCode}
                     </span>
-                    <span className="text-[14px] font-semibold text-[#171b3c]">{iss.summary}</span>
+                    <span className="text-[14px] font-semibold text-[#0C0A08]">{iss.summary}</span>
                     <Badge tone="success">{iss.statusName}</Badge>
                     {iss.estimatedHours !== null && iss.estimatedHours !== undefined && (
-                      <span className="text-[11.5px] text-[#66708f]">~{iss.estimatedHours}h est.</span>
+                      <span className="text-[11.5px] text-[#6D6C6B]">
+                        {t('jira.estimatedHours', { hours: iss.estimatedHours })}
+                      </span>
                     )}
                   </div>
                   <a
                     href={iss.jiraIssueUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5148a9] hover:underline"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0C0A08] hover:underline"
                   >
                     {iss.jiraIssueKey} <ExternalLink className="h-3.5 w-3.5" />
                   </a>

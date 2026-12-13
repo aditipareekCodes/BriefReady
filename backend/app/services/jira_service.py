@@ -4,6 +4,7 @@ import hmac
 import json
 import re
 import uuid
+from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from typing import Optional
 from urllib.parse import urlencode
@@ -18,7 +19,6 @@ from ..models import (
     AcceptanceTestRecord,
     AmbiguityEstimateRecord,
     BriefRecord,
-    ChangeRequestRecord,
     JiraConnectionRecord,
     JiraIssueMappingRecord,
     JiraOAuthStateRecord,
@@ -49,6 +49,19 @@ BR_REF_RE = re.compile(r"\b(BR-\d{3})\b", re.IGNORECASE)
 
 def _uid(prefix: str) -> str:
     return f"{prefix}-{uuid.uuid4().hex[:8]}"
+
+
+@contextmanager
+def _jira_network_errors():
+    """Turn transport failures (DNS, refused connection, TLS, timeout) into a coded 502 instead of a 500."""
+    try:
+        yield
+    except httpx.HTTPError as exc:
+        raise BriefReadyError(
+            "Could not reach Jira. Check the site URL and your network connection, then try again.",
+            status_code=502,
+            code="jira_unreachable",
+        ) from exc
 
 
 def _now_dt() -> datetime:
@@ -154,7 +167,7 @@ class JiraService:
         raw_basic = base64.b64encode(f"{email}:{payload.api_token.strip()}".encode("utf-8")).decode("ascii")
         auth_header = f"Basic {raw_basic}"
 
-        with httpx.Client(timeout=15.0) as client:
+        with _jira_network_errors(), httpx.Client(timeout=15.0) as client:
             me_resp = client.get(
                 f"{site_url}/rest/api/3/myself",
                 headers={"Authorization": auth_header, "Accept": "application/json"},
@@ -165,7 +178,16 @@ class JiraService:
                 status_code=401 if me_resp.status_code in {401, 403} else 400,
                 code="jira_api_token_invalid",
             )
-        me_json = me_resp.json()
+        try:
+            me_json = me_resp.json()
+        except ValueError:
+            me_json = None
+        if not isinstance(me_json, dict):
+            raise BriefReadyError(
+                f"{site_url} did not respond like a Jira Cloud site. Check the site URL.",
+                status_code=422,
+                code="invalid_jira_site_url",
+            )
         verified_email = str(me_json.get("emailAddress") or email)
         site_name = site_url.replace("https://", "").split(".")[0]
 
@@ -280,7 +302,7 @@ class JiraService:
         state_rec.used_at = _iso(now)
         db.flush()
 
-        with httpx.Client(timeout=15.0) as client:
+        with _jira_network_errors(), httpx.Client(timeout=15.0) as client:
             tok_resp = client.post(
                 ATLASSIAN_TOKEN_URL,
                 json={
@@ -413,7 +435,7 @@ class JiraService:
             db.commit()
             raise BriefReadyError("Jira token expired. Please reconnect Jira Cloud.", status_code=401, code="jira_reauth_required")
 
-        with httpx.Client(timeout=15.0) as client:
+        with _jira_network_errors(), httpx.Client(timeout=15.0) as client:
             resp = client.post(
                 ATLASSIAN_TOKEN_URL,
                 json={
@@ -461,7 +483,7 @@ class JiraService:
     def list_projects(self, db: Session, freelancer_id: str) -> list[JiraProjectSummarySchema]:
         conn, token = self._get_valid_conn_and_token(db, freelancer_id)
         api_base, headers = self._jira_api_target(conn, token)
-        with httpx.Client(timeout=15.0) as client:
+        with _jira_network_errors(), httpx.Client(timeout=15.0) as client:
             resp = client.get(
                 f"{api_base}/project/search",
                 headers=headers,
@@ -587,104 +609,110 @@ class JiraService:
         now = _now_iso()
         created_count = 0
 
-        with httpx.Client(timeout=20.0) as client:
-            # 1. Idempotent Epic for the Brief
-            if not proj_map.epic_issue_key:
-                epic_payload = {
-                    "fields": {
-                        "project": {"key": proj_map.project_key},
-                        "summary": f"{brief.name} — Approved Brief Scope",
-                        "issuetype": {"name": "Epic"},
-                        "description": _adf_doc(
-                            [
-                                f"BriefReady Project: {brief.name} ({brief.id})",
-                                f"Client: {brief.client_name}",
-                                f"Overview: {(brief.final_brief_json or {}).get('projectOverview', '')}",
-                            ]
-                        ),
+        try:
+            with _jira_network_errors(), httpx.Client(timeout=20.0) as client:
+                # 1. Idempotent Epic for the Brief
+                if not proj_map.epic_issue_key:
+                    epic_payload = {
+                        "fields": {
+                            "project": {"key": proj_map.project_key},
+                            "summary": f"{brief.name} — Approved Brief Scope",
+                            "issuetype": {"name": "Epic"},
+                            "description": _adf_doc(
+                                [
+                                    f"BriefReady Project: {brief.name} ({brief.id})",
+                                    f"Client: {brief.client_name}",
+                                    f"Overview: {(brief.final_brief_json or {}).get('projectOverview', '')}",
+                                ]
+                            ),
+                        }
                     }
-                }
-                er = client.post(base_url, headers=headers, json=epic_payload)
-                if er.status_code >= 400:
-                    raise BriefReadyError(f"Jira rejected Epic creation (HTTP {er.status_code}).", status_code=502, code="jira_epic_failed")
-                ed = er.json()
-                proj_map.epic_issue_key = str(ed["key"])
-                proj_map.epic_issue_url = f"{site_browse}/{proj_map.epic_issue_key}"
-                proj_map.updated_at = now
-                db.add(
-                    JiraIssueMappingRecord(
-                        id=_uid("jri"),
-                        brief_id=brief.id,
-                        requirement_id=None,
-                        requirement_code="EPIC",
-                        jira_issue_id=str(ed["id"]),
-                        jira_issue_key=proj_map.epic_issue_key,
-                        jira_issue_url=proj_map.epic_issue_url,
-                        issue_type="Epic",
-                        summary=f"{brief.name} — Approved Brief Scope",
-                        status_name="To Do",
-                        estimated_hours=None,
-                        potential_out_of_scope=False,
-                        last_synced_at=now,
+                    er = client.post(base_url, headers=headers, json=epic_payload)
+                    if er.status_code >= 400:
+                        raise BriefReadyError(f"Jira rejected Epic creation (HTTP {er.status_code}).", status_code=502, code="jira_epic_failed")
+                    ed = er.json()
+                    proj_map.epic_issue_key = str(ed["key"])
+                    proj_map.epic_issue_url = f"{site_browse}/{proj_map.epic_issue_key}"
+                    proj_map.updated_at = now
+                    db.add(
+                        JiraIssueMappingRecord(
+                            id=_uid("jri"),
+                            brief_id=brief.id,
+                            requirement_id=None,
+                            requirement_code="EPIC",
+                            jira_issue_id=str(ed["id"]),
+                            jira_issue_key=proj_map.epic_issue_key,
+                            jira_issue_url=proj_map.epic_issue_url,
+                            issue_type="Epic",
+                            summary=f"{brief.name} — Approved Brief Scope",
+                            status_name="To Do",
+                            estimated_hours=None,
+                            potential_out_of_scope=False,
+                            last_synced_at=now,
+                        )
                     )
-                )
 
-            # 2. Idempotent Stories for confirmed requirements
-            for idx, req in enumerate(confirmed_reqs):
-                if req.id in existing_by_req:
-                    continue
-                code = req.requirement_code or f"BR-{req.position + 1:03d}"
-                ac_lines = [
-                    f"Acceptance Test: Given {t.given_clause}, When {t.when_clause}, Then {t.then_clause}"
-                    for t in tests_by_req.get(req.id, [])
-                ]
-                amb = amb_by_req.get(req.id)
-                est_hours = round((amb.best_case_hours + amb.worst_case_hours) / 2.0, 1) if amb else None
-                desc_lines = [
-                    f"BriefReady Requirement: {code} ({req.id})",
-                    f"Description: {req.explanation}",
-                    f"Original Client Evidence: {req.source_evidence or 'Confirmed via review'}",
-                    *ac_lines,
-                ]
-                if est_hours is not None:
-                    desc_lines.append(f"Suggested Illustrative Estimate: ~{est_hours}h (from Ambiguity Cost Meter)")
+                # 2. Idempotent Stories for confirmed requirements
+                for idx, req in enumerate(confirmed_reqs):
+                    if req.id in existing_by_req:
+                        continue
+                    code = req.requirement_code or f"BR-{req.position + 1:03d}"
+                    ac_lines = [
+                        f"Acceptance Test: Given {t.given_clause}, When {t.when_clause}, Then {t.then_clause}"
+                        for t in tests_by_req.get(req.id, [])
+                    ]
+                    amb = amb_by_req.get(req.id)
+                    est_hours = round((amb.best_case_hours + amb.worst_case_hours) / 2.0, 1) if amb else None
+                    desc_lines = [
+                        f"BriefReady Requirement: {code} ({req.id})",
+                        f"Description: {req.explanation}",
+                        f"Original Client Evidence: {req.source_evidence or 'Confirmed via review'}",
+                        *ac_lines,
+                    ]
+                    if est_hours is not None:
+                        desc_lines.append(f"Suggested Illustrative Estimate: ~{est_hours}h (from Ambiguity Cost Meter)")
 
-                story_fields: dict = {
-                    "project": {"key": proj_map.project_key},
-                    "summary": f"{code}: {req.title[:200]}",
-                    "issuetype": {"name": "Story"},
-                    "description": _adf_doc(desc_lines),
-                }
-                if proj_map.epic_issue_key:
-                    story_fields["parent"] = {"key": proj_map.epic_issue_key}
+                    story_fields: dict = {
+                        "project": {"key": proj_map.project_key},
+                        "summary": f"{code}: {req.title[:200]}",
+                        "issuetype": {"name": "Story"},
+                        "description": _adf_doc(desc_lines),
+                    }
+                    if proj_map.epic_issue_key:
+                        story_fields["parent"] = {"key": proj_map.epic_issue_key}
 
-                sr = client.post(base_url, headers=headers, json={"fields": story_fields})
-                if sr.status_code >= 400:
-                    raise BriefReadyError(
-                        f"Jira rejected Story creation for {code} (HTTP {sr.status_code}).",
-                        status_code=502,
-                        code="jira_story_failed",
+                    sr = client.post(base_url, headers=headers, json={"fields": story_fields})
+                    if sr.status_code >= 400:
+                        raise BriefReadyError(
+                            f"Jira rejected Story creation for {code} (HTTP {sr.status_code}).",
+                            status_code=502,
+                            code="jira_story_failed",
+                        )
+                    sd = sr.json()
+                    j_key = str(sd["key"])
+                    db.add(
+                        JiraIssueMappingRecord(
+                            id=_uid("jri"),
+                            brief_id=brief.id,
+                            requirement_id=req.id,
+                            requirement_code=code,
+                            jira_issue_id=str(sd["id"]),
+                            jira_issue_key=j_key,
+                            jira_issue_url=f"{site_browse}/{j_key}",
+                            issue_type="Story",
+                            summary=f"{code}: {req.title[:200]}",
+                            status_name="To Do",
+                            estimated_hours=est_hours,
+                            potential_out_of_scope=False,
+                            last_synced_at=now,
+                        )
                     )
-                sd = sr.json()
-                j_key = str(sd["key"])
-                db.add(
-                    JiraIssueMappingRecord(
-                        id=_uid("jri"),
-                        brief_id=brief.id,
-                        requirement_id=req.id,
-                        requirement_code=code,
-                        jira_issue_id=str(sd["id"]),
-                        jira_issue_key=j_key,
-                        jira_issue_url=f"{site_browse}/{j_key}",
-                        issue_type="Story",
-                        summary=f"{code}: {req.title[:200]}",
-                        status_name="To Do",
-                        estimated_hours=est_hours,
-                        potential_out_of_scope=False,
-                        last_synced_at=now,
-                    )
-                )
-                created_count += 1
+                    created_count += 1
+        except BriefReadyError:
+            # Jira already holds every Epic/Story created before the failure. Keep their mappings so a
+            # retry skips them instead of creating duplicate issues in Jira, then report the error.
+            db.commit()
+            raise
 
         log_security_event(
             db,
@@ -712,7 +740,12 @@ class JiraService:
         if not secret_header or not hmac.compare_digest(secret_header.strip(), secret):
             raise AuthorizationError("Invalid Jira webhook secret.")
 
-        payload = json.loads(raw_body.decode("utf-8") or "{}")
+        try:
+            payload = json.loads(raw_body.decode("utf-8") or "{}")
+        except ValueError:  # includes UnicodeDecodeError and json.JSONDecodeError
+            payload = None
+        if not isinstance(payload, dict):
+            raise BriefReadyError("Webhook payload is not a valid JSON object.", status_code=400, code="jira_webhook_invalid")
         event_name = str(payload.get("webhookEvent") or "jira:issue_updated")
         issue = payload.get("issue") or {}
         fields = issue.get("fields") or {}
@@ -758,33 +791,19 @@ class JiraService:
                 if not codes:
                     flagged_oos = True
                     brief_rec = db.get(BriefRecord, brief_id)
-                    if brief_rec:
-                        db.add(
-                            ChangeRequestRecord(
-                                id=_uid("chg"),
-                                brief_id=brief_id,
-                                freelancer_id=brief_rec.freelancer_id or "",
-                                title=f"Jira Task Alert: {issue_key} ({summary_txt[:80]})",
-                                request_text=summary_txt or f"Unlinked Jira task {issue_key}",
-                                classification="OUT_OF_SCOPE",
-                                matched_requirement_id=None,
-                                matched_requirement_code=None,
-                                agreement_evidence="No BR-XXX requirement reference found on Jira task.",
-                                explanation=f"Jira issue {issue_key} appeared in {proj_key} without a BriefReady requirement ID.",
-                                confidence="medium",
-                                estimated_additional_hours=8.0,
-                                estimated_additional_cost=8000.0,
-                                currency_code="INR",
-                                deadline_impact="Review scope impact",
-                                dependencies_json=[],
-                                risks_json=["Unlinked Jira issue may indicate untracked scope creep."],
-                                assumptions_json=["Triggered automatically from Jira webhook."],
-                                status="proposed",
-                                freelancer_decision="pending",
-                                client_decision="pending",
-                                created_at=now,
-                                updated_at=now,
-                            )
+                    if brief_rec and summary_txt.strip():
+                        # Analyse the unlinked task against the approved scope (deduplicated by issue key)
+                        # instead of assuming it is out of scope with a fixed estimate.
+                        from .scope_creep_service import ScopeCreepService
+
+                        ScopeCreepService.analyze_work_item(
+                            db,
+                            brief=brief_rec,
+                            title=f"Jira {issue_key}: {summary_txt}"[:240],
+                            text=summary_txt,
+                            source="jira",
+                            source_ref=issue_key,
+                            dedupe_key=f"jira:{issue_key}",
                         )
 
         db.add(

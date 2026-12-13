@@ -38,14 +38,23 @@ portal_auth_limiter = SlidingWindowRateLimiter(max_requests=15, window_seconds=6
 portal_submit_limiter = SlidingWindowRateLimiter(max_requests=10, window_seconds=60)
 auth_limiter = SlidingWindowRateLimiter(max_requests=25, window_seconds=60)
 password_reset_limiter = SlidingWindowRateLimiter(max_requests=5, window_seconds=300)
+otp_verify_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=300)
 ai_analysis_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60)
 memory_mutation_limiter = SlidingWindowRateLimiter(max_requests=40, window_seconds=60)
 google_oauth_limiter = SlidingWindowRateLimiter(max_requests=20, window_seconds=60)
 meeting_mutation_limiter = SlidingWindowRateLimiter(max_requests=30, window_seconds=60)
+# Live meeting capture streams a small batch of phrases every few seconds while a meeting is running.
+meeting_live_limiter = SlidingWindowRateLimiter(max_requests=120, window_seconds=60)
 
 
 def get_client_ip(request: Request) -> str:
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        return forwarded.split(",")[0].strip()
+    """
+    Peer address used for rate limiting and audit logs.
+
+    X-Forwarded-For is deliberately NOT read here: any client can send that header, so trusting it would
+    let a caller pick a fresh "IP" per request and bypass every rate limit (login, OTP, portal access code).
+    When BriefReady runs behind a reverse proxy, uvicorn's proxy-headers support (enabled by default,
+    trusted proxies set with --forwarded-allow-ips / FORWARDED_ALLOW_IPS) already rewrites request.client
+    with the real client address, and only for requests that actually come from a trusted proxy.
+    """
     return request.client.host if request.client else "unknown"

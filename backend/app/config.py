@@ -39,6 +39,15 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = True
     smtp_use_ssl: bool = False
 
+    # Runtime environment. Anything other than "development"/"dev"/"local"/"test" is treated as production.
+    app_env: str = "development"
+    # DEVELOPMENT ONLY: when SMTP is not configured, return OTP codes in API responses so the flow can be
+    # exercised locally. Ignored (always off) whenever APP_ENV is production-like.
+    dev_otp_preview: bool = False
+    # Pad forgot-password responses to a minimum duration so response timing does not reveal whether an
+    # email was actually sent (account-enumeration hardening).
+    forgot_password_min_response_ms: int = 1200
+
     model_config = SettingsConfigDict(
         env_file=".env",
         env_file_encoding="utf-8",
@@ -79,6 +88,23 @@ class Settings(BaseSettings):
     def effective_frontend_url(self) -> str:
         raw = (self.frontend_url or self.frontend_app_url or "http://localhost:5173").strip()
         return raw.rstrip("/")
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.strip().lower() not in {"development", "dev", "local", "test", "testing"}
+
+    @property
+    def dev_otp_preview_enabled(self) -> bool:
+        """OTP previews are only ever allowed outside production AND when explicitly enabled."""
+        return bool(self.dev_otp_preview) and not self.is_production
+
+    @property
+    def otp_pepper(self) -> bytes:
+        """Server-side secret mixed into OTP hashes so a leaked database cannot be brute-forced offline."""
+        raw = (self.secret_key or "").strip()
+        if not raw or raw.lower() in {"replace_with_random_secret_key", "placeholder", "none"}:
+            raw = (self.oauth_token_encryption_key or "").strip() or f"briefready-local-otp-pepper::{self.database_url}"
+        return raw.encode("utf-8")
 
     @property
     def is_smtp_configured(self) -> bool:

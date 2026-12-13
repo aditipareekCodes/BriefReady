@@ -10,6 +10,9 @@ from app.main import create_app
 from app.models import ClientInvitationRecord
 from app.rate_limit import auth_limiter, portal_auth_limiter, portal_read_limiter, portal_submit_limiter
 from app.seed import seed_demo_briefs
+from unittest.mock import patch
+
+from smtp_helpers import LocalSmtpCaptureServer, capture_settings, extract_otp_from_raw_email, parse_message
 
 
 @pytest.fixture()
@@ -254,11 +257,20 @@ def test_invitation_security_otp_revoke_regenerate_expiry_and_rate_limit(client:
     assert no_otp.status_code == 401
     assert no_otp.json()["error"] == "otp_required"
 
-    # Request OTP and verify with OTP succeeds
-    otp_res = client.post(f"/api/client-portal/{token}/request-otp")
-    assert otp_res.status_code == 200
-    otp = otp_res.json()["simulatedOtpPreview"]
-    assert otp is not None
+    # Request OTP: delivered by real SMTP to the client's address, never returned to the browser
+    with LocalSmtpCaptureServer() as smtp_srv, patch(
+        "app.services.email_service.get_settings", return_value=capture_settings(smtp_srv.port)
+    ):
+        otp_res = client.post(f"/api/client-portal/{token}/request-otp")
+        assert otp_res.status_code == 200
+        otp_body = otp_res.json()
+        assert otp_body["sent"] is True
+        assert otp_body["deliveryMode"] == "email"
+        assert otp_body.get("simulatedOtpPreview") is None
+        assert len(smtp_srv.messages) == 1
+        assert parse_message(smtp_srv.messages[0])["To"] == "ops@veloce.coffee"
+        otp = extract_otp_from_raw_email(smtp_srv.messages[0])
+        assert otp not in otp_res.text
 
     with_otp = client.post(
         f"/api/client-portal/{token}/verify",
@@ -286,7 +298,11 @@ def test_invitation_security_otp_revoke_regenerate_expiry_and_rate_limit(client:
         f"/api/client-portal/{new_token}/verify",
         json={"accessCode": new_code},
     ).status_code == 401
-    new_otp = client.post(f"/api/client-portal/{new_token}/request-otp").json()["simulatedOtpPreview"]
+    with LocalSmtpCaptureServer() as smtp_srv2, patch(
+        "app.services.email_service.get_settings", return_value=capture_settings(smtp_srv2.port)
+    ):
+        assert client.post(f"/api/client-portal/{new_token}/request-otp").json()["sent"] is True
+        new_otp = extract_otp_from_raw_email(smtp_srv2.messages[0])
     assert client.post(
         f"/api/client-portal/{new_token}/verify",
         json={"accessCode": new_code, "otpCode": new_otp},

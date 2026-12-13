@@ -16,6 +16,7 @@ from app.config import Settings
 from app.database import Base, get_db
 from app.main import create_app
 from app.models import (
+    EmailOtpChallengeRecord,
     ClientInvitationRecord,
     FreelancerRecord,
     PasswordResetRecord,
@@ -30,6 +31,8 @@ from app.rate_limit import (
     portal_submit_limiter,
 )
 from app.security import hash_secret
+
+from smtp_helpers import LocalSmtpCaptureServer, extract_otp_from_raw_email
 
 
 @pytest.fixture()
@@ -273,70 +276,17 @@ def test_complete_two_system_workflow_and_cross_account_isolation(app_and_sessio
         assert approve_res.json()["developerReviewStatus"] == "approved"
 
 
-class _LocalSmtpCaptureServer:
-    """Minimal real TCP SMTP receiver for testing actual smtplib email delivery."""
+_LocalSmtpCaptureServer = LocalSmtpCaptureServer
 
-    def __init__(self):
-        self._sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        self._sock.bind(("127.0.0.1", 0))
-        self._sock.listen(5)
-        self._sock.settimeout(0.5)
-        self.port = self._sock.getsockname()[1]
-        self.messages: list[str] = []
-        self._stop = threading.Event()
-        self._thread = threading.Thread(target=self._serve, daemon=True)
 
-    def __enter__(self):
-        self._thread.start()
-        return self
-
-    def __exit__(self, *args):
-        self._stop.set()
-        self._thread.join(timeout=2)
-        self._sock.close()
-
-    def _serve(self):
-        while not self._stop.is_set():
-            try:
-                conn, _ = self._sock.accept()
-            except socket.timeout:
-                continue
-            except OSError:
-                break
-            with conn:
-                conn.sendall(b"220 127.0.0.1 BriefReady Test SMTP\r\n")
-                buf = b""
-                in_data = False
-                data_lines: list[bytes] = []
-                while True:
-                    chunk = conn.recv(4096)
-                    if not chunk:
-                        break
-                    buf += chunk
-                    while b"\r\n" in buf:
-                        line, buf = buf.split(b"\r\n", 1)
-                        if in_data:
-                            if line == b".":
-                                self.messages.append(b"\r\n".join(data_lines).decode("utf-8", errors="replace"))
-                                in_data = False
-                                data_lines = []
-                                conn.sendall(b"250 2.0.0 Ok\r\n")
-                            else:
-                                data_lines.append(line[1:] if line.startswith(b"..") else line)
-                        else:
-                            upper = line.upper()
-                            if upper.startswith(b"EHLO") or upper.startswith(b"HELO"):
-                                conn.sendall(b"250-127.0.0.1\r\n250 SIZE 10485760\r\n")
-                            elif upper.startswith(b"MAIL FROM") or upper.startswith(b"RCPT TO"):
-                                conn.sendall(b"250 2.1.0 Ok\r\n")
-                            elif upper.startswith(b"DATA"):
-                                in_data = True
-                                conn.sendall(b"354 End data with <CR><LF>.<CR><LF>\r\n")
-                            elif upper.startswith(b"QUIT"):
-                                conn.sendall(b"221 2.0.0 Bye\r\n")
-                                return
-                            else:
-                                conn.sendall(b"250 Ok\r\n")
+def _otp_reset_flow(tc, email_addr: str, raw_email: str) -> str:
+    """Extract the emailed OTP, verify it and return the short-lived reset token."""
+    otp = extract_otp_from_raw_email(raw_email)
+    verify = tc.post("/api/auth/forgot-password/verify-otp", json={"email": email_addr, "otp": otp})
+    assert verify.status_code == 200, verify.text
+    body = verify.json()
+    assert body["verified"] is True
+    return body["resetToken"]
 
 
 def _extract_reset_token_from_raw_email(raw_mime: str) -> str:
@@ -405,13 +355,15 @@ def test_forgot_password_session_expiry_and_failed_attempt_lockout(app_and_sessi
             forgot = tc.post("/api/auth/forgot-password", json={"email": "devon@brooks.io"})
         assert forgot.status_code == 200
         forgot_body = forgot.json()
-        assert forgot_body == {
-            "accepted": True,
-            "message": "If an account exists with this email, password reset instructions have been sent.",
-        }
+        assert forgot_body["accepted"] is True
+        assert forgot_body["resendAvailableInSeconds"] == 60
+        assert forgot_body["otpExpiresInSeconds"] == 600
+        assert forgot_body.get("devOtpPreview") is None
         assert "simulatedResetToken" not in forgot_body
         assert len(smtp_srv.messages) == 1
-        reset_token = _extract_reset_token_from_raw_email(smtp_srv.messages[0])
+        otp_code = extract_otp_from_raw_email(smtp_srv.messages[0])
+        assert otp_code not in forgot.text
+        reset_token = _otp_reset_flow(tc, "devon@brooks.io", smtp_srv.messages[0])
 
         # Verify only hash is stored in DB
         with TestingSessionLocal() as db:
@@ -497,18 +449,18 @@ def test_password_reset_security_expiry_enumeration_and_rate_limit(app_and_sessi
         with patch("app.services.email_service.get_settings", return_value=smtp_settings):
             unknown_res = tc.post("/api/auth/forgot-password", json={"email": "nobody@unknown.test"})
         assert unknown_res.status_code == 200
-        assert unknown_res.json() == {
-            "accepted": True,
-            "message": "If an account exists with this email, password reset instructions have been sent.",
-        }
+        unknown_body = unknown_res.json()
+        assert unknown_body["accepted"] is True
         assert len(smtp_srv.messages) == 0
 
         # Registered email triggers email, then expire token in DB
         with patch("app.services.email_service.get_settings", return_value=smtp_settings):
             reg_res = tc.post("/api/auth/forgot-password", json={"email": "nora@lin.studio"})
         assert reg_res.status_code == 200
+        # Identical response body for known and unknown addresses (no account enumeration)
+        assert reg_res.json() == unknown_body
         assert len(smtp_srv.messages) == 1
-        expired_token = _extract_reset_token_from_raw_email(smtp_srv.messages[0])
+        expired_token = _otp_reset_flow(tc, "nora@lin.studio", smtp_srv.messages[0])
 
         with TestingSessionLocal() as db:
             rec = db.scalars(
@@ -583,9 +535,12 @@ def test_forgot_password_reports_unconfigured_and_failed_smtp_honestly(app_and_s
         assert res_fail.json()["error"] == "smtp_delivery_failed"
 
         with TestingSessionLocal() as db:
-            recs = db.scalars(select(PasswordResetRecord)).all()
-            assert len(recs) == 1
-            assert recs[0].used_at is not None
+            # The OTP whose email could not be delivered must be unusable
+            challenges = db.scalars(select(EmailOtpChallengeRecord)).all()
+            assert len(challenges) == 1
+            assert challenges[0].invalidated_at is not None
+            assert challenges[0].delivered is False
+            assert db.scalars(select(PasswordResetRecord)).all() == []
 
 
 def test_per_user_onboarding_status_persistence(app_and_session):

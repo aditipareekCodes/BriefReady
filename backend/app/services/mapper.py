@@ -1,3 +1,6 @@
+import re
+from typing import Iterable, Optional
+
 from ..models import (
     BriefMemoryApplicationRecord,
     BriefRecord,
@@ -34,6 +37,28 @@ from ..schemas import (
     ScopeScenarioSchema,
     UnresolvedDecisionSchema,
 )
+
+
+def next_requirement_code(taken_codes: Iterable[Optional[str]], position: int) -> str:
+    """
+    Stable BR-XXX code for a requirement created at `position`. Prefers BR-{position+1} (the code the app
+    shows for an uncoded requirement) and otherwise the next number not used by any code in `taken_codes`,
+    so a brief never ends up with two requirements sharing one code.
+    """
+    taken = {str(c).strip().upper() for c in taken_codes if c and str(c).strip()}
+    preferred = f"BR-{position + 1:03d}"
+    if preferred not in taken:
+        return preferred
+    nums = [int(c[3:]) for c in taken if re.fullmatch(r"BR-\d+", c)]
+    n = max([position + 1, *nums]) + 1
+    while f"BR-{n:03d}" in taken:
+        n += 1
+    return f"BR-{n:03d}"
+
+
+def effective_requirement_codes(requirements: Iterable[RequirementRecord]) -> list[str]:
+    """Codes as displayed for existing requirements (uncoded legacy rows show BR-{position+1})."""
+    return [r.requirement_code or f"BR-{(r.position or 0) + 1:03d}" for r in requirements]
 
 
 def brief_record_to_schema(record: BriefRecord) -> ProjectBriefSchema:

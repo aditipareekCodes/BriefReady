@@ -21,7 +21,7 @@ from .clarity_loop_service import ClarityLoopService, VAGUE_PHRASES
 from .evidence_service import detect_fabricated_specifics, find_quote_span
 from .extraction_service import build_final_brief
 from .gemini_service import GeminiService
-from .mapper import brief_record_to_schema
+from .mapper import brief_record_to_schema, effective_requirement_codes, next_requirement_code
 from .scoring_service import ScoringService
 
 
@@ -351,6 +351,9 @@ class ReanalysisService:
                         id=new_id,
                         brief_id=brief_record.id,
                         position=len(brief_record.requirements),
+                        requirement_code=next_requirement_code(
+                            effective_requirement_codes(brief_record.requirements), len(brief_record.requirements)
+                        ),
                         title=fp_rec.feature_title,
                         explanation=fp_rec.feature_description,
                         category="confirmed",
@@ -389,6 +392,9 @@ class ReanalysisService:
                     id=new_id,
                     brief_id=brief_record.id,
                     position=len(brief_record.requirements),
+                    requirement_code=next_requirement_code(
+                        effective_requirement_codes(brief_record.requirements), len(brief_record.requirements)
+                    ),
                     title=add_f.feature_title,
                     explanation=add_f.feature_description or "Requested by client in onboarding portal.",
                     category=cat,
@@ -587,6 +593,9 @@ class ReanalysisService:
                     id=new_id,
                     brief_id=brief_record.id,
                     position=len(brief_record.requirements),
+                    requirement_code=next_requirement_code(
+                        effective_requirement_codes(brief_record.requirements), len(brief_record.requirements)
+                    ),
                     title=item.title,
                     explanation=item.explanation,
                     category=cat,

@@ -31,6 +31,7 @@ import {
 } from 'lucide-react';
 import { useBriefStore } from '../../hooks/briefContext';
 import { BrandLogo } from '../ui/BrandLogo';
+import { useI18n } from '../../i18n';
 
 interface NavItem {
   to: string;
@@ -50,26 +51,27 @@ interface SidebarProps {
 export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
   const { briefs, activeBrief, setActiveBriefId, getScores } = useBriefStore();
   const navigate = useNavigate();
+  const { t } = useI18n();
   const activeScores = activeBrief ? getScores(activeBrief) : null;
 
   const workspaceItems: NavItem[] = [
     {
       to: '/app',
-      label: 'Dashboard',
+      label: t('nav.dashboard'),
       icon: <LayoutDashboard className="h-4 w-4" />,
       end: true,
       tourId: 'dashboard',
     },
     {
       to: '/app/briefs',
-      label: 'My Projects',
+      label: t('nav.myProjects'),
       icon: <FolderKanban className="h-4 w-4" />,
       badge: briefs.length,
       tourId: 'my-projects',
     },
     {
       to: '/app/new',
-      label: 'New Project',
+      label: t('nav.newProject'),
       icon: <Plus className="h-4 w-4" />,
       tourId: 'new-project',
     },
@@ -78,7 +80,7 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
   const intelligenceItems: NavItem[] = [
     {
       to: '/app/analysis',
-      label: 'Project Insights',
+      label: t('nav.projectInsights'),
       icon: <Sparkles className="h-4 w-4" />,
       badge: activeScores
         ? activeScores.unclearCount + activeScores.missingCount || undefined
@@ -87,81 +89,81 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
     },
     {
       to: '/app/evidence',
-      label: 'Requirement Sources',
+      label: t('nav.requirementSources'),
       icon: <SearchCheck className="h-4 w-4" />,
       tourId: 'requirement-sources',
     },
     {
       to: '/app/feasibility',
-      label: 'Feasibility Checker',
+      label: t('nav.feasibilityChecker'),
       icon: <GitBranch className="h-4 w-4" />,
     },
     {
       to: '/app/ambiguity-cost',
-      label: 'Ambiguity Cost Meter',
+      label: t('nav.ambiguityCostMeter'),
       icon: <DollarSign className="h-4 w-4" />,
     },
     {
       to: '/app/vague-decoder',
-      label: 'Vague-Word Decoder',
+      label: t('nav.vagueWordDecoder'),
       icon: <ScanSearch className="h-4 w-4" />,
     },
     {
       to: '/app/time-machine',
-      label: 'Change Tracker',
+      label: t('nav.changeTracker'),
       icon: <GitCompareArrows className="h-4 w-4" />,
       tourId: 'change-tracker',
     },
     {
       to: '/app/assumption-debt',
-      label: 'Open Decisions',
+      label: t('nav.openDecisions'),
       icon: <ShieldAlert className="h-4 w-4" />,
       badge: activeScores?.openDecisionsCount || undefined,
       tourId: 'open-decisions',
     },
     {
       to: '/app/questions',
-      label: 'Questions for Client',
+      label: t('nav.questionsForClient'),
       icon: <HelpCircle className="h-4 w-4" />,
       tourId: 'questions-for-client',
     },
     {
       to: '/app/clarity-loop',
-      label: 'Clarification Tracker',
+      label: t('nav.clarificationTracker'),
       icon: <RefreshCw className="h-4 w-4" />,
       tourId: 'clarification-tracker',
     },
     {
       to: '/app/expectation-match',
-      label: 'Design Alignment',
+      label: t('nav.designAlignment'),
       icon: <Layers className="h-4 w-4" />,
       tourId: 'design-alignment',
     },
     {
       to: '/app/scope-negotiator',
-      label: 'Scope Priorities',
+      label: t('nav.scopePriorities'),
       icon: <Layers className="h-4 w-4" />,
       tourId: 'scope-priorities',
     },
     {
       to: '/app/health-check',
-      label: 'Project Readiness',
+      label: t('nav.projectReadiness'),
       icon: <Activity className="h-4 w-4" />,
       tourId: 'project-readiness',
     },
     {
       to: '/app/agreements',
-      label: 'Agreement & Tests',
+      label: t('nav.agreementTests'),
       icon: <ShieldCheck className="h-4 w-4" />,
     },
     {
       to: '/app/scope-creep',
-      label: 'Scope Creep Radar',
+      label: t('nav.scopeCreepRadar'),
       icon: <Radar className="h-4 w-4" />,
     },
     {
       to: '/app/final-brief',
-      label: 'Final Project Brief',
+      label: t('nav.finalProjectBrief'),
       icon: <FileCheck2 className="h-4 w-4" />,
       tourId: 'final-project-brief',
     },
@@ -170,35 +172,35 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
   const collaborationItems: NavItem[] = [
     {
       to: '/app/github',
-      label: 'GitHub Coverage',
+      label: t('nav.githubCoverage'),
       icon: <GitBranch className="h-4 w-4" />,
     },
     {
       to: '/app/jira',
-      label: 'Jira Backlog',
+      label: t('nav.jiraBacklog'),
       icon: <KanbanSquare className="h-4 w-4" />,
     },
     {
       to: '/app/client-portal',
-      label: 'Client Invitations',
+      label: t('nav.clientInvitations'),
       icon: <Send className="h-4 w-4" />,
       tourId: 'client-invitations',
     },
     {
       to: '/app/client-responses',
-      label: 'Client Responses',
+      label: t('nav.clientResponses'),
       icon: <Inbox className="h-4 w-4" />,
       tourId: 'client-responses',
     },
     {
       to: '/app/client-memory',
-      label: 'Client Memory',
+      label: t('nav.clientMemory'),
       icon: <BookmarkCheck className="h-4 w-4" />,
       tourId: 'client-memory',
     },
     {
       to: '/app/meetings',
-      label: 'Meetings',
+      label: t('nav.meetings'),
       icon: <Video className="h-4 w-4" />,
       tourId: 'meetings',
     },
@@ -212,25 +214,27 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       data-tour={item.tourId}
       onClick={onClose}
       className={({ isActive }) =>
-        `group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[13px] font-medium transition-all duration-150 ${
+        `group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors ${
           isActive
-            ? 'bg-gradient-to-r from-[#26264f] to-[#191e42] text-white shadow-[0_6px_16px_rgba(81,72,169,0.22),inset_0_1px_0_rgba(255,255,255,0.18)]'
-            : 'text-[#414b70] hover:bg-white/75 hover:text-[#171b3c] hover:shadow-[0_2px_10px_rgba(76,91,150,0.06)]'
+            ? 'bg-[#1A1919] text-white'
+            : 'text-[#4B4947] hover:bg-[#F4F2F0] hover:text-[#0C0A08]'
         }`
       }
     >
       {({ isActive }) => (
         <>
           <span className="flex items-center gap-2.5 min-w-0">
-            <span className={isActive ? 'text-[#b5aeff]' : 'text-[#727b99] group-hover:text-[#7769d8]'}>
+            <span className={isActive ? 'text-[#E4F222]' : 'text-[#6D6C6B] group-hover:text-[#0C0A08]'}>
               {item.icon}
             </span>
-            <span className="truncate">{item.label}</span>
+            <span className="truncate" title={item.label}>
+              {item.label}
+            </span>
           </span>
           {item.badge !== undefined && (
             <span
               className={`px-1.5 py-0.5 text-[11px] font-medium rounded-md tabular-nums ${
-                isActive ? 'bg-white/15 text-[#dcd7ff]' : 'text-[#66708f]'
+                isActive ? 'bg-white/15 text-[#EEECE8]' : 'text-[#6D6C6B]'
               }`}
             >
               {item.badge}
@@ -242,11 +246,11 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
   );
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white/62 backdrop-blur-xl border-r border-white/85 shadow-[4px_0_24px_rgba(76,91,150,0.05)] w-[248px]">
+    <div className="flex flex-col h-full bg-white border-r border-[#E5E2DF] w-[248px]">
       {/* Brand Header */}
       <div
         data-tour="workspace-brand"
-        className="h-16 px-4 flex items-center justify-between border-b border-[#e6e9f7]/80 shrink-0"
+        className="h-14 px-4 flex items-center justify-between border-b border-[#E5E2DF] shrink-0"
       >
         <button
           type="button"
@@ -261,8 +265,8 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
         <button
           type="button"
           onClick={onClose}
-          className="lg:hidden p-1.5 rounded-lg text-[#66708f] hover:bg-white/80"
-          aria-label="Close navigation"
+          className="lg:hidden p-1.5 rounded-lg text-[#6D6C6B] hover:bg-[#F4F2F0]"
+          aria-label={t('nav.closeNavigation')}
         >
           <X className="h-4 w-4" />
         </button>
@@ -272,9 +276,9 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       <div className="px-3 pt-3.5 pb-2">
         <label
           htmlFor="active-brief-select"
-          className="block px-1 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#66708f]"
+          className="block px-1 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]"
         >
-          Active Project
+          {t('nav.activeProject')}
         </label>
         <div className="relative">
           <select
@@ -282,10 +286,10 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
             value={activeBrief?.id ?? ''}
             onChange={(e) => setActiveBriefId(e.target.value)}
             disabled={briefs.length === 0}
-            className="w-full appearance-none bg-white/75 hover:bg-white border border-[#d6dbf3] rounded-xl pl-2.5 pr-7 py-1.5 text-[12.5px] font-medium text-[#171b3c] focus:outline-none focus:border-[#7769d8] shadow-[0_2px_8px_rgba(76,91,150,0.04)] cursor-pointer truncate disabled:opacity-60 transition-colors"
+            className="w-full appearance-none bg-white hover:bg-white border border-[#D2CECB] rounded-lg pl-2.5 pr-7 py-1.5 text-[12.5px] font-medium text-[#0C0A08] focus:outline-none focus:border-[#1A1919] cursor-pointer truncate disabled:opacity-60 transition-colors"
           >
             {briefs.length === 0 ? (
-              <option value="">No projects yet</option>
+              <option value="">{t('nav.noProjectsYet')}</option>
             ) : (
               briefs.map((brief) => (
                 <option key={brief.id} value={brief.id}>
@@ -294,43 +298,43 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
               ))
             )}
           </select>
-          <ChevronDown className="h-3.5 w-3.5 text-[#66708f] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#6D6C6B] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
-        <div className="flex items-center justify-between px-1 mt-1.5 text-[11px] text-[#66708f]">
-          <span className="truncate">{activeBrief?.clientName ?? 'Create a project to start'}</span>
-          <span className="tabular-nums font-medium text-[#5148a9]">
-            {activeScores ? `${activeScores.readinessScore}% ready` : '—'}
+        <div className="flex items-center justify-between px-1 mt-1 text-[11px] text-[#6D6C6B]">
+          <span className="truncate">{activeBrief?.clientName ?? t('nav.createProjectToStart')}</span>
+          <span className="shrink-0 tabular-nums font-medium text-[#0C0A08]">
+            {activeScores ? t('nav.percentReady', { value: activeScores.readinessScore }) : '—'}
           </span>
         </div>
       </div>
 
       {/* Scrollable Navigation */}
-      <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-4" aria-label="Primary">
+      <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-4" aria-label={t('nav.primaryNavigation')}>
         <div>
-          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#727b99]">
-            Workspace
+          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+            {t('nav.sectionWorkspace')}
           </div>
           <div className="space-y-0.5">{workspaceItems.map(renderNavLink)}</div>
         </div>
 
         <div>
-          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#727b99]">
-            Project Clarity
+          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+            {t('nav.sectionProjectClarity')}
           </div>
           <div className="space-y-0.5">{intelligenceItems.map(renderNavLink)}</div>
         </div>
 
         <div>
-          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#727b99]">
-            Client Sharing
+          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+            {t('nav.sectionClientSharing')}
           </div>
           <div className="space-y-0.5">{collaborationItems.map(renderNavLink)}</div>
         </div>
 
-        <div className="pt-1 border-t border-[#e6e9f7]/80 space-y-0.5">
+        <div className="pt-1 border-t border-[#E5E2DF] space-y-0.5">
           {renderNavLink({
             to: '/app/settings',
-            label: 'Settings',
+            label: t('nav.settings'),
             icon: <Settings className="h-4 w-4" />,
             tourId: 'settings',
           })}
@@ -338,25 +342,25 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       </nav>
 
       {/* Helpful Navigation & Tour Footer */}
-      <div className="px-3 py-2.5 border-t border-[#e6e9f7]/80 shrink-0 flex items-center justify-between gap-2 text-[11.5px] text-[#66708f]">
+      <div className="px-3 py-2.5 border-t border-[#E5E2DF] shrink-0 flex items-center justify-between gap-2 text-[11.5px] text-[#6D6C6B]">
         <button
           type="button"
           onClick={() => {
             onClose();
             onReplayTour?.();
           }}
-          className="inline-flex items-center gap-1.5 font-medium text-[#5148a9] hover:text-[#171b3c] transition-colors cursor-pointer"
+          className="inline-flex items-center gap-1.5 font-medium text-[#0C0A08] hover:text-[#0C0A08] transition-colors cursor-pointer"
         >
           <Compass className="h-3.5 w-3.5" />
-          <span>Product Tour</span>
+          <span>{t('nav.productTour')}</span>
         </button>
         <Link
           to="/"
           onClick={onClose}
-          className="inline-flex items-center gap-1 font-medium text-[#66708f] hover:text-[#171b3c] transition-colors"
+          className="inline-flex items-center gap-1 font-medium text-[#6D6C6B] hover:text-[#0C0A08] transition-colors"
         >
           <Globe className="h-3.5 w-3.5" />
-          <span>Landing Page</span>
+          <span>{t('nav.landingPage')}</span>
         </Link>
       </div>
     </div>
@@ -369,7 +373,7 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#171b3c]/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#1A1919]/35 backdrop-blur-[2px]"
             onClick={onClose}
             aria-hidden="true"
           />
