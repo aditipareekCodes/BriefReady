@@ -268,7 +268,7 @@ export function buildRecentActivity(
         title: describeScenarioStatus(scenario.status),
         detail: scenario.title,
         timestamp: scenario.createdAt,
-        route: '/app/time-machine',
+        route: '/app/scope-creep',
       });
     }
 

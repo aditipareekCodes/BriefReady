@@ -203,8 +203,8 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       {/* Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 no-print">
         <div>
-          <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('finalBrief.pageTitle')}</h1>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">
+          <h1 className="text-[26px] font-semibold text-[#171b3c]">{t('finalBrief.pageTitle')}</h1>
+          <p className="text-[14px] text-[#66708f] mt-1">
             {t('finalBrief.pageSubtitle', { name: activeBrief.name })}
           </p>
         </div>
@@ -267,26 +267,26 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       {/* Document Surface */}
       <Card padding="lg" className="max-w-4xl mx-auto space-y-7 !bg-white">
         {/* Document Header */}
-        <div className="pb-5 border-b border-[#D2CECB] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+        <div className="pb-5 border-b border-[#d5daf0] flex flex-col sm:flex-row sm:items-start justify-between gap-4">
           <div>
-            <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#0C0A08]">
+            <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#171b3c]">
               {t('finalBrief.docEyebrow')}
             </div>
-            <h2 className="text-[24px] font-semibold text-[#0C0A08] mt-1">{activeBrief.name}</h2>
-            <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#6D6C6B] mt-1.5">
+            <h2 className="text-[24px] font-semibold text-[#171b3c] mt-1">{activeBrief.name}</h2>
+            <div className="flex flex-wrap items-center gap-3 text-[13px] text-[#66708f] mt-1.5">
               <span>
-                {t('finalBrief.labelClient')}: <strong className="text-[#0C0A08]">{activeBrief.clientName}</strong>
+                {t('finalBrief.labelClient')}: <strong className="text-[#171b3c]">{activeBrief.clientName}</strong>
               </span>
               {activeBrief.targetDeadline && (
                 <span>
                   · {t('finalBrief.labelTarget')}:{' '}
-                  <strong className="text-[#0C0A08]">{activeBrief.targetDeadline}</strong>
+                  <strong className="text-[#171b3c]">{activeBrief.targetDeadline}</strong>
                 </span>
               )}
               {activeBrief.budgetRange && (
                 <span>
                   · {t('finalBrief.labelBudget')}:{' '}
-                  <strong className="text-[#0C0A08]">{activeBrief.budgetRange}</strong>
+                  <strong className="text-[#171b3c]">{activeBrief.budgetRange}</strong>
                 </span>
               )}
             </div>
@@ -304,16 +304,16 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
 
         {/* 1. Overview */}
         <section className="space-y-2">
-          <h3 className="text-[15px] font-semibold text-[#0C0A08]">1. {t('finalBrief.sectionOverview')}</h3>
+          <h3 className="text-[15px] font-semibold text-[#171b3c]">1. {t('finalBrief.sectionOverview')}</h3>
           {isEditing ? (
             <textarea
               rows={3}
               value={overview}
               onChange={(e) => setOverview(e.target.value)}
-              className="w-full p-3 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+              className="w-full p-3 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
             />
           ) : (
-            <p className="text-[14px] text-[#4B4947] leading-relaxed">
+            <p className="text-[14px] text-[#303653] leading-relaxed">
               {activeBrief.finalBrief.projectOverview}
             </p>
           )}
@@ -322,17 +322,17 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
         {/* 2. Objectives & 3. Deliverables */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <section className="space-y-2">
-            <h3 className="text-[15px] font-semibold text-[#0C0A08]">2. {t('finalBrief.sectionObjectives')}</h3>
+            <h3 className="text-[15px] font-semibold text-[#171b3c]">2. {t('finalBrief.sectionObjectives')}</h3>
             {isEditing ? (
               <textarea
                 rows={4}
                 value={objectivesText}
                 onChange={(e) => setObjectivesText(e.target.value)}
                 placeholder={t('finalBrief.objectivesPlaceholder')}
-                className="w-full p-3 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                className="w-full p-3 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             ) : (
-              <ul className="space-y-1.5 text-[13.5px] text-[#4B4947] list-disc pl-5">
+              <ul className="space-y-1.5 text-[13.5px] text-[#303653] list-disc pl-5">
                 {activeBrief.finalBrief.objectives.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -341,17 +341,17 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-[15px] font-semibold text-[#0C0A08]">3. {t('finalBrief.sectionDeliverables')}</h3>
+            <h3 className="text-[15px] font-semibold text-[#171b3c]">3. {t('finalBrief.sectionDeliverables')}</h3>
             {isEditing ? (
               <textarea
                 rows={4}
                 value={deliverablesText}
                 onChange={(e) => setDeliverablesText(e.target.value)}
                 placeholder={t('finalBrief.deliverablesPlaceholder')}
-                className="w-full p-3 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                className="w-full p-3 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             ) : (
-              <ul className="space-y-1.5 text-[13.5px] text-[#4B4947] list-disc pl-5">
+              <ul className="space-y-1.5 text-[13.5px] text-[#303653] list-disc pl-5">
                 {activeBrief.finalBrief.deliverables.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -362,24 +362,24 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
 
         {/* 4. Evidence-Verified Confirmed Requirements */}
         <section className="space-y-2.5">
-          <h3 className="text-[15px] font-semibold text-[#0C0A08]">
+          <h3 className="text-[15px] font-semibold text-[#171b3c]">
             4. {t('finalBrief.sectionConfirmed', { count: confirmedReqs.length })}
           </h3>
           {confirmedReqs.length === 0 ? (
-            <p className="text-[13px] text-[#6D6C6B] italic">
+            <p className="text-[13px] text-[#66708f] italic">
               {t('finalBrief.noConfirmed')}
             </p>
           ) : (
-            <div className="divide-y divide-[#E5E2DF] border border-[#E5E2DF] rounded-lg overflow-hidden bg-white">
+            <div className="divide-y divide-[#e6e9f7] border border-[#e6e9f7] rounded-lg overflow-hidden bg-white">
               {confirmedReqs.map((r) => (
                 <div key={r.id} className="p-3.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[14px] font-semibold text-[#0C0A08]">{r.title}</span>
+                    <span className="text-[14px] font-semibold text-[#171b3c]">{r.title}</span>
                     <Badge tone="neutral">
                       {tx(`finalBrief.scopeBucket_${r.scopeBucket}`, r.scopeBucket.replace('_', ' '))}
                     </Badge>
                   </div>
-                  <p className="text-[13px] text-[#4B4947] mt-0.5">{r.explanation}</p>
+                  <p className="text-[13px] text-[#303653] mt-0.5">{r.explanation}</p>
                 </div>
               ))}
             </div>
@@ -389,12 +389,12 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
         {/* Applied Client Preferences (from Persistent Client Memory) */}
         {(activeBrief.finalBrief.appliedClientPreferences?.length ?? 0) > 0 && (
           <section className="space-y-2">
-            <h3 className="text-[15px] font-semibold text-[#0C0A08]">
+            <h3 className="text-[15px] font-semibold text-[#171b3c]">
               {t('finalBrief.sectionAppliedPreferences', {
                 count: activeBrief.finalBrief.appliedClientPreferences?.length ?? 0,
               })}
             </h3>
-            <ul className="space-y-1.5 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3.5 text-[13px] text-[#0C0A08] list-disc pl-7">
+            <ul className="space-y-1.5 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] p-3.5 text-[13px] text-[#171b3c] list-disc pl-7">
               {activeBrief.finalBrief.appliedClientPreferences?.map((pref, i) => (
                 <li key={i}>{pref}</li>
               ))}
@@ -405,17 +405,17 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
         {/* 5. Out of Scope & 6. Acceptance Criteria */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <section className="space-y-2">
-            <h3 className="text-[15px] font-semibold text-[#0C0A08]">5. {t('finalBrief.sectionOutOfScope')}</h3>
+            <h3 className="text-[15px] font-semibold text-[#171b3c]">5. {t('finalBrief.sectionOutOfScope')}</h3>
             {isEditing ? (
               <textarea
                 rows={4}
                 value={outOfScopeText}
                 onChange={(e) => setOutOfScopeText(e.target.value)}
                 placeholder={t('finalBrief.outOfScopePlaceholder')}
-                className="w-full p-3 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                className="w-full p-3 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             ) : (
-              <ul className="space-y-1.5 text-[13.5px] text-[#4B4947] list-disc pl-5">
+              <ul className="space-y-1.5 text-[13.5px] text-[#303653] list-disc pl-5">
                 {activeBrief.finalBrief.outOfScope.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -424,17 +424,17 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           </section>
 
           <section className="space-y-2">
-            <h3 className="text-[15px] font-semibold text-[#0C0A08]">6. {t('finalBrief.sectionAcceptance')}</h3>
+            <h3 className="text-[15px] font-semibold text-[#171b3c]">6. {t('finalBrief.sectionAcceptance')}</h3>
             {isEditing ? (
               <textarea
                 rows={4}
                 value={acceptanceText}
                 onChange={(e) => setAcceptanceText(e.target.value)}
                 placeholder={t('finalBrief.acceptancePlaceholder')}
-                className="w-full p-3 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                className="w-full p-3 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             ) : (
-              <ul className="space-y-1.5 text-[13.5px] text-[#4B4947] list-disc pl-5">
+              <ul className="space-y-1.5 text-[13.5px] text-[#303653] list-disc pl-5">
                 {activeBrief.finalBrief.acceptanceCriteria.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}
@@ -445,16 +445,16 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
 
         {/* 7. Open Questions & 8. Assumptions */}
         <section className="space-y-2">
-          <h3 className="text-[15px] font-semibold text-[#0C0A08]">
+          <h3 className="text-[15px] font-semibold text-[#171b3c]">
             7. {t('finalBrief.sectionOpenQuestions', { count: openQuestions.length })}
           </h3>
           {openQuestions.length === 0 ? (
             <p className="text-[13px] text-[#117A40]">{t('finalBrief.allAnswered')}</p>
           ) : (
-            <ol className="space-y-1.5 text-[13.5px] text-[#4B4947] list-decimal pl-5">
+            <ol className="space-y-1.5 text-[13.5px] text-[#303653] list-decimal pl-5">
               {openQuestions.map((q) => (
                 <li key={q.id}>
-                  <span className="font-medium text-[#0C0A08]">[{priorityLabel(q.priority)}]</span>{' '}
+                  <span className="font-medium text-[#171b3c]">[{priorityLabel(q.priority)}]</span>{' '}
                   {q.question}
                 </li>
               ))}
@@ -462,8 +462,8 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           )}
         </section>
 
-        <section className="space-y-2 pt-3 border-t border-[#E5E2DF]">
-          <h3 className="text-[15px] font-semibold text-[#0C0A08]">
+        <section className="space-y-2 pt-3 border-t border-[#e6e9f7]">
+          <h3 className="text-[15px] font-semibold text-[#171b3c]">
             8. {t('finalBrief.sectionAssumptions')}
           </h3>
           {isEditing ? (
@@ -472,10 +472,10 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               value={assumptionsText}
               onChange={(e) => setAssumptionsText(e.target.value)}
               placeholder={t('finalBrief.assumptionsPlaceholder')}
-              className="w-full p-3 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+              className="w-full p-3 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
             />
           ) : (
-            <ul className="space-y-1.5 text-[13.5px] text-[#4B4947] list-disc pl-5">
+            <ul className="space-y-1.5 text-[13.5px] text-[#303653] list-disc pl-5">
               {activeBrief.finalBrief.assumptionsAndLimitations.map((item, i) => (
                 <li key={i}>{item}</li>
               ))}
@@ -484,9 +484,9 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
         </section>
 
         {activeBrief.finalBrief.blueprintVersion ? (
-          <section className="space-y-4 pt-4 border-t border-[#D2CECB]">
+          <section className="space-y-4 pt-4 border-t border-[#d5daf0]">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[16px] font-semibold text-[#0C0A08]">
+              <h3 className="text-[16px] font-semibold text-[#171b3c]">
                 9. {t('finalBrief.sectionDesignAlignment', { version: activeBrief.finalBrief.blueprintVersion })}
               </h3>
               <div className="flex flex-wrap items-center gap-2">
@@ -517,47 +517,47 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             </div>
 
             {activeBrief.finalBrief.clientFeedbackSummary && (
-              <p className="text-[13px] text-[#4B4947] bg-[#F4F2F0] border border-[#E5E2DF] rounded-lg px-3.5 py-2.5">
+              <p className="text-[13px] text-[#303653] bg-[#eef1ff]/75 border border-[#e6e9f7] rounded-lg px-3.5 py-2.5">
                 {activeBrief.finalBrief.clientFeedbackSummary}
               </p>
             )}
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
-              <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5 space-y-1.5">
-                <div className="font-semibold text-[#0C0A08]">
+              <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5 space-y-1.5">
+                <div className="font-semibold text-[#171b3c]">
                   {t('finalBrief.agreedScreens', {
                     count: activeBrief.finalBrief.confirmedScreens?.length ?? 0,
                   })}
                 </div>
-                <ul className="list-disc pl-5 text-[#4B4947] space-y-1">
+                <ul className="list-disc pl-5 text-[#303653] space-y-1">
                   {activeBrief.finalBrief.confirmedScreens?.length ? (
                     activeBrief.finalBrief.confirmedScreens.map((s, i) => <li key={i}>{s}</li>)
                   ) : (
-                    <li className="text-[#6D6C6B]">{t('finalBrief.noneAgreedYet')}</li>
+                    <li className="text-[#66708f]">{t('finalBrief.noneAgreedYet')}</li>
                   )}
                 </ul>
               </div>
 
-              <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5 space-y-1.5">
-                <div className="font-semibold text-[#0C0A08]">
+              <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5 space-y-1.5">
+                <div className="font-semibold text-[#171b3c]">
                   {t('finalBrief.agreedFunctionalities', {
                     count: activeBrief.finalBrief.confirmedFunctionalities?.length ?? 0,
                   })}
                 </div>
-                <ul className="list-disc pl-5 text-[#4B4947] space-y-1">
+                <ul className="list-disc pl-5 text-[#303653] space-y-1">
                   {activeBrief.finalBrief.confirmedFunctionalities?.length ? (
                     activeBrief.finalBrief.confirmedFunctionalities.map((s, i) => <li key={i}>{s}</li>)
                   ) : (
-                    <li className="text-[#6D6C6B]">{t('finalBrief.noneAgreedYet')}</li>
+                    <li className="text-[#66708f]">{t('finalBrief.noneAgreedYet')}</li>
                   )}
                 </ul>
               </div>
 
-              <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5 space-y-1.5">
-                <div className="font-semibold text-[#0C0A08]">
+              <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5 space-y-1.5">
+                <div className="font-semibold text-[#171b3c]">
                   {t('finalBrief.changedAndNew')}
                 </div>
-                <ul className="list-disc pl-5 text-[#4B4947] space-y-1">
+                <ul className="list-disc pl-5 text-[#303653] space-y-1">
                   {[
                     ...(activeBrief.finalBrief.modifiedRequirements ?? []),
                     ...(activeBrief.finalBrief.newClientRequests ?? []),
@@ -567,16 +567,16 @@ function FinalBriefInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       ...(activeBrief.finalBrief.newClientRequests ?? []),
                     ].map((s, i) => <li key={i}>{s}</li>)
                   ) : (
-                    <li className="text-[#6D6C6B]">{t('common.none')}</li>
+                    <li className="text-[#66708f]">{t('common.none')}</li>
                   )}
                 </ul>
               </div>
 
-              <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5 space-y-1.5">
-                <div className="font-semibold text-[#0C0A08]">
+              <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5 space-y-1.5">
+                <div className="font-semibold text-[#171b3c]">
                   {t('finalBrief.rejectedUnresolved')}
                 </div>
-                <ul className="list-disc pl-5 text-[#4B4947] space-y-1">
+                <ul className="list-disc pl-5 text-[#303653] space-y-1">
                   {[
                     ...(activeBrief.finalBrief.rejectedFeatures ?? []),
                     ...(activeBrief.finalBrief.unresolvedDifferences ?? []),

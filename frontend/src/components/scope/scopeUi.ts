@@ -61,11 +61,11 @@ export const NOTE_OPTIONAL: Partial<Record<ScopeActionName, boolean>> = {
 };
 
 export const fieldClass =
-  'w-full rounded-lg border border-[#D2CECB] bg-white px-3 py-2 text-[13px] text-[#0C0A08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919]/40';
+  'w-full rounded-lg border border-[#d5daf0] bg-white px-3 py-2 text-[13px] text-[#171b3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8]/40';
 
-export const labelClass = 'mb-1 block text-[12px] font-medium text-[#4B4947]';
+export const labelClass = 'mb-1 block text-[12px] font-medium text-[#303653]';
 
-export const sectionTitleClass = 'text-[12px] font-semibold uppercase tracking-wide text-[#6D6C6B]';
+export const sectionTitleClass = 'text-[12px] font-semibold uppercase tracking-wide text-[#66708f]';
 
 export const ATTACHMENT_MAX_BYTES = 64 * 1024;
 export const ATTACHMENT_EXTENSIONS = ['.txt', '.md', '.markdown'];

@@ -5,7 +5,7 @@ export default defineMessages(
   {
     title: 'Questions for Client',
     subtitle: 'Clear, prioritized questions based on missing details and open items in {project}.',
-    copyPendingEmail: 'Copy Pending Email',
+    copyPendingEmail: 'Copy Questions',
     generateQuestionnaire: 'Generate Client Questionnaire',
     hideVoiceStudio: 'Hide Voice Studio',
     speakQuestions: 'Speak Questions',
@@ -62,7 +62,7 @@ export default defineMessages(
     whyItMatters: 'Why it matters:',
     suggestedChoicesHeading: 'Suggested Client Choices (click to pre-fill answer)',
     confirmedAnswer: 'Confirmed Client Answer:',
-    answerPlaceholder: "Record client's confirmed answer...",
+    answerPlaceholder: "Client's confirmed answer if known...",
     saveAnswer: 'Save Answer',
   },
   {

@@ -132,10 +132,10 @@ export function ScopeCreepRadarPage() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[24px] font-semibold text-[#0C0A08]">{t('scopeCreep.title')}</h1>
+            <h1 className="text-[24px] font-semibold text-[#171b3c]">{t('scopeCreep.title')}</h1>
             <HelpTip term={t('scopeCreep.helpTerm')} explanation={t('scopeCreep.helpText')} />
           </div>
-          <p className="mt-1 text-[14px] text-[#6D6C6B]">{t('scopeCreep.subtitle', { name: activeBrief.name })}</p>
+          <p className="mt-1 text-[14px] text-[#66708f]">{t('scopeCreep.subtitle', { name: activeBrief.name })}</p>
         </div>
         <Button variant="primary" size="md" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
           {showForm ? t('scopeCreep.hideForm') : t('scopeCreep.newRequest')}
@@ -152,8 +152,8 @@ export function ScopeCreepRadarPage() {
       )}
 
       {loading && !dash ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" aria-hidden="true" />
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#171b3c]" aria-hidden="true" />
           <span role="status" className="text-[13px]">{t('scopeCreep.loading')}</span>
         </Card>
       ) : (
@@ -163,10 +163,10 @@ export function ScopeCreepRadarPage() {
             <div className="grid gap-4 lg:grid-cols-3">
               <Card padding="lg" className="space-y-3 lg:col-span-2">
                 <div className="flex items-center gap-2">
-                  <FileSearch className="h-4 w-4 text-[#0C0A08]" aria-hidden="true" />
+                  <FileSearch className="h-4 w-4 text-[#171b3c]" aria-hidden="true" />
                   <p className={sectionTitleClass}>{t('scopeCreep.referenceTitle')}</p>
                 </div>
-                <p className="text-[16px] font-semibold text-[#0C0A08]">
+                <p className="text-[16px] font-semibold text-[#171b3c]">
                   {tx(`scopeCreep.basis_${ref.basis}`, ref.basis, { version: ref.versionNumber ?? '' })}
                 </p>
                 {noBaseline ? (
@@ -175,18 +175,18 @@ export function ScopeCreepRadarPage() {
                     {t('scopeCreep.basisWarnNone')}
                   </p>
                 ) : (
-                  <p className="flex items-center gap-1.5 break-all text-[12px] text-[#6D6C6B]">
+                  <p className="flex items-center gap-1.5 break-all text-[12px] text-[#66708f]">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#18A957]" aria-hidden="true" />
                     {t('scopeCreep.baselineHashShort', { hash: (dash.baselineVersionHash ?? '').slice(0, 16) })}
                   </p>
                 )}
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#4B4947]">
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#303653]">
                   <li>{t('scopeCreep.refRequirements', { count: ref.confirmedRequirementCount })}</li>
                   <li>{t('scopeCreep.refAcceptance', { count: ref.acceptanceCriteriaCount })}</li>
                   <li>{t('scopeCreep.refExclusions', { count: ref.outOfScopeCount })}</li>
                   <li>{t('scopeCreep.refApprovedChanges', { count: ref.approvedChangeCount })}</li>
                 </ul>
-                <p className="text-[12px] text-[#6D6C6B]">
+                <p className="text-[12px] text-[#66708f]">
                   {dash.pricingAvailable
                     ? t('scopeCreep.rateNote', { rate: formatMoney(formatNumber, dash.hourlyRate, dash.currencyCode) })
                     : t('scopeCreep.rateMissing')}
@@ -201,13 +201,13 @@ export function ScopeCreepRadarPage() {
 
               <Card padding="lg" className="space-y-3">
                 <div className="flex items-center gap-2">
-                  <GitBranch className="h-4 w-4 text-[#0C0A08]" aria-hidden="true" />
+                  <GitBranch className="h-4 w-4 text-[#171b3c]" aria-hidden="true" />
                   <p className={sectionTitleClass}>{t('scopeCreep.integrationsTitle')}</p>
                 </div>
                 {!dash.integrations.githubRepo && !dash.integrations.jiraProject ? (
-                  <p className="text-[13px] text-[#6D6C6B]">{t('scopeCreep.integrationsNone')}</p>
+                  <p className="text-[13px] text-[#66708f]">{t('scopeCreep.integrationsNone')}</p>
                 ) : (
-                  <ul className="space-y-1 text-[13px] text-[#4B4947]">
+                  <ul className="space-y-1 text-[13px] text-[#303653]">
                     {dash.integrations.githubRepo && (
                       <li>{t('scopeCreep.integrationGithub', { repo: dash.integrations.githubRepo, count: dash.integrations.githubUnlinkedEvents })}</li>
                     )}
@@ -274,8 +274,8 @@ export function ScopeCreepRadarPage() {
               />
             ) : (
               <Card padding="lg" className="py-10 text-center">
-                <p className="text-[14px] font-semibold text-[#0C0A08]">{items.length ? t('scopeCreep.selectTitle') : t('scopeCreep.emptyTitle')}</p>
-                <p className="mt-1 text-[13px] text-[#6D6C6B]">{items.length ? t('scopeCreep.selectDesc') : t('scopeCreep.emptyDesc')}</p>
+                <p className="text-[14px] font-semibold text-[#171b3c]">{items.length ? t('scopeCreep.selectTitle') : t('scopeCreep.emptyTitle')}</p>
+                <p className="mt-1 text-[13px] text-[#66708f]">{items.length ? t('scopeCreep.selectDesc') : t('scopeCreep.emptyDesc')}</p>
               </Card>
             )}
           </div>

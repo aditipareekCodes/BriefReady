@@ -111,7 +111,7 @@ export function MeetingItemCard({
     busy === action ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : icon;
 
   return (
-    <div className={`rounded-xl bg-white border p-4 space-y-3 ${isRejected ? 'border-[#E5E2DF] opacity-75' : 'border-[#D2CECB]'}`}>
+    <div className={`rounded-xl bg-white border p-4 space-y-3 ${isRejected ? 'border-[#e6e9f7] opacity-75' : 'border-[#d5daf0]'}`}>
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0 space-y-1">
           <div className="flex flex-wrap items-center gap-1.5">
@@ -153,7 +153,7 @@ export function MeetingItemCard({
             </Badge>
             {item.legacyType && <Badge tone="neutral">{t('meetings.wsLegacyItem')}</Badge>}
           </div>
-          <h4 className="text-[14.5px] font-semibold text-[#0C0A08] break-words">{item.title}</h4>
+          <h4 className="text-[14.5px] font-semibold text-[#171b3c] break-words">{item.title}</h4>
         </div>
       </div>
 
@@ -163,7 +163,7 @@ export function MeetingItemCard({
             rows={3}
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            className="w-full rounded-lg bg-white border border-[#D2CECB] p-2.5 text-[13px] focus:outline-none focus:border-[#1A1919]"
+            className="w-full rounded-lg bg-white border border-[#d5daf0] p-2.5 text-[13px] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
           />
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>
@@ -182,9 +182,9 @@ export function MeetingItemCard({
         </div>
       ) : (
         <div className="space-y-1.5">
-          <p className="text-[13.5px] text-[#0C0A08] whitespace-pre-wrap">{item.currentText}</p>
+          <p className="text-[13.5px] text-[#171b3c] whitespace-pre-wrap">{item.currentText}</p>
           {item.editedDetail && (
-            <p className="text-[12px] text-[#6D6C6B]">
+            <p className="text-[12px] text-[#66708f]">
               <span className="font-semibold">{t('meetings.wsOriginalExtraction')}:</span> {item.detail}
             </p>
           )}
@@ -192,7 +192,7 @@ export function MeetingItemCard({
       )}
 
       {item.category === 'action_item' && (
-        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#4B4947]">
+        <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] text-[#303653]">
           <span>{item.itemOwner ? t('meetings.wsOwner', { owner: item.itemOwner }) : t('meetings.wsOwnerUnknown')}</span>
           <span>{item.dueDateText ? t('meetings.wsDue', { due: item.dueDateText }) : t('meetings.wsDueUnknown')}</span>
           {item.actionStatus && (
@@ -201,7 +201,7 @@ export function MeetingItemCard({
         </div>
       )}
       {item.category === 'decision' && item.itemOwner && (
-        <div className="text-[12.5px] text-[#4B4947]">{t('meetings.wsOwner', { owner: item.itemOwner })}</div>
+        <div className="text-[12.5px] text-[#303653]">{t('meetings.wsOwner', { owner: item.itemOwner })}</div>
       )}
       {item.category !== 'action_item' && item.dueDateText && (
         <div className="inline-flex items-center gap-1.5 rounded-lg bg-[#FDF5E8] border border-[#F4D9AC] px-2.5 py-1 text-[12.5px] font-medium text-[#9E6814]">
@@ -222,25 +222,25 @@ export function MeetingItemCard({
       <button
         type="button"
         onClick={() => onShowEvidence(item)}
-        className="w-full text-left rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] px-3 py-2 hover:border-[#1A1919] transition-colors cursor-pointer"
+        className="w-full text-left rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] px-3 py-2 hover:border-[#8e82e9] transition-colors cursor-pointer"
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#6D6C6B]">
-          <span className="font-semibold text-[#0C0A08]">{t('meetings.wsEvidence')}</span>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#66708f]">
+          <span className="font-semibold text-[#171b3c]">{t('meetings.wsEvidence')}</span>
           <span className="inline-flex items-center gap-1 tabular-nums">
             <Clock className="h-3 w-3" />
             {item.hasTimestamp ? item.timestampLabel : t('meetings.wsTimestampUnavailable')}
           </span>
           <span>{item.speaker || t('meetings.wsSpeakerUnknown')}</span>
-          <span className="inline-flex items-center gap-1 text-[#0C0A08] font-medium">
+          <span className="inline-flex items-center gap-1 text-[#171b3c] font-medium">
             <FileSearch className="h-3 w-3" />
             {t('meetings.wsViewInTranscript')}
           </span>
         </div>
-        <p className="mt-1 text-[13px] text-[#0C0A08] italic">“{item.transcriptQuote}”</p>
+        <p className="mt-1 text-[13px] text-[#171b3c] italic">“{item.transcriptQuote}”</p>
       </button>
 
       {item.extractionReason && (
-        <p className="text-[12px] text-[#6D6C6B]">{t('meetings.wsWhy', { reason: item.extractionReason })}</p>
+        <p className="text-[12px] text-[#66708f]">{t('meetings.wsWhy', { reason: item.extractionReason })}</p>
       )}
 
       {/* Outcomes */}
@@ -253,8 +253,8 @@ export function MeetingItemCard({
             </Link>
           )}
           {item.changeRequestId && (
-            <Link to="/app/scope-creep" className="inline-flex items-center gap-1 rounded-lg bg-[#1A1919] px-2.5 py-1 text-white font-medium">
-              <Radar className="h-3.5 w-3.5 text-[#E4F222]" />
+            <Link to="/app/scope-creep" className="inline-flex items-center gap-1 rounded-lg bg-[#20254b] px-2.5 py-1 text-white font-medium">
+              <Radar className="h-3.5 w-3.5 text-[#c8c4f5]" />
               {item.changeRequestClassification
                 ? t('meetings.wsScopeResult', {
                     classification: item.changeRequestClassification,
@@ -265,7 +265,7 @@ export function MeetingItemCard({
             </Link>
           )}
           {item.proposedScenarioId && (
-            <Link to="/app/time-machine" className="inline-flex items-center gap-1 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] px-2.5 py-1 text-[#0C0A08] font-medium">
+            <Link to="/app/scope-creep" className="inline-flex items-center gap-1 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] px-2.5 py-1 text-[#171b3c] font-medium">
               <Sparkles className="h-3.5 w-3.5" />
               {t('meetings.wsScenarioCreated')}
             </Link>
@@ -280,7 +280,7 @@ export function MeetingItemCard({
       )}
 
       {item.reviewedBy && item.reviewedAt && (
-        <p className="text-[12px] text-[#6D6C6B]">
+        <p className="text-[12px] text-[#66708f]">
           {t('meetings.wsReviewedBy', {
             name: item.reviewedBy,
             date: formatDate(item.reviewedAt, { dateStyle: 'medium', timeStyle: 'short' }),
@@ -296,7 +296,7 @@ export function MeetingItemCard({
             value={rejectNote}
             onChange={(e) => setRejectNote(e.target.value)}
             placeholder={t('meetings.wsRejectNote')}
-            className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+            className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
           />
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setRejecting(false)}>
@@ -317,7 +317,7 @@ export function MeetingItemCard({
 
       {clarifying && (
         <div className="rounded-lg bg-[#FDF5E8] border border-[#F4D9AC] p-3 space-y-2">
-          <label htmlFor={`clarify-${item.id}`} className="block text-[12px] font-semibold text-[#0C0A08]">
+          <label htmlFor={`clarify-${item.id}`} className="block text-[12px] font-semibold text-[#171b3c]">
             {t('meetings.wsClarifyLabel')}
           </label>
           <textarea
@@ -326,9 +326,9 @@ export function MeetingItemCard({
             value={question}
             maxLength={2000}
             onChange={(e) => setQuestion(e.target.value)}
-            className="w-full rounded-lg bg-white border border-[#D2CECB] p-2.5 text-[13px] focus:outline-none focus:border-[#1A1919]"
+            className="w-full rounded-lg bg-white border border-[#d5daf0] p-2.5 text-[13px] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
           />
-          <p className="text-[12px] text-[#6D6C6B]">{t('meetings.wsClarifyHint')}</p>
+          <p className="text-[12px] text-[#66708f]">{t('meetings.wsClarifyHint')}</p>
           <div className="flex justify-end gap-2">
             <Button size="sm" variant="ghost" onClick={() => setClarifying(false)}>
               {t('common.cancel')}
@@ -347,15 +347,15 @@ export function MeetingItemCard({
       )}
 
       {linking && (
-        <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 flex flex-wrap items-center gap-2">
+        <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 flex flex-wrap items-center gap-2">
           {linkable.length === 0 ? (
-            <span className="text-[12.5px] text-[#6D6C6B]">{t('meetings.wsNoConfirmedRequirements')}</span>
+            <span className="text-[12.5px] text-[#66708f]">{t('meetings.wsNoConfirmedRequirements')}</span>
           ) : (
             <select
               value={reqId}
               onChange={(e) => setReqId(e.target.value)}
               aria-label={t('meetings.wsSelectRequirement')}
-              className="h-9 flex-1 min-w-[200px] px-2.5 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+              className="h-9 flex-1 min-w-[200px] px-2.5 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
             >
               <option value="">{t('meetings.wsSelectRequirement')}</option>
               {linkable.map((r) => (
@@ -381,7 +381,7 @@ export function MeetingItemCard({
       )}
 
       {/* Actions */}
-      <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#E5E2DF]">
+      <div className="flex flex-wrap items-center gap-1.5 pt-1 border-t border-[#e6e9f7]">
         {isRejected ? (
           <Button
             size="sm"
@@ -494,24 +494,24 @@ export function MeetingItemCard({
       </div>
 
       {historyOpen && (
-        <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 space-y-1.5">
+        <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 space-y-1.5">
           {history === null ? (
-            <Loader2 className="h-4 w-4 animate-spin text-[#6D6C6B]" />
+            <Loader2 className="h-4 w-4 animate-spin text-[#66708f]" />
           ) : history.length === 0 ? (
-            <p className="text-[12.5px] text-[#6D6C6B]">{t('meetings.wsHistoryEmpty')}</p>
+            <p className="text-[12.5px] text-[#66708f]">{t('meetings.wsHistoryEmpty')}</p>
           ) : (
             history.map((ev) => {
               const base = ev.action.replace(/^legacy_/, '');
               const label = ACTION_LABEL[base] ? t(ACTION_LABEL[base]) : tx(`meetings.${base}`, base);
               return (
-                <div key={ev.id} className="text-[12.5px] text-[#4B4947] flex flex-wrap gap-x-2">
-                  <span className="font-semibold text-[#0C0A08]">{t('meetings.wsHistoryEntry', { action: label, version: ev.version })}</span>
+                <div key={ev.id} className="text-[12.5px] text-[#303653] flex flex-wrap gap-x-2">
+                  <span className="font-semibold text-[#171b3c]">{t('meetings.wsHistoryEntry', { action: label, version: ev.version })}</span>
                   {ev.fromStatus !== ev.toStatus && ev.fromStatus && ev.toStatus && (
                     <span>{t('meetings.wsHistoryStatus', { from: ev.fromStatus, to: ev.toStatus })}</span>
                   )}
                   {ev.actor && <span>{t('meetings.wsHistoryBy', { actor: ev.actor })}</span>}
-                  <span className="text-[#6D6C6B]">{formatDate(ev.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</span>
-                  {ev.note && <span className="w-full text-[#6D6C6B]">{t('meetings.wsReviewNote', { note: ev.note })}</span>}
+                  <span className="text-[#66708f]">{formatDate(ev.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</span>
+                  {ev.note && <span className="w-full text-[#66708f]">{t('meetings.wsReviewNote', { note: ev.note })}</span>}
                 </div>
               );
             })

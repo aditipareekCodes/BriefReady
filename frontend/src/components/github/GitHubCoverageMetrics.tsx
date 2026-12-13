@@ -11,14 +11,14 @@ function CoverageCard({ label, definition, metric }: { label: string; definition
   return (
     <Card padding="md" className="space-y-2.5">
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[13px] font-semibold text-[#0C0A08] leading-snug">{label}</span>
-        <span className="text-[24px] font-semibold tabular-nums leading-none text-[#0C0A08]">{metric.percent}%</span>
+        <span className="text-[13px] font-semibold text-[#171b3c] leading-snug">{label}</span>
+        <span className="text-[24px] font-semibold tabular-nums leading-none text-[#171b3c]">{metric.percent}%</span>
       </div>
       <ScoreBar value={metric.numerator} max={Math.max(1, metric.denominator)} tone="dark" height="md" />
-      <p className="text-[12px] font-medium text-[#4B4947] tabular-nums">
+      <p className="text-[12px] font-medium text-[#303653] tabular-nums">
         {t('github.ratio', { num: metric.numerator, den: metric.denominator })}
       </p>
-      <p className="text-[12px] text-[#6D6C6B] leading-relaxed">{definition}</p>
+      <p className="text-[12px] text-[#66708f] leading-relaxed">{definition}</p>
     </Card>
   );
 }
@@ -62,24 +62,24 @@ export function GitHubCoverageMetrics({ dashboard }: { dashboard: GitHubTraceabi
         />
       </div>
 
-      <Card padding="none" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 divide-x divide-y lg:divide-y-0 divide-[#EEECE8]">
+      <Card padding="none" className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-9 divide-x divide-y lg:divide-y-0 divide-[#eef1ff]">
         {counts.map((c) => (
           <div key={c.label} className="px-4 py-3">
-            <p className="text-[11.5px] text-[#6D6C6B] leading-snug">{t(c.label)}</p>
-            <p className={`text-[20px] font-semibold tabular-nums mt-0.5 ${c.accent || 'text-[#0C0A08]'}`}>{c.value}</p>
+            <p className="text-[11.5px] text-[#66708f] leading-snug">{t(c.label)}</p>
+            <p className={`text-[20px] font-semibold tabular-nums mt-0.5 ${c.accent || 'text-[#171b3c]'}`}>{c.value}</p>
           </div>
         ))}
       </Card>
 
-      <Card padding="sm" className="space-y-2 bg-[#FAF9F7]">
-        <div className="flex items-start gap-2 text-[12.5px] text-[#4B4947]">
-          <CheckCircle2 className="h-4 w-4 text-[#0C0A08] shrink-0 mt-0.5" />
+      <Card padding="sm" className="space-y-2 bg-[#f4f6ff]/80">
+        <div className="flex items-start gap-2 text-[12.5px] text-[#303653]">
+          <CheckCircle2 className="h-4 w-4 text-[#171b3c] shrink-0 mt-0.5" />
           <span>{t('github.disclaimer')}</span>
         </div>
         <button
           type="button"
           onClick={() => setShowRules((v) => !v)}
-          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#0C0A08] hover:underline cursor-pointer"
+          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#171b3c] hover:underline cursor-pointer"
           aria-expanded={showRules}
         >
           <Info className="h-3.5 w-3.5" />
@@ -87,10 +87,10 @@ export function GitHubCoverageMetrics({ dashboard }: { dashboard: GitHubTraceabi
           {showRules ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
         </button>
         {showRules && (
-          <ul className="space-y-1 pl-5 text-[12.5px] text-[#4B4947] list-disc">
+          <ul className="space-y-1 pl-5 text-[12.5px] text-[#303653] list-disc">
             {(['merged', 'in_review', 'in_progress', 'not_started'] as const).map((s) => (
               <li key={s}>
-                <strong className="text-[#0C0A08]">{t(DEV_STATUS_META[s].label)}:</strong> {t(DEV_STATUS_META[s].rule)}
+                <strong className="text-[#171b3c]">{t(DEV_STATUS_META[s].label)}:</strong> {t(DEV_STATUS_META[s].rule)}
               </li>
             ))}
             <li>{t('github.devRulePrecedence')}</li>

@@ -190,12 +190,12 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
     <Card padding="lg" className="space-y-4">
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div className="flex items-start gap-3">
-          <div className="h-10 w-10 rounded-lg bg-[#1A1919] text-[#EEECE8] flex items-center justify-center shrink-0">
+          <div className="h-10 w-10 rounded-lg bg-[#20254b] text-[#eef1ff] flex items-center justify-center shrink-0">
             <FileText className="h-5 w-5" />
           </div>
           <div>
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('googleMeet.title')}</h2>
+              <h2 className="text-[16px] font-semibold text-[#171b3c]">{t('googleMeet.title')}</h2>
               {status === null ? (
                 <Badge tone="neutral">{t('googleMeet.checking')}</Badge>
               ) : granted ? (
@@ -210,7 +210,7 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
                 <Badge tone="neutral">{t('googleMeet.badgeNotConnected')}</Badge>
               )}
             </div>
-            <p className="text-[13px] text-[#6D6C6B] mt-1 max-w-2xl">{t('googleMeet.subtitle')}</p>
+            <p className="text-[13px] text-[#66708f] mt-1 max-w-2xl">{t('googleMeet.subtitle')}</p>
           </div>
         </div>
 
@@ -257,13 +257,13 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
       )}
 
       {status && !status.configured && (
-        <p className="text-[13px] text-[#6D6C6B]">{t('googleMeet.notConfigured')}</p>
+        <p className="text-[13px] text-[#66708f]">{t('googleMeet.notConfigured')}</p>
       )}
       {status && status.configured && !status.connected && (
-        <p className="text-[13px] text-[#4B4947]">{t('googleMeet.notConnected')}</p>
+        <p className="text-[13px] text-[#303653]">{t('googleMeet.notConnected')}</p>
       )}
       {status && status.connected && !status.meetScopeGranted && (
-        <p className="text-[13px] text-[#4B4947]">
+        <p className="text-[13px] text-[#303653]">
           {t('googleMeet.scopeNeeded', { email: status.googleEmail || t('googleMeet.yourAccount') })}
         </p>
       )}
@@ -275,7 +275,7 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
       )}
 
       {status?.configured && (!granted || expanded) && (
-        <div className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] px-4 py-3 text-[12.5px] text-[#4B4947] flex gap-2">
+        <div className="rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] px-4 py-3 text-[12.5px] text-[#303653] flex gap-2">
           <Info className="h-4 w-4 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p>{t('googleMeet.availabilityNote')}</p>
@@ -287,7 +287,7 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
       {granted && expanded && (
         <div className="space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-[14px] font-semibold text-[#0C0A08]">{t('googleMeet.recentHeading')}</h3>
+            <h3 className="text-[14px] font-semibold text-[#171b3c]">{t('googleMeet.recentHeading')}</h3>
             <Button
               variant="ghost"
               size="sm"
@@ -307,16 +307,16 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
           )}
 
           {listLoading && conferences.length === 0 && (
-            <div className="flex items-center gap-2 text-[13px] text-[#6D6C6B] py-3">
+            <div className="flex items-center gap-2 text-[13px] text-[#66708f] py-3">
               <Loader2 className="h-4 w-4 animate-spin" />
               {t('googleMeet.loading')}
             </div>
           )}
 
           {listLoaded && !listError && conferences.length === 0 && (
-            <div className="rounded-lg border border-dashed border-[#D2CECB] px-4 py-6 text-center">
-              <p className="text-[14px] font-semibold text-[#0C0A08]">{t('googleMeet.emptyTitle')}</p>
-              <p className="text-[13px] text-[#6D6C6B] mt-1">{t('googleMeet.emptyBody')}</p>
+            <div className="rounded-lg border border-dashed border-[#d5daf0] px-4 py-6 text-center">
+              <p className="text-[14px] font-semibold text-[#171b3c]">{t('googleMeet.emptyTitle')}</p>
+              <p className="text-[13px] text-[#66708f] mt-1">{t('googleMeet.emptyBody')}</p>
             </div>
           )}
 
@@ -324,9 +324,9 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
             {conferences.map((conf) => {
               const matched = conf.matchedMeetingId ? meetings.find((m) => m.id === conf.matchedMeetingId) : undefined;
               return (
-                <li key={conf.name} className="rounded-lg border border-[#D2CECB] bg-white p-3.5 space-y-2">
+                <li key={conf.name} className="rounded-lg border border-[#d5daf0] bg-white p-3.5 space-y-2">
                   <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <span className="text-[13.5px] font-semibold text-[#0C0A08]">
+                    <span className="text-[13.5px] font-semibold text-[#171b3c]">
                       {conf.startTime
                         ? conf.endTime
                           ? t('googleMeet.timeRange', { start: fmt(conf.startTime), end: fmt(conf.endTime) })
@@ -334,18 +334,18 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
                         : t('googleMeet.unknownTime')}
                     </span>
                     {conf.meetingCode && (
-                      <span className="text-[12.5px] text-[#6D6C6B]">
+                      <span className="text-[12.5px] text-[#66708f]">
                         {t('googleMeet.conferenceCode', { code: conf.meetingCode })}
                       </span>
                     )}
                   </div>
                   {matched && (
-                    <p className="text-[12.5px] text-[#4B4947]">
+                    <p className="text-[12.5px] text-[#303653]">
                       {t('googleMeet.matchedMeeting', { title: matched.title })}
                     </p>
                   )}
                   {conf.transcripts.length === 0 ? (
-                    <p className="text-[12.5px] text-[#6D6C6B]">{t('googleMeet.noTranscript')}</p>
+                    <p className="text-[12.5px] text-[#66708f]">{t('googleMeet.noTranscript')}</p>
                   ) : (
                     <ul className="space-y-1.5">
                       {conf.transcripts.map((tr) => {
@@ -354,11 +354,11 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
                           <li
                             key={tr.name}
                             className={`flex flex-wrap items-center justify-between gap-2 rounded-md px-2.5 py-2 ${
-                              isSelected ? 'bg-[#F4F2F0] border border-[#1A1919]/30' : 'bg-[#FAF9F7] border border-[#EEECE8]'
+                              isSelected ? 'bg-[#eef1ff]/75 border border-[#7769d8]/30' : 'bg-[#f4f6ff]/80 border border-[#eef1ff]'
                             }`}
                           >
                             <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-[13px] text-[#0C0A08]">
+                              <span className="text-[13px] text-[#171b3c]">
                                 {tr.startTime
                                   ? t('googleMeet.transcriptStarted', { time: fmt(tr.startTime) })
                                   : t('googleMeet.transcriptLabel')}
@@ -389,18 +389,18 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
                   )}
 
                   {selected && selected.conference.name === conf.name && (
-                    <div className="rounded-lg border border-[#1A1919]/30 bg-white p-3.5 space-y-3">
-                      <h4 className="text-[14px] font-semibold text-[#0C0A08]">{t('googleMeet.importTitle')}</h4>
+                    <div className="rounded-lg border border-[#7769d8]/30 bg-white p-3.5 space-y-3">
+                      <h4 className="text-[14px] font-semibold text-[#171b3c]">{t('googleMeet.importTitle')}</h4>
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
-                          <label htmlFor="gmeet-target" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+                          <label htmlFor="gmeet-target" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
                             {t('googleMeet.targetLabel')}
                           </label>
                           <select
                             id="gmeet-target"
                             value={target}
                             onChange={(e) => setTarget(e.target.value)}
-                            className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px]"
+                            className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px]"
                             disabled={importing}
                           >
                             <option value={NEW_MEETING}>{t('googleMeet.targetNew')}</option>
@@ -413,7 +413,7 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
                         </div>
                         {target === NEW_MEETING && (
                           <div>
-                            <label htmlFor="gmeet-title" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+                            <label htmlFor="gmeet-title" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
                               {t('googleMeet.titleLabel')}
                             </label>
                             <input
@@ -423,33 +423,33 @@ export function GoogleMeetImportPanel({ briefId, meetings, onImported, onOpenMee
                               maxLength={200}
                               onChange={(e) => setTitle(e.target.value)}
                               placeholder={t('googleMeet.titlePlaceholder')}
-                              className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px]"
+                              className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px]"
                               disabled={importing}
                             />
                           </div>
                         )}
                       </div>
-                      <label className="flex items-start gap-2 text-[13px] text-[#0C0A08]">
+                      <label className="flex items-start gap-2 text-[13px] text-[#171b3c]">
                         <input
                           type="checkbox"
                           checked={consent}
                           onChange={(e) => setConsent(e.target.checked)}
-                          className="mt-0.5 accent-[#1A1919]"
+                          className="mt-0.5 accent-[#7769d8]"
                           disabled={importing}
                         />
                         <span>{t('googleMeet.consentLabel')}</span>
                       </label>
-                      <label className="flex items-start gap-2 text-[13px] text-[#0C0A08]">
+                      <label className="flex items-start gap-2 text-[13px] text-[#171b3c]">
                         <input
                           type="checkbox"
                           checked={ack}
                           onChange={(e) => setAck(e.target.checked)}
-                          className="mt-0.5 accent-[#1A1919]"
+                          className="mt-0.5 accent-[#7769d8]"
                           disabled={importing}
                         />
                         <span>{t('googleMeet.confidentialityLabel')}</span>
                       </label>
-                      <p className="text-[12.5px] text-[#6D6C6B]">{t('googleMeet.untrustedNote')}</p>
+                      <p className="text-[12.5px] text-[#66708f]">{t('googleMeet.untrustedNote')}</p>
                       {importError && (
                         <div className="rounded-lg bg-[#FBEEED] border border-[#F2C6C4] px-3 py-2 text-[13px] text-[#A83834] flex items-center gap-2">
                           <AlertTriangle className="h-4 w-4 shrink-0" />

@@ -137,23 +137,23 @@ export function CreateBriefPage() {
       {/* Focused Header */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-semibold text-[#0C0A08] tracking-tight">
+          <h1 className="text-[24px] font-semibold text-[#171b3c] tracking-tight">
             {t('briefs.newProject')}
           </h1>
-          <p className="text-[13.5px] text-[#6D6C6B] mt-0.5">
+          <p className="text-[13.5px] text-[#66708f] mt-0.5">
             {t('briefs.createSubtitle')}
           </p>
         </div>
 
         {/* Compact Sample Presets */}
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-[12px] text-[#6D6C6B] mr-1">{t('briefs.samples')}</span>
+          <span className="text-[12px] text-[#66708f] mr-1">{t('briefs.samples')}</span>
           {SAMPLE_PRESETS.map((preset) => (
             <button
               key={preset.id}
               type="button"
               onClick={() => applyPreset(preset)}
-              className="br-glass-btn px-2.5 py-1 rounded-lg bg-white border border-[#E5E2DF] hover:border-[#B9B4B0] hover:bg-white text-[12px] font-medium text-[#0C0A08] cursor-pointer"
+              className="br-glass-btn px-2.5 py-1 rounded-lg bg-white border border-[#e6e9f7] hover:border-[#8e82e9] hover:bg-white text-[12px] font-medium text-[#171b3c] cursor-pointer"
             >
               {t(preset.labelKey)}
             </button>
@@ -189,7 +189,7 @@ export function CreateBriefPage() {
             <div>
               <label
                 htmlFor="brief-name"
-                className="block text-[12.5px] font-medium text-[#0C0A08] mb-1.5"
+                className="block text-[12.5px] font-medium text-[#171b3c] mb-1.5"
               >
                 {t('briefs.projectNameLabel')} <span className="text-[#D9534F]">*</span>
               </label>
@@ -199,7 +199,7 @@ export function CreateBriefPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder={t('briefs.projectNamePlaceholder')}
-                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 required
               />
             </div>
@@ -207,7 +207,7 @@ export function CreateBriefPage() {
             <div>
               <label
                 htmlFor="client-name"
-                className="block text-[12.5px] font-medium text-[#0C0A08] mb-1.5"
+                className="block text-[12.5px] font-medium text-[#171b3c] mb-1.5"
               >
                 {t('briefs.clientNameLabel')} <span className="text-[#D9534F]">*</span>
               </label>
@@ -217,7 +217,7 @@ export function CreateBriefPage() {
                 value={clientName}
                 onChange={(e) => setClientName(e.target.value)}
                 placeholder={t('briefs.clientNamePlaceholder')}
-                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 required
               />
             </div>
@@ -225,9 +225,9 @@ export function CreateBriefPage() {
             <div className="sm:col-span-2">
               <label
                 htmlFor="client-email"
-                className="block text-[12.5px] font-medium text-[#0C0A08] mb-1.5"
+                className="block text-[12.5px] font-medium text-[#171b3c] mb-1.5"
               >
-                {t('briefs.clientEmailLabel')} <span className="text-[11.5px] text-[#6D6C6B] font-normal">{t('briefs.clientEmailHint')}</span>
+                {t('briefs.clientEmailLabel')} <span className="text-[11.5px] text-[#66708f] font-normal">{t('briefs.clientEmailHint')}</span>
               </label>
               <input
                 id="client-email"
@@ -235,7 +235,7 @@ export function CreateBriefPage() {
                 value={clientEmail}
                 onChange={(e) => setClientEmail(e.target.value)}
                 placeholder={t('briefs.clientEmailPlaceholder')}
-                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             </div>
           </div>
@@ -244,7 +244,7 @@ export function CreateBriefPage() {
             <div>
               <label
                 htmlFor="target-deadline"
-                className="block text-[12.5px] font-medium text-[#0C0A08] mb-1.5"
+                className="block text-[12.5px] font-medium text-[#171b3c] mb-1.5"
               >
                 {t('briefs.deadlineLabel')}
               </label>
@@ -254,14 +254,14 @@ export function CreateBriefPage() {
                 value={targetDeadline}
                 onChange={(e) => setTargetDeadline(e.target.value)}
                 placeholder={t('briefs.deadlinePlaceholder')}
-                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="budget-range"
-                className="block text-[12.5px] font-medium text-[#0C0A08] mb-1.5"
+                className="block text-[12.5px] font-medium text-[#171b3c] mb-1.5"
               >
                 {t('briefs.budgetLabel')}
               </label>
@@ -271,14 +271,14 @@ export function CreateBriefPage() {
                 value={budgetRange}
                 onChange={(e) => setBudgetRange(e.target.value)}
                 placeholder={t('briefs.budgetPlaceholder')}
-                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="project-context"
-                className="block text-[12.5px] font-medium text-[#0C0A08] mb-1.5"
+                className="block text-[12.5px] font-medium text-[#171b3c] mb-1.5"
               >
                 {t('briefs.contextLabel')}
               </label>
@@ -288,7 +288,7 @@ export function CreateBriefPage() {
                 value={projectContext}
                 onChange={(e) => setProjectContext(e.target.value)}
                 placeholder={t('briefs.contextPlaceholder')}
-                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             </div>
           </div>
@@ -298,11 +298,11 @@ export function CreateBriefPage() {
             <div className="flex items-center justify-between mb-1.5">
               <label
                 htmlFor="raw-request"
-                className="block text-[13px] font-semibold text-[#0C0A08]"
+                className="block text-[13px] font-semibold text-[#171b3c]"
               >
                 {t('briefs.rawRequestLabel')} <span className="text-[#D9534F]">*</span>
               </label>
-              <span className="text-[11.5px] text-[#6D6C6B] tabular-nums">
+              <span className="text-[11.5px] text-[#66708f] tabular-nums">
                 {t('briefs.characterCount', { count: rawClientRequest.length })}
               </span>
             </div>
@@ -312,17 +312,17 @@ export function CreateBriefPage() {
               value={rawClientRequest}
               onChange={(e) => setRawClientRequest(e.target.value)}
               placeholder={t('briefs.rawRequestPlaceholder')}
-              className="w-full p-4 rounded-xl bg-white border border-[#D2CECB] text-[14px] text-[#0C0A08] leading-relaxed focus:outline-none focus:bg-white focus:border-[#1A1919]"
+              className="w-full p-4 rounded-xl bg-white border border-[#d5daf0] text-[14px] text-[#171b3c] leading-relaxed focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               required
             />
           </div>
 
           {/* Collapsible Advanced Settings */}
-          <div className="border-t border-[#E5E2DF] pt-3">
+          <div className="border-t border-[#e6e9f7] pt-3">
             <button
               type="button"
               onClick={() => setShowAdvanced((v) => !v)}
-              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#6D6C6B] hover:text-[#0C0A08] cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#66708f] hover:text-[#171b3c] cursor-pointer"
             >
               {showAdvanced ? (
                 <ChevronUp className="h-3.5 w-3.5" />
@@ -333,12 +333,12 @@ export function CreateBriefPage() {
             </button>
 
             {showAdvanced && (
-              <div className="mt-3 p-4 rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="mt-3 p-4 rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="text-[12.5px] font-semibold text-[#0C0A08]">
+                  <div className="text-[12.5px] font-semibold text-[#171b3c]">
                     {t('briefs.analysisMode')}
                   </div>
-                  <div className="text-[12px] text-[#6D6C6B]">
+                  <div className="text-[12px] text-[#66708f]">
                     {t('briefs.analysisModeHint')}
                   </div>
                 </div>
@@ -346,7 +346,7 @@ export function CreateBriefPage() {
                   id="analysis-mode"
                   value={mode}
                   onChange={(e) => setMode(e.target.value as 'auto' | 'demo' | 'gemini')}
-                  className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] font-medium text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                  className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] font-medium text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 >
                   <option value="auto">
                     {t('briefs.modeAuto')}
@@ -362,7 +362,7 @@ export function CreateBriefPage() {
 
           {/* Footer Submit & Subtle Anti-Hallucination Note */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2">
-            <div className="flex items-start gap-2 text-[12px] text-[#6D6C6B] max-w-md">
+            <div className="flex items-start gap-2 text-[12px] text-[#66708f] max-w-md">
               <ShieldCheck className="h-4 w-4 text-[#18A957] shrink-0 mt-0.5" />
               <span>
                 {t('briefs.trustNote')}

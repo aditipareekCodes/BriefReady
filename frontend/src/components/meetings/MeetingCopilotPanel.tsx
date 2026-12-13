@@ -311,7 +311,7 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
 
   if (loading) {
     return (
-      <div className="flex items-center gap-2 text-[13px] text-[#6D6C6B] py-4">
+      <div className="flex items-center gap-2 text-[13px] text-[#66708f] py-4">
         <Loader2 className="h-4 w-4 animate-spin" />
         {t('meetings.wsLoading')}
       </div>
@@ -343,11 +343,11 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
   const showLivePanel = !showUpload && (showLiveSetup || liveDetail !== null);
 
   return (
-    <div className="mt-2 rounded-xl bg-[#F4F2F0] border border-[#D2CECB] p-4 space-y-4">
+    <div className="mt-2 rounded-xl bg-[#eef1ff]/75 border border-[#d5daf0] p-4 space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h3 className="text-[16px] font-semibold text-[#0C0A08]">{t('meetings.wsTitle')}</h3>
-          <p className="text-[13px] text-[#4B4947] mt-0.5">{t('meetings.wsSubtitle')}</p>
+          <h3 className="text-[16px] font-semibold text-[#171b3c]">{t('meetings.wsTitle')}</h3>
+          <p className="text-[13px] text-[#303653] mt-0.5">{t('meetings.wsSubtitle')}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
@@ -374,18 +374,18 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
 
       {transcripts.length > 0 && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[12px] font-semibold text-[#0C0A08]">{t('meetings.wsTranscripts')}</span>
+          <span className="text-[12px] font-semibold text-[#171b3c]">{t('meetings.wsTranscripts')}</span>
           {transcripts.map((tr) => (
             <button
               key={tr.id}
               type="button"
               onClick={() => void selectTranscript(tr)}
               className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 text-[12px] cursor-pointer transition-colors ${
-                tr.id === selectedId ? 'bg-white border-[#1A1919] text-[#0C0A08]' : 'bg-white/60 border-[#D2CECB] text-[#4B4947]'
+                tr.id === selectedId ? 'bg-white border-[#7769d8] text-[#171b3c]' : 'bg-white/60 border-[#d5daf0] text-[#303653]'
               }`}
             >
               <span className="truncate max-w-[180px]">{tr.originalFilename || formatDate(tr.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</span>
-              <span className="text-[#6D6C6B]">
+              <span className="text-[#66708f]">
                 {SOURCE_LABEL[tr.sourceType] ? t(SOURCE_LABEL[tr.sourceType]) : tr.sourceType}
                 {' · '}
                 {t('meetings.wsHistoryCounts', { segments: tr.segmentCount, items: tr.itemCount })}
@@ -420,14 +420,14 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
       )}
 
       {!showUpload && !showLivePanel && transcripts.length === 0 && (
-        <p className="text-[13px] text-[#6D6C6B]">{t('meetings.wsNoTranscripts')}</p>
+        <p className="text-[13px] text-[#66708f]">{t('meetings.wsNoTranscripts')}</p>
       )}
 
       {/* Processing status */}
       {status && !showUpload && !showLiveSetup && status.processingStatus !== 'ready_for_review' && status.processingStatus !== 'live' && (
         <div
           className={`rounded-xl border p-4 space-y-3 ${
-            status.processingStatus === 'failed' ? 'bg-[#FBEEED] border-[#F2C6C4]' : 'bg-white border-[#D2CECB]'
+            status.processingStatus === 'failed' ? 'bg-[#FBEEED] border-[#F2C6C4]' : 'bg-white border-[#d5daf0]'
           }`}
         >
           <div className="flex flex-wrap items-center gap-2">
@@ -436,15 +436,15 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
               {t(STATUS_LABEL[status.processingStatus])}
             </Badge>
             {status.attemptCount > 0 && (
-              <span className="text-[12px] text-[#6D6C6B]">{t('meetings.wsAttempts', { count: status.attemptCount })}</span>
+              <span className="text-[12px] text-[#66708f]">{t('meetings.wsAttempts', { count: status.attemptCount })}</span>
             )}
             {status.transcriptionProvider && (
-              <span className="text-[12px] text-[#6D6C6B]">
+              <span className="text-[12px] text-[#66708f]">
                 {t('meetings.wsProviderLabel', { provider: providerName(status.transcriptionProvider) })}
               </span>
             )}
           </div>
-          {isActive(status) && <p className="text-[12.5px] text-[#4B4947]">{t('meetings.wsProcessingHint')}</p>}
+          {isActive(status) && <p className="text-[12.5px] text-[#303653]">{t('meetings.wsProcessingHint')}</p>}
           {status.processingStatus === 'failed' && (
             <>
               <p className="text-[13px] text-[#A83834] flex items-start gap-2">
@@ -474,16 +474,16 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
                       >
                         {retryFile ? retryFile.name : t('meetings.wsChooseFile')}
                       </Button>
-                      <label className="flex items-center gap-2 text-[12.5px] text-[#0C0A08] cursor-pointer">
+                      <label className="flex items-center gap-2 text-[12.5px] text-[#171b3c] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={retryConsent}
                           onChange={(e) => setRetryConsent(e.target.checked)}
-                          className="accent-[#1A1919]"
+                          className="accent-[#7769d8]"
                         />
                         <span>{t('meetings.wsConsentLabel')}</span>
                       </label>
-                      <span className="w-full text-[12px] text-[#6D6C6B]">{t('meetings.wsRetryNeedsFile')}</span>
+                      <span className="w-full text-[12px] text-[#66708f]">{t('meetings.wsRetryNeedsFile')}</span>
                     </>
                   )}
                   <Button
@@ -505,11 +505,11 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
       {/* Ready: summary + items + transcript */}
       {detail && !showUpload && !showLiveSetup && (detail.processingStatus === 'ready_for_review' || detail.processingStatus === 'live') && (
         <div className="space-y-4">
-          <div className="rounded-xl bg-white border border-[#D2CECB] p-4 space-y-3">
+          <div className="rounded-xl bg-white border border-[#d5daf0] p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="text-[15px] font-semibold text-[#0C0A08]">{t('meetings.wsSummaryTitle')}</h3>
+              <h3 className="text-[15px] font-semibold text-[#171b3c]">{t('meetings.wsSummaryTitle')}</h3>
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[12px] text-[#6D6C6B]">
+                <span className="text-[12px] text-[#66708f]">
                   {t('meetings.wsProviderLabel', { provider: providerName(detail.transcriptionProvider) })}
                   {' · '}
                   {t('meetings.wsAnalysisLabel', { provider: providerName(detail.analysisProvider) })}
@@ -521,7 +521,7 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
                 )}
               </div>
             </div>
-            <p className="text-[13px] text-[#4B4947]">
+            <p className="text-[13px] text-[#303653]">
               {t('meetings.wsSummaryCounts', {
                 segments: detail.segments.length,
                 items: detail.items.length,
@@ -529,12 +529,12 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
               })}
             </p>
             {detail.analysisProvider === 'gemini' && detail.summary && (
-              <p className="text-[13px] text-[#0C0A08]">
+              <p className="text-[13px] text-[#171b3c]">
                 <span className="font-semibold">{t('meetings.wsAiSummary')}: </span>
                 {detail.summary}
               </p>
             )}
-            <p className="text-[12px] text-[#6D6C6B] flex items-start gap-1.5">
+            <p className="text-[12px] text-[#66708f] flex items-start gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#117A40]" />
               <span>{t('meetings.wsSafetyNote')}</span>
             </p>
@@ -543,13 +543,13 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
           <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[15px] font-semibold text-[#0C0A08]">{t('meetings.wsFeedTitle')}</h3>
-                <label className="flex items-center gap-2 text-[12px] text-[#4B4947]">
+                <h3 className="text-[15px] font-semibold text-[#171b3c]">{t('meetings.wsFeedTitle')}</h3>
+                <label className="flex items-center gap-2 text-[12px] text-[#303653]">
                   {t('meetings.wsReviewFilterLabel')}
                   <select
                     value={reviewFilter}
                     onChange={(e) => setReviewFilter(e.target.value as ReviewFilter)}
-                    className="h-8 px-2 rounded-lg bg-white border border-[#D2CECB] text-[12.5px] text-[#0C0A08]"
+                    className="h-8 px-2 rounded-lg bg-white border border-[#d5daf0] text-[12.5px] text-[#171b3c]"
                   >
                     {REVIEW_FILTERS.map((f) => (
                       <option key={f.value} value={f.value}>
@@ -574,13 +574,13 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
                       aria-selected={active}
                       onClick={() => setCategory(cat)}
                       className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors ${
-                        active ? 'bg-[#1A1919] border-[#1A1919] text-white' : 'bg-white border-[#D2CECB] text-[#4B4947] hover:text-[#0C0A08]'
+                        active ? 'bg-[#20254b] border-[#7769d8] text-white' : 'bg-white border-[#d5daf0] text-[#303653] hover:text-[#171b3c]'
                       }`}
                     >
                       {label}
                       <span
                         className={`rounded-md px-1.5 text-[11px] tabular-nums ${
-                          active ? 'bg-[#E4F222] text-[#0C0A08]' : 'bg-[#EEECE8] text-[#0C0A08]'
+                          active ? 'bg-gradient-to-r from-[#7769d8] to-[#5148a9] text-white shadow-[0_4px_12px_rgba(119,105,216,0.3)]' : 'bg-[#eef1ff] text-[#171b3c]'
                         }`}
                       >
                         {count ?? 0}
@@ -590,7 +590,7 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
                 })}
               </div>
               {itemsInCategory.length === 0 ? (
-                <p className="rounded-xl bg-white border border-[#D2CECB] p-4 text-[13px] text-[#6D6C6B]">
+                <p className="rounded-xl bg-white border border-[#d5daf0] p-4 text-[13px] text-[#66708f]">
                   {detail.processingStatus === 'live' ? t('meetings.liveNoItemsYet') : t('meetings.wsEmptyCategory')}
                 </p>
               ) : (

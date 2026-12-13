@@ -196,14 +196,14 @@ export function JiraBacklogPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-semibold text-[#0C0A08]">
+            <h1 className="text-[26px] font-semibold text-[#171b3c]">
               {t('jira.pageTitle')}
             </h1>
             <HelpTip term={t('jira.helpTerm')} explanation={t('jira.helpExplanation')} />
           </div>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">
+          <p className="text-[14px] text-[#66708f] mt-1">
             {subtitleBefore}
-            <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            <strong className="text-[#171b3c]">{activeBrief.name}</strong>
             {subtitleAfter}
           </p>
         </div>
@@ -224,7 +224,7 @@ export function JiraBacklogPage() {
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('jira.cloudConnection')}</h2>
+              <h2 className="text-[16px] font-semibold text-[#171b3c]">{t('jira.cloudConnection')}</h2>
               {loading ? (
                 <Badge tone="neutral">{t('jira.checking')}</Badge>
               ) : status?.connected ? (
@@ -243,7 +243,7 @@ export function JiraBacklogPage() {
                 </Badge>
               )}
             </div>
-            <p className="text-[13px] text-[#6D6C6B]">{status?.message}</p>
+            <p className="text-[13px] text-[#66708f]">{status?.message}</p>
           </div>
 
           {status?.connected ? (
@@ -265,18 +265,18 @@ export function JiraBacklogPage() {
         {!status?.connected && (
           <form
             onSubmit={(e) => void handleConnectToken(e)}
-            className="pt-3 border-t border-[#E5E2DF] space-y-3"
+            className="pt-3 border-t border-[#e6e9f7] space-y-3"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[12.5px] font-semibold text-[#0C0A08] flex items-center gap-1.5">
-                <KeyRound className="h-3.5 w-3.5 text-[#0C0A08]" />
+              <p className="text-[12.5px] font-semibold text-[#171b3c] flex items-center gap-1.5">
+                <KeyRound className="h-3.5 w-3.5 text-[#171b3c]" />
                 {t('jira.tokenFormTitle')}
               </p>
               <a
                 href="https://id.atlassian.com/manage-profile/security/api-tokens"
                 target="_blank"
                 rel="noreferrer"
-                className="text-[12px] text-[#0C0A08] hover:underline inline-flex items-center gap-1"
+                className="text-[12px] text-[#171b3c] hover:underline inline-flex items-center gap-1"
               >
                 {t('jira.createToken')} <ExternalLink className="h-3 w-3" />
               </a>
@@ -288,7 +288,7 @@ export function JiraBacklogPage() {
                 placeholder="https://your-site.atlassian.net"
                 value={siteUrlInput}
                 onChange={(e) => setSiteUrlInput(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
+                className="px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
               />
               <input
                 type="email"
@@ -296,7 +296,7 @@ export function JiraBacklogPage() {
                 placeholder={t('jira.emailPlaceholder')}
                 value={emailInput}
                 onChange={(e) => setEmailInput(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
+                className="px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
               />
               <input
                 type="password"
@@ -304,7 +304,7 @@ export function JiraBacklogPage() {
                 placeholder={t('jira.tokenPlaceholder')}
                 value={apiTokenInput}
                 onChange={(e) => setApiTokenInput(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
+                className="px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
               />
             </div>
             <Button type="submit" variant="primary" size="sm" disabled={busy}>
@@ -314,11 +314,11 @@ export function JiraBacklogPage() {
         )}
 
         {status?.connected && (
-          <div className="pt-3 border-t border-[#E5E2DF] flex flex-col sm:flex-row gap-2.5 sm:items-center">
+          <div className="pt-3 border-t border-[#e6e9f7] flex flex-col sm:flex-row gap-2.5 sm:items-center">
             <select
               value={selectedProjKey}
               onChange={(e) => setSelectedProjKey(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
+              className="flex-1 px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
             >
               <option value="">{t('jira.selectProject')}</option>
               {projects.map((p) => (
@@ -341,29 +341,29 @@ export function JiraBacklogPage() {
       </Card>
 
       {loading || !dashboard ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#171b3c]" />
           <span>{t('jira.loadingPreview')}</span>
         </Card>
       ) : (
         <>
           <Card padding="md" className="space-y-1.5">
-            <h2 className="text-[15px] font-semibold text-[#0C0A08]">{t('jira.previewTitle')}</h2>
-            <p className="text-[13px] text-[#4B4947]">
+            <h2 className="text-[15px] font-semibold text-[#171b3c]">{t('jira.previewTitle')}</h2>
+            <p className="text-[13px] text-[#303653]">
               <strong>{t('jira.epicLabel')}</strong> {dashboard.epicPreviewTitle} •{' '}
               <strong>{t('jira.storiesReadyLabel')}</strong> {dashboard.storyPreviewCount}
             </p>
-            <p className="text-[11.5px] text-[#6D6C6B]">
+            <p className="text-[11.5px] text-[#66708f]">
               {t('jira.previewNote')}
             </p>
           </Card>
 
           <div className="space-y-3">
-            <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+            <h2 className="text-[16px] font-semibold text-[#171b3c]">
               {t('jira.createdIssues', { count: dashboard.issues.length })}
             </h2>
             {dashboard.issues.length === 0 ? (
-              <Card padding="md" className="text-[13px] text-[#6D6C6B]">
+              <Card padding="md" className="text-[13px] text-[#66708f]">
                 {t('jira.noIssues')}
               </Card>
             ) : (
@@ -373,13 +373,13 @@ export function JiraBacklogPage() {
                     <Badge tone={iss.issueType === 'Epic' ? 'dark' : 'neutral'}>
                       {tx(`jira.issueType_${iss.issueType}`, iss.issueType)}
                     </Badge>
-                    <span className="px-2 py-0.5 rounded-md bg-[#F4F2F0] text-[#0C0A08] text-[11px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-md bg-[#eef1ff]/75 text-[#171b3c] text-[11px] font-semibold">
                       {iss.requirementCode}
                     </span>
-                    <span className="text-[14px] font-semibold text-[#0C0A08]">{iss.summary}</span>
+                    <span className="text-[14px] font-semibold text-[#171b3c]">{iss.summary}</span>
                     <Badge tone="success">{iss.statusName}</Badge>
                     {iss.estimatedHours !== null && iss.estimatedHours !== undefined && (
-                      <span className="text-[11.5px] text-[#6D6C6B]">
+                      <span className="text-[11.5px] text-[#66708f]">
                         {t('jira.estimatedHours', { hours: iss.estimatedHours })}
                       </span>
                     )}
@@ -388,7 +388,7 @@ export function JiraBacklogPage() {
                     href={iss.jiraIssueUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0C0A08] hover:underline"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#171b3c] hover:underline"
                   >
                     {iss.jiraIssueKey} <ExternalLink className="h-3.5 w-3.5" />
                   </a>

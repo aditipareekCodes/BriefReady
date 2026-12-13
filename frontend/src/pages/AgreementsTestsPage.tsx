@@ -258,7 +258,7 @@ export function AgreementsTestsPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] sm:text-[28px] font-semibold tracking-tight text-[#0C0A08]">
+            <h1 className="text-[26px] sm:text-[28px] font-semibold tracking-tight text-[#171b3c]">
               {t('agreements.pageTitle')}
             </h1>
             <HelpTip
@@ -266,7 +266,7 @@ export function AgreementsTestsPage() {
               explanation={t('agreements.helpExplanation')}
             />
           </div>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">
+          <p className="text-[14px] text-[#66708f] mt-1">
             {t('agreements.pageSubtitle')}
           </p>
         </div>
@@ -285,24 +285,24 @@ export function AgreementsTestsPage() {
       </div>
 
       {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-14 text-[#6D6C6B]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-14 text-[#66708f]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#171b3c]" />
           <span>{t('agreements.loadingRecords')}</span>
         </Card>
       ) : !selectedVersion ? (
         /* Empty state when no agreement version exists yet */
         <Card padding="lg" className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="h-11 w-11 rounded-xl bg-[#EEECE8] border border-[#D2CECB] text-[#0C0A08] flex items-center justify-center shrink-0">
+            <div className="h-11 w-11 rounded-xl bg-[#eef1ff] border border-[#d5daf0] text-[#171b3c] flex items-center justify-center shrink-0">
               <Fingerprint className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-[17px] font-semibold text-[#0C0A08]">
+              <h2 className="text-[17px] font-semibold text-[#171b3c]">
                 {t('agreements.emptyTitle')}
               </h2>
-              <p className="text-[13.5px] text-[#6D6C6B] mt-1">
+              <p className="text-[13.5px] text-[#66708f] mt-1">
                 {emptyBodyBefore}
-                <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+                <strong className="text-[#171b3c]">{activeBrief.name}</strong>
                 {emptyBodyAfter}
               </p>
             </div>
@@ -315,7 +315,7 @@ export function AgreementsTestsPage() {
               onChange={(e) => setChangeNote(e.target.value)}
               placeholder={t('agreements.notePlaceholder')}
               aria-label={t('agreements.noteAriaLabel')}
-              className="flex-1 h-10 px-3.5 rounded-lg border border-[#D2CECB] bg-white text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+              className="flex-1 h-10 px-3.5 rounded-lg border border-[#d5daf0] bg-white text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
             />
             <Button
               type="submit"
@@ -338,14 +338,14 @@ export function AgreementsTestsPage() {
         <>
           {/* Optional inline New Version creator (preserving prior approved versions) */}
           {showNewVersionForm && (
-            <Card padding="md" className="space-y-3 border-[#D2CECB] bg-[#f8f7ff]/90">
+            <Card padding="md" className="space-y-3 border-[#d5daf0] bg-[#f8f7ff]/90">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[14px] font-semibold text-[#0C0A08]">
+                <h2 className="text-[14px] font-semibold text-[#171b3c]">
                   {t('agreements.createVersionTitle', {
                     version: (versions[0]?.versionNumber ?? selectedVersion.versionNumber) + 1,
                   })}
                 </h2>
-                <span className="text-[12px] text-[#6D6C6B]">
+                <span className="text-[12px] text-[#66708f]">
                   {t('agreements.historyPreserved')}
                 </span>
               </div>
@@ -356,7 +356,7 @@ export function AgreementsTestsPage() {
                   onChange={(e) => setChangeNote(e.target.value)}
                   placeholder={t('agreements.newNotePlaceholder')}
                   aria-label={t('agreements.newNoteAriaLabel')}
-                  className="flex-1 h-9 px-3 rounded-lg border border-[#D2CECB] bg-white text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                  className="flex-1 h-9 px-3 rounded-lg border border-[#d5daf0] bg-white text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 />
                 <Button
                   type="submit"
@@ -381,31 +381,31 @@ export function AgreementsTestsPage() {
           <Card padding="md">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#66708f]">
                   {t('agreements.projectName')}
                 </p>
-                <p className="text-[15px] font-semibold text-[#0C0A08] mt-1 truncate" title={activeBrief.name}>
+                <p className="text-[15px] font-semibold text-[#171b3c] mt-1 truncate" title={activeBrief.name}>
                   {activeBrief.name}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#66708f]">
                   {t('agreements.agreementVersion')}
                 </p>
-                <p className="text-[15px] font-semibold text-[#0C0A08] mt-1">
+                <p className="text-[15px] font-semibold text-[#171b3c] mt-1">
                   v{selectedVersion.versionNumber}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#66708f]">
                   {t('agreements.creationDate')}
                 </p>
-                <p className="text-[15px] font-medium text-[#0C0A08] mt-1">
+                <p className="text-[15px] font-medium text-[#171b3c] mt-1">
                   {formatDate(selectedVersion.createdAt, SHORT_DATE)}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#66708f]">
                   {t('agreements.agreementStatus')}
                 </p>
                 <div className="mt-1">
@@ -423,11 +423,11 @@ export function AgreementsTestsPage() {
           <Card dark padding="lg" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="h-11 w-11 rounded-xl bg-[#1A1919]/25 border border-[#B9B4B0] flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-[#20254b]/25 border border-[#b9c1e6] flex items-center justify-center shrink-0">
                   <Fingerprint className="h-6 w-6 text-[#d2cdff]" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#E4F222]">
+                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#c8c4f5]">
                     {t('agreements.fingerprintEyebrow', { version: selectedVersion.versionNumber })}
                   </span>
                   <h2 className="text-[18px] font-semibold text-white">
@@ -457,7 +457,7 @@ export function AgreementsTestsPage() {
             <div className="rounded-lg bg-[#0e1129]/80 border border-white/15 px-4 py-4">
               <code
                 data-testid="sha256-fingerprint"
-                className="block font-mono text-[14px] sm:text-[17px] leading-relaxed text-[#EEECE8] break-all select-all"
+                className="block font-mono text-[14px] sm:text-[17px] leading-relaxed text-[#eef1ff] break-all select-all"
               >
                 {selectedVersion.sha256Hash}
               </code>
@@ -477,8 +477,8 @@ export function AgreementsTestsPage() {
           <Card padding="md" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('agreements.verifyIntegrity')}</h2>
-                <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                <h2 className="text-[16px] font-semibold text-[#171b3c]">{t('agreements.verifyIntegrity')}</h2>
+                <p className="text-[13px] text-[#66708f] mt-0.5">
                   {t('agreements.verifyDescription')}
                 </p>
               </div>
@@ -524,7 +524,7 @@ export function AgreementsTestsPage() {
                         : t('agreements.agreementModified')}
                     </span>
                   </div>
-                  <span className="text-[12px] text-[#4B4947]">
+                  <span className="text-[12px] text-[#303653]">
                     {t('agreements.checkedAt', { date: formatDate(activeVerifyResult.checkedAt, SHORT_DATE) })}
                   </span>
                 </div>
@@ -533,21 +533,21 @@ export function AgreementsTestsPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1 text-[11.5px] font-mono">
                   <div className="rounded-lg bg-white border border-black/10 px-3 py-2">
-                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#6D6C6B] mb-0.5">
+                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#66708f] mb-0.5">
                       {t('agreements.originalFingerprint')}
                     </span>
-                    <span className="break-all text-[#0C0A08]">{activeVerifyResult.storedHash}</span>
+                    <span className="break-all text-[#171b3c]">{activeVerifyResult.storedHash}</span>
                   </div>
                   <div className="rounded-lg bg-white border border-black/10 px-3 py-2">
-                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#6D6C6B] mb-0.5">
+                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#66708f] mb-0.5">
                       {t('agreements.recalculatedFingerprint')}
                     </span>
-                    <span className="break-all text-[#0C0A08]">{activeVerifyResult.computedHash}</span>
+                    <span className="break-all text-[#171b3c]">{activeVerifyResult.computedHash}</span>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] px-3.5 py-2.5 text-[12.5px] text-[#6D6C6B]">
+              <div className="rounded-lg bg-[#f4f6ff]/80 border border-[#e6e9f7] px-3.5 py-2.5 text-[12.5px] text-[#66708f]">
                 {(() => {
                   const [before, after] = splitAround(
                     t('agreements.notCheckedYet', { version: selectedVersion.versionNumber }),
@@ -569,10 +569,10 @@ export function AgreementsTestsPage() {
           <Card padding="md" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                <h2 className="text-[16px] font-semibold text-[#171b3c]">
                   {t('agreements.approvalStatusTitle', { version: selectedVersion.versionNumber })}
                 </h2>
-                <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                <p className="text-[13px] text-[#66708f] mt-0.5">
                   {t('agreements.approvalDescription')}
                 </p>
               </div>
@@ -605,14 +605,14 @@ export function AgreementsTestsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] font-semibold text-[#0C0A08]">
+                  <span className="text-[13.5px] font-semibold text-[#171b3c]">
                     {t('agreements.freelancerApproval')}
                   </span>
                   <Badge tone={selectedVersion.freelancerApprovedAt ? 'success' : 'warning'} dot>
                     {selectedVersion.freelancerApprovedAt ? t('common.statusApproved') : t('common.statusPending')}
                   </Badge>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#4B4947]">
+                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#303653]">
                   <Clock className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {selectedVersion.freelancerApprovedAt
@@ -631,14 +631,14 @@ export function AgreementsTestsPage() {
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] font-semibold text-[#0C0A08]">
+                  <span className="text-[13.5px] font-semibold text-[#171b3c]">
                     {t('agreements.clientApproval')}
                   </span>
                   <Badge tone={selectedVersion.clientApprovedAt ? 'success' : 'warning'} dot>
                     {selectedVersion.clientApprovedAt ? t('common.statusApproved') : t('common.statusPending')}
                   </Badge>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#4B4947]">
+                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#303653]">
                   <Clock className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {selectedVersion.clientApprovedAt
@@ -654,11 +654,11 @@ export function AgreementsTestsPage() {
           <Card padding="md" className="space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
-                  <History className="h-4 w-4 text-[#0C0A08]" />
+                <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
+                  <History className="h-4 w-4 text-[#171b3c]" />
                   {t('agreements.versionHistory', { count: versions.length })}
                 </h2>
-                <p className="text-[12.5px] text-[#6D6C6B] mt-0.5">
+                <p className="text-[12.5px] text-[#66708f] mt-0.5">
                   {t('agreements.versionHistoryDescription')}
                 </p>
               </div>
@@ -682,30 +682,30 @@ export function AgreementsTestsPage() {
                     }}
                     className={`rounded-lg border p-3.5 transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#f4f2ff] border-[#1A1919]'
-                        : 'bg-white border-[#E5E2DF] hover:bg-white hover:border-[#c9c3f5]'
+                        ? 'bg-[#f4f2ff] border-[#7769d8]'
+                        : 'bg-white border-[#e6e9f7] hover:bg-white hover:border-[#c9c3f5]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#1A1919] text-white text-[12px] font-semibold">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#20254b] text-white text-[12px] font-semibold">
                           v{v.versionNumber}
                         </span>
                         <Badge tone={statusMeta.tone} dot>
                           {t(statusMeta.labelKey)}
                         </Badge>
                         {isSelected && <Badge tone="lime">{t('agreements.selected')}</Badge>}
-                        <span className="text-[12.5px] font-medium text-[#0C0A08]">
+                        <span className="text-[12.5px] font-medium text-[#171b3c]">
                           {v.changeSummary}
                         </span>
                       </div>
-                      <span className="text-[12px] text-[#6D6C6B]">
+                      <span className="text-[12px] text-[#66708f]">
                         {formatDate(v.createdAt, SHORT_DATE)}
                       </span>
                     </div>
 
                     <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <code className="text-[11.5px] font-mono text-[#0C0A08] break-all">
+                      <code className="text-[11.5px] font-mono text-[#171b3c] break-all">
                         {v.sha256Hash}
                       </code>
                       <button
@@ -714,7 +714,7 @@ export function AgreementsTestsPage() {
                           e.stopPropagation();
                           void handleCopyFingerprint(v);
                         }}
-                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0C0A08] hover:text-[#0C0A08] shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#171b3c] hover:text-[#171b3c] shrink-0 cursor-pointer"
                       >
                         {copiedVersionId === v.id ? (
                           <>
@@ -746,8 +746,8 @@ export function AgreementsTestsPage() {
           className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5 flex-wrap">
-            <FlaskConical className="h-4 w-4 text-[#0C0A08] shrink-0" />
-            <span className="text-[15.5px] font-semibold text-[#0C0A08]">
+            <FlaskConical className="h-4 w-4 text-[#171b3c] shrink-0" />
+            <span className="text-[15.5px] font-semibold text-[#171b3c]">
               {t('agreements.acceptanceTests', { count: tests.length })}
             </span>
             {tests.length > 0 && (
@@ -757,7 +757,7 @@ export function AgreementsTestsPage() {
             )}
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#0C0A08]">
+          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#171b3c]">
             <span>{testsExpanded ? t('agreements.hideTests') : t('agreements.showTests')}</span>
             {testsExpanded ? (
               <ChevronUp className="h-4 w-4" />
@@ -768,9 +768,9 @@ export function AgreementsTestsPage() {
         </button>
 
         {testsExpanded && (
-          <div className="space-y-3 pt-2 border-t border-[#E5E2DF]">
+          <div className="space-y-3 pt-2 border-t border-[#e6e9f7]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-[13px] text-[#6D6C6B]">
+              <p className="text-[13px] text-[#66708f]">
                 {t('agreements.testsDescription')}
               </p>
               <Button
@@ -791,7 +791,7 @@ export function AgreementsTestsPage() {
             </div>
 
             {tests.length === 0 ? (
-              <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-4 text-[13px] text-[#6D6C6B]">
+              <div className="rounded-lg bg-[#f4f6ff]/80 border border-[#e6e9f7] p-4 text-[13px] text-[#66708f]">
                 {noTestsBefore}
                 <strong>{t('agreements.regenerateTests')}</strong>
                 {noTestsAfter}
@@ -801,14 +801,14 @@ export function AgreementsTestsPage() {
                 {tests.map((test) => (
                   <div
                     key={test.id}
-                    className="rounded-lg border border-[#E5E2DF] bg-white p-4 space-y-2.5"
+                    className="rounded-lg border border-[#e6e9f7] bg-white p-4 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md bg-[#F4F2F0] text-[#0C0A08] text-[11px] font-semibold">
+                        <span className="px-2 py-0.5 rounded-md bg-[#eef1ff]/75 text-[#171b3c] text-[11px] font-semibold">
                           {test.requirementCode}
                         </span>
-                        <h3 className="text-[14px] font-semibold text-[#0C0A08]">
+                        <h3 className="text-[14px] font-semibold text-[#171b3c]">
                           {test.requirementTitle}
                         </h3>
                         <Badge
@@ -847,23 +847,23 @@ export function AgreementsTestsPage() {
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[12.5px]">
-                      <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-2.5">
-                        <span className="text-[10px] font-bold uppercase text-[#0C0A08] block">
+                      <div className="rounded-lg bg-[#f4f6ff]/80 border border-[#e6e9f7] p-2.5">
+                        <span className="text-[10px] font-bold uppercase text-[#171b3c] block">
                           {t('agreements.given')}
                         </span>
-                        <span className="text-[#0C0A08]">{test.givenClause}</span>
+                        <span className="text-[#171b3c]">{test.givenClause}</span>
                       </div>
-                      <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-2.5">
-                        <span className="text-[10px] font-bold uppercase text-[#0C0A08] block">
+                      <div className="rounded-lg bg-[#f4f6ff]/80 border border-[#e6e9f7] p-2.5">
+                        <span className="text-[10px] font-bold uppercase text-[#171b3c] block">
                           {t('agreements.when')}
                         </span>
-                        <span className="text-[#0C0A08]">{test.whenClause}</span>
+                        <span className="text-[#171b3c]">{test.whenClause}</span>
                       </div>
-                      <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-2.5">
-                        <span className="text-[10px] font-bold uppercase text-[#0C0A08] block">
+                      <div className="rounded-lg bg-[#f4f6ff]/80 border border-[#e6e9f7] p-2.5">
+                        <span className="text-[10px] font-bold uppercase text-[#171b3c] block">
                           {t('agreements.then')}
                         </span>
-                        <span className="text-[#0C0A08]">{test.thenClause}</span>
+                        <span className="text-[#171b3c]">{test.thenClause}</span>
                       </div>
                     </div>
 

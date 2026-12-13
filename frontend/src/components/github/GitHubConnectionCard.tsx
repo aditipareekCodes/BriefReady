@@ -74,7 +74,7 @@ export function GitHubConnectionCard({
       <div className="flex flex-col md:flex-row md:items-start justify-between gap-4">
         <div className="space-y-1.5 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('github.connectionTitle')}</h2>
+            <h2 className="text-[16px] font-semibold text-[#171b3c]">{t('github.connectionTitle')}</h2>
             {statusBadge}
           </div>
           {status?.status === 'revoked' && (
@@ -84,10 +84,10 @@ export function GitHubConnectionCard({
             </p>
           )}
           {status?.status === 'disconnected' && (
-            <p className="text-[13px] text-[#6D6C6B]">{t('github.notConnectedHelp')}</p>
+            <p className="text-[13px] text-[#66708f]">{t('github.notConnectedHelp')}</p>
           )}
           {status?.connected && (
-            <div className="text-[12px] text-[#6D6C6B] flex flex-wrap gap-x-4 gap-y-1">
+            <div className="text-[12px] text-[#66708f] flex flex-wrap gap-x-4 gap-y-1">
               {status.grantedScopes.length > 0 && (
                 <span>{t('github.grantedScopes', { scopes: status.grantedScopes.join(', ') })}</span>
               )}
@@ -120,12 +120,12 @@ export function GitHubConnectionCard({
         <div className="rounded-lg border border-[#F4D9AC] bg-[#FDF5E8] p-4 space-y-3">
           <div>
             <p className="text-[13.5px] font-semibold text-[#9E6814]">{t('github.unconfiguredTitle')}</p>
-            <p className="text-[13px] text-[#4B4947] mt-0.5">{t('github.unconfiguredHelp')}</p>
+            <p className="text-[13px] text-[#303653] mt-0.5">{t('github.unconfiguredHelp')}</p>
           </div>
           <ul className="space-y-1.5">
             {status.configItems.map((item) => (
               <li key={item.name} className="flex flex-wrap items-center gap-2 text-[12.5px]">
-                <code className="px-1.5 py-0.5 rounded bg-white border border-[#D2CECB] text-[#0C0A08] font-mono text-[12px]">
+                <code className="px-1.5 py-0.5 rounded bg-white border border-[#d5daf0] text-[#171b3c] font-mono text-[12px]">
                   {item.name}
                 </code>
                 <Badge tone={item.required ? 'dark' : 'neutral'}>
@@ -137,13 +137,13 @@ export function GitHubConnectionCard({
               </li>
             ))}
           </ul>
-          <div className="text-[12.5px] text-[#4B4947] space-y-1">
+          <div className="text-[12.5px] text-[#303653] space-y-1">
             <p>{t('github.callbackHint')}</p>
-            <code className="block px-2 py-1 rounded bg-white border border-[#D2CECB] font-mono text-[12px] break-all">
+            <code className="block px-2 py-1 rounded bg-white border border-[#d5daf0] font-mono text-[12px] break-all">
               {status.callbackUrl}
             </code>
             <p className="pt-1">{t('github.webhookHint')}</p>
-            <code className="block px-2 py-1 rounded bg-white border border-[#D2CECB] font-mono text-[12px] break-all">
+            <code className="block px-2 py-1 rounded bg-white border border-[#d5daf0] font-mono text-[12px] break-all">
               {status.webhookUrl}
             </code>
           </div>
@@ -151,35 +151,35 @@ export function GitHubConnectionCard({
       )}
 
       {status?.configured && (
-        <p className="text-[12px] text-[#6D6C6B] flex items-start gap-1.5">
+        <p className="text-[12px] text-[#66708f] flex items-start gap-1.5">
           <Lock className="h-3.5 w-3.5 mt-0.5 shrink-0" />
           {t('github.scopeExplanation')}
         </p>
       )}
 
       {/* Repository for this brief */}
-      <div className="pt-3 border-t border-[#EEECE8] space-y-3">
+      <div className="pt-3 border-t border-[#eef1ff] space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[12px] font-medium text-[#6D6C6B]">{t('github.repoSection')}</p>
+            <p className="text-[12px] font-medium text-[#66708f]">{t('github.repoSection')}</p>
             {repoMapping ? (
               <div className="flex items-center gap-2 flex-wrap mt-0.5">
-                <GitBranch className="h-4 w-4 text-[#0C0A08]" />
-                <span className="text-[14px] font-semibold text-[#0C0A08] break-all">{repoMapping.fullName}</span>
+                <GitBranch className="h-4 w-4 text-[#171b3c]" />
+                <span className="text-[14px] font-semibold text-[#171b3c] break-all">{repoMapping.fullName}</span>
                 <Badge tone="neutral">{repoMapping.isPrivate ? t('github.repoPrivate') : t('github.repoPublic')}</Badge>
                 {repoUrl && (
                   <a
                     href={repoUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0C0A08] hover:underline"
+                    className="inline-flex items-center gap-1 text-[12px] font-medium text-[#171b3c] hover:underline"
                   >
                     {t('github.openOnGitHub')} <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 )}
               </div>
             ) : (
-              <p className="text-[13px] text-[#4B4947] mt-0.5">{t('github.noRepo')}</p>
+              <p className="text-[13px] text-[#303653] mt-0.5">{t('github.noRepo')}</p>
             )}
           </div>
           {repoMapping && (
@@ -204,31 +204,31 @@ export function GitHubConnectionCard({
 
         {showPicker && (
           <div className="space-y-2">
-            {repoMapping && <p className="text-[12px] text-[#6D6C6B]">{t('github.switchRepoHelp')}</p>}
+            {repoMapping && <p className="text-[12px] text-[#66708f]">{t('github.switchRepoHelp')}</p>}
             <div className="relative">
-              <Search className="h-4 w-4 text-[#6D6C6B] absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="h-4 w-4 text-[#66708f] absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder={t('github.searchRepos')}
                 aria-label={t('github.searchRepos')}
-                className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#D2CECB] bg-white text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#0C0A08]"
+                className="w-full pl-9 pr-3 py-2 rounded-lg border border-[#d5daf0] bg-white text-[13px] text-[#171b3c] focus:outline-none focus:border-[#171b3c]"
               />
             </div>
-            <div className="max-h-64 overflow-y-auto rounded-lg border border-[#EEECE8] divide-y divide-[#EEECE8]">
+            <div className="max-h-64 overflow-y-auto rounded-lg border border-[#eef1ff] divide-y divide-[#eef1ff]">
               {reposLoading ? (
-                <div className="flex items-center gap-2 p-3 text-[13px] text-[#6D6C6B]">
+                <div className="flex items-center gap-2 p-3 text-[13px] text-[#66708f]">
                   <Loader2 className="h-4 w-4 animate-spin" /> {t('github.reposLoading')}
                 </div>
               ) : repos.length === 0 ? (
-                <p className="p-3 text-[13px] text-[#6D6C6B]">{t('github.noReposFound')}</p>
+                <p className="p-3 text-[13px] text-[#66708f]">{t('github.noReposFound')}</p>
               ) : (
                 repos.map((r) => {
                   const active = repoMapping?.fullName.toLowerCase() === r.fullName.toLowerCase();
                   return (
                     <div key={r.id || r.fullName} className="flex items-center justify-between gap-2 px-3 py-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="text-[13px] font-medium text-[#0C0A08] truncate">{r.fullName}</span>
+                        <span className="text-[13px] font-medium text-[#171b3c] truncate">{r.fullName}</span>
                         <Badge tone="neutral">{r.private ? t('github.repoPrivate') : t('github.repoPublic')}</Badge>
                       </div>
                       <Button

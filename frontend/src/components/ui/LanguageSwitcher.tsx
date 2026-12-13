@@ -20,13 +20,13 @@ export function LanguageSwitcher({ showLabel = false, className = '' }: Language
     <div className={`inline-flex items-center gap-1.5 ${className}`}>
       <label
         htmlFor={id}
-        className={showLabel ? 'text-[12px] font-medium text-[#4B4947]' : 'sr-only'}
+        className={showLabel ? 'text-[12px] font-medium text-[#303653]' : 'sr-only'}
       >
         {t('common.language')}
       </label>
       <div className="relative inline-flex items-center">
         <Languages
-          className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#0C0A08]"
+          className="pointer-events-none absolute left-2.5 h-3.5 w-3.5 text-[#7769d8]"
           aria-hidden="true"
         />
         <select
@@ -36,7 +36,7 @@ export function LanguageSwitcher({ showLabel = false, className = '' }: Language
           onChange={(e) => {
             if (isLanguage(e.target.value)) setLanguage(e.target.value);
           }}
-          className="appearance-none rounded-lg border border-[#D2CECB] bg-white py-1.5 pl-8 pr-7 text-[12.5px] font-medium text-[#0C0A08] shadow-sm hover:border-[#b9c1e6] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919] focus-visible:ring-offset-1"
+          className="br-glass-btn appearance-none rounded-xl border border-[#d5daf0] bg-white/78 py-1.5 pl-8 pr-7 text-[12.5px] font-medium text-[#171b3c] shadow-[0_4px_14px_rgba(76,91,150,0.08)] hover:bg-white hover:border-[#8e82e9] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8] focus-visible:ring-offset-1 cursor-pointer"
         >
           {LANGUAGES.map((code) => (
             <option key={code} value={code} lang={code}>
@@ -47,7 +47,7 @@ export function LanguageSwitcher({ showLabel = false, className = '' }: Language
         <svg
           aria-hidden="true"
           viewBox="0 0 12 12"
-          className="pointer-events-none absolute right-2.5 h-2.5 w-2.5 text-[#6D6C6B]"
+          className="pointer-events-none absolute right-2.5 h-2.5 w-2.5 text-[#66708f]"
         >
           <path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.5" />
         </svg>

@@ -15,9 +15,9 @@ export function ScoreBar({
 }: ScoreBarProps) {
   const pct = Math.max(0, Math.min(100, Math.round((value / max) * 100)));
 
-  let barColor = 'bg-[#1A1919]';
+  let barColor = 'bg-[#20254b]';
   if (tone === 'lime') {
-    barColor = 'bg-[#E4F222]';
+    barColor = 'bg-gradient-to-r from-[#7769d8] to-[#9a8ef0]';
   } else if (tone === 'auto-readiness') {
     barColor = pct >= 80 ? 'bg-[#18A957]' : pct >= 60 ? 'bg-[#E6A23C]' : 'bg-[#D9534F]';
   } else if (tone === 'auto-debt') {
@@ -28,14 +28,14 @@ export function ScoreBar({
 
   return (
     <div className="flex items-center gap-2.5 w-full">
-      <div className={`flex-1 ${hClass} rounded-full bg-[#EEECE8] overflow-hidden`}>
+      <div className={`flex-1 ${hClass} rounded-full bg-[#e6e9f7] overflow-hidden`}>
         <div
           className={`${hClass} rounded-full transition-all duration-300 ${barColor}`}
           style={{ width: `${pct}%` }}
         />
       </div>
       {showLabel && (
-        <span className="text-[12px] font-medium tabular-nums text-[#0C0A08] w-8 text-right">
+        <span className="text-[12px] font-medium tabular-nums text-[#171b3c] w-8 text-right">
           {pct}%
         </span>
       )}

@@ -686,7 +686,7 @@ export function LiveCapturePanel({
   };
 
   const honestNotes = (
-    <div className="space-y-1.5 text-[12.5px] text-[#4B4947]">
+    <div className="space-y-1.5 text-[12.5px] text-[#303653]">
       <p className="flex items-start gap-2">
         <Mic className="h-4 w-4 shrink-0 mt-0.5" />
         <span>{t('meetings.liveHonestNote')}</span>
@@ -705,13 +705,13 @@ export function LiveCapturePanel({
   if (!session) {
     const busy = starting !== 'idle';
     return (
-      <div className="rounded-xl bg-white border border-[#D2CECB] p-4 space-y-4">
+      <div className="rounded-xl bg-white border border-[#d5daf0] p-4 space-y-4">
         <div>
-          <h4 className="text-[15px] font-semibold text-[#0C0A08] flex items-center gap-2">
+          <h4 className="text-[15px] font-semibold text-[#171b3c] flex items-center gap-2">
             <Radio className="h-4 w-4 text-[#A83834]" />
             {t('meetings.liveTitle')}
           </h4>
-          <p className="text-[13px] text-[#4B4947] mt-1">{t('meetings.liveSubtitle')}</p>
+          <p className="text-[13px] text-[#303653] mt-1">{t('meetings.liveSubtitle')}</p>
         </div>
 
         {!supported && (
@@ -722,14 +722,14 @@ export function LiveCapturePanel({
         )}
 
         <div>
-          <label htmlFor={`live-lang-${meetingId}`} className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+          <label htmlFor={`live-lang-${meetingId}`} className="block text-[12px] font-semibold text-[#171b3c] mb-1">
             {t('meetings.wsLanguage')}
           </label>
           <select
             id={`live-lang-${meetingId}`}
             value={language}
             onChange={(e) => setLanguage(e.target.value as TranscriptLanguage)}
-            className="h-9 px-2.5 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+            className="h-9 px-2.5 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
             disabled={busy}
           >
             {(Object.keys(LANGUAGE_KEYS) as TranscriptLanguage[]).map((lang) => (
@@ -742,29 +742,29 @@ export function LiveCapturePanel({
 
         {honestNotes}
 
-        <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 space-y-2">
-          <p className="text-[12.5px] text-[#4B4947] flex items-start gap-2">
-            <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#0C0A08]" />
+        <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 space-y-2">
+          <p className="text-[12.5px] text-[#303653] flex items-start gap-2">
+            <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#171b3c]" />
             <span>
               {t('meetings.liveConsentEveryone')} {t('meetings.wsConfidentialityNotice')}
             </span>
           </p>
-          <label className="flex items-start gap-2 text-[13px] text-[#0C0A08] cursor-pointer">
+          <label className="flex items-start gap-2 text-[13px] text-[#171b3c] cursor-pointer">
             <input
               type="checkbox"
               checked={consent}
               onChange={(e) => setConsent(e.target.checked)}
-              className="mt-0.5 accent-[#1A1919]"
+              className="mt-0.5 accent-[#7769d8]"
               disabled={busy}
             />
             <span>{t('meetings.wsConsentLabel')}</span>
           </label>
-          <label className="flex items-start gap-2 text-[13px] text-[#0C0A08] cursor-pointer">
+          <label className="flex items-start gap-2 text-[13px] text-[#171b3c] cursor-pointer">
             <input
               type="checkbox"
               checked={ack}
               onChange={(e) => setAck(e.target.checked)}
-              className="mt-0.5 accent-[#1A1919]"
+              className="mt-0.5 accent-[#7769d8]"
               disabled={busy}
             />
             <span>{t('meetings.wsConfidentialityAck')}</span>
@@ -804,12 +804,12 @@ export function LiveCapturePanel({
     success: 'bg-[#EAF7F0] text-[#117A40] border-[#BCE6CE]',
     warning: 'bg-[#FDF5E8] text-[#9E6814] border-[#F4D9AC]',
     error: 'bg-[#FBEEED] text-[#A83834] border-[#F2C6C4]',
-    neutral: 'bg-[#F4F2F0] text-[#4B4947] border-[#E5E2DF]',
+    neutral: 'bg-[#eef1ff]/75 text-[#303653] border-[#e6e9f7]',
   }[connection.tone];
   const languageKey = LANGUAGE_KEYS[(session.language as TranscriptLanguage) ?? 'en'] ?? LANGUAGE_KEYS.en;
 
   return (
-    <div className="rounded-xl bg-white border border-[#D2CECB] p-4 space-y-3">
+    <div className="rounded-xl bg-white border border-[#d5daf0] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {phase === 'listening' ? (
@@ -831,12 +831,12 @@ export function LiveCapturePanel({
               {t('meetings.livePaused')}
             </span>
           ) : (
-            <span className="inline-flex items-center gap-2 rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] px-2.5 py-1 text-[12.5px] font-semibold text-[#4B4947]">
+            <span className="inline-flex items-center gap-2 rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] px-2.5 py-1 text-[12.5px] font-semibold text-[#303653]">
               <MicOff className="h-3.5 w-3.5" />
               {t('meetings.liveNotCapturing')}
             </span>
           )}
-          <span className="text-[13px] font-semibold text-[#0C0A08] tabular-nums" aria-live="off">
+          <span className="text-[13px] font-semibold text-[#171b3c] tabular-nums" aria-live="off">
             {t('meetings.liveElapsed', { time: formatDuration(clock.elapsed) })}
           </span>
           <span
@@ -884,17 +884,17 @@ export function LiveCapturePanel({
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#6D6C6B]">
+      <div className="flex flex-wrap gap-x-4 gap-y-1 text-[12px] text-[#66708f]">
         <span>{t('meetings.liveCaptured', { count: session.segments.length })}</span>
         {queued > 0 && <span className="text-[#9E6814] font-medium">{t('meetings.liveQueued', { count: queued })}</span>}
       </div>
 
       {phase === 'idle' && !stopping && !error && (
-        <p className="text-[12.5px] text-[#4B4947]">{supported ? t('meetings.liveOpenSession') : t('meetings.liveUnsupported')}</p>
+        <p className="text-[12.5px] text-[#303653]">{supported ? t('meetings.liveOpenSession') : t('meetings.liveUnsupported')}</p>
       )}
 
       {interim && (
-        <p className="text-[13px] text-[#6D6C6B] italic" aria-live="polite">
+        <p className="text-[13px] text-[#66708f] italic" aria-live="polite">
           {t('meetings.liveHearing', { text: interim })}
         </p>
       )}
@@ -927,11 +927,11 @@ export function LiveCapturePanel({
         </p>
       )}
 
-      <details className="text-[12px] text-[#6D6C6B]">
+      <details className="text-[12px] text-[#66708f]">
         <summary className="cursor-pointer select-none">{t('meetings.liveHowItWorks')}</summary>
         <div className="mt-2 space-y-1.5">
           {honestNotes}
-          <p className="flex items-start gap-2 text-[12.5px] text-[#4B4947]">
+          <p className="flex items-start gap-2 text-[12.5px] text-[#303653]">
             <Info className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{t('meetings.liveRulesNote')}</span>
           </p>
