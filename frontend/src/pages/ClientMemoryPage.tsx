@@ -269,10 +269,10 @@ export function ClientMemoryPage() {
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('memory.title')}</h1>
+            <h1 className="text-[26px] font-semibold text-[#171b3c]">{t('memory.title')}</h1>
             <HelpTip term={t('memory.title')} explanation={t('memory.helpExplanation')} />
           </div>
-          <p className="text-[14px] text-[#6D6C6B] mt-1 max-w-2xl">
+          <p className="text-[14px] text-[#66708f] mt-1 max-w-2xl">
             {t('memory.subtitle')}
           </p>
         </div>
@@ -282,7 +282,7 @@ export function ClientMemoryPage() {
             <Button
               variant="secondary"
               size="sm"
-              leftIcon={<RefreshCw className={`h-4 w-4 text-[#0C0A08] ${extracting ? 'animate-spin' : ''}`} />}
+              leftIcon={<RefreshCw className={`h-4 w-4 text-[#171b3c] ${extracting ? 'animate-spin' : ''}`} />}
               disabled={extracting}
               onClick={() => void handleExtractCandidates()}
             >
@@ -311,11 +311,11 @@ export function ClientMemoryPage() {
 
       {/* Returning Client Suggestions for Active Brief */}
       {activeBrief && returningSuggestions.length > 0 && (
-        <Card padding="lg" className="!border-[#1A1919]/45 space-y-4">
+        <Card padding="lg" className="!border-[#7769d8]/45 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <UserCheck className="h-4 w-4 text-[#0C0A08]" />
-              <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+              <UserCheck className="h-4 w-4 text-[#171b3c]" />
+              <h2 className="text-[16px] font-semibold text-[#171b3c]">
                 {t('memory.returningTitle', { project: activeBrief.name })}
               </h2>
             </div>
@@ -323,7 +323,7 @@ export function ClientMemoryPage() {
               {t('memory.requiresConfirmation')}
             </Badge>
           </div>
-          <p className="text-[13px] text-[#6D6C6B]">
+          <p className="text-[13px] text-[#66708f]">
             {renderRich(t('memory.returningDescription'), {
               client: <strong>{activeBrief.clientName}</strong>,
             })}
@@ -335,11 +335,11 @@ export function ClientMemoryPage() {
               return (
                 <div
                   key={app.id}
-                  className="rounded-lg bg-white border border-[#D2CECB] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                  className="rounded-lg bg-white border border-[#d5daf0] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
                 >
                   <div className="space-y-1.5 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-semibold text-[14.5px] text-[#0C0A08]">
+                      <span className="font-semibold text-[14.5px] text-[#171b3c]">
                         {app.memory.title}
                       </span>
                       <Badge
@@ -358,13 +358,13 @@ export function ClientMemoryPage() {
                           : t('memory.decisionPending')}
                       </Badge>
                       {app.memory.sourceBriefName && (
-                        <span className="text-[11.5px] text-[#6D6C6B]">
+                        <span className="text-[11.5px] text-[#66708f]">
                           {t('memory.fromSource', { name: app.memory.sourceBriefName })}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-[12.5px] text-[#4B4947]">
+                    <p className="text-[12.5px] text-[#303653]">
                       {t('memory.quoteLabel')} &ldquo;{app.memory.sourceEvidence}&rdquo;
                     </p>
 
@@ -420,8 +420,8 @@ export function ClientMemoryPage() {
 
       {/* Client Selector + Memory Ledger */}
       {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#171b3c]" />
           <span>{t('memory.loadingRecords')}</span>
         </Card>
       ) : clients.length === 0 ? (
@@ -434,7 +434,7 @@ export function ClientMemoryPage() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left: Client Profiles */}
           <Card padding="md" className="lg:col-span-4 space-y-2.5">
-            <div className="text-[12px] font-semibold uppercase tracking-wider text-[#6D6C6B] px-1">
+            <div className="text-[12px] font-semibold uppercase tracking-wider text-[#66708f] px-1">
               {t('memory.clientsHeading', { count: clients.length })}
             </div>
             <div className="space-y-1.5">
@@ -447,24 +447,24 @@ export function ClientMemoryPage() {
                     onClick={() => setSelectedClientId(c.id)}
                     className={`w-full text-left rounded-lg p-3 border transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#1A1919] text-white border-transparent'
-                        : 'bg-white border-[#E5E2DF] hover:bg-white text-[#0C0A08]'
+                        ? 'bg-[#20254b] text-white border-transparent'
+                        : 'bg-white border-[#e6e9f7] hover:bg-white text-[#171b3c]'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-semibold text-[13.5px] truncate">{c.canonicalName}</span>
-                      <span className={`text-[11px] tabular-nums ${isSelected ? 'text-[#EEECE8]' : 'text-[#6D6C6B]'}`}>
+                      <span className={`text-[11px] tabular-nums ${isSelected ? 'text-[#eef1ff]' : 'text-[#66708f]'}`}>
                         {t(c.projectCount === 1 ? 'memory.projectCountOne' : 'memory.projectCountOther', {
                           count: c.projectCount,
                         })}
                       </span>
                     </div>
                     {c.email && (
-                      <div className={`text-[11.5px] truncate mt-0.5 ${isSelected ? 'text-[#A8A4A0]' : 'text-[#6D6C6B]'}`}>
+                      <div className={`text-[11.5px] truncate mt-0.5 ${isSelected ? 'text-[#b4bce0]' : 'text-[#66708f]'}`}>
                         {c.email}
                       </div>
                     )}
-                    <div className={`flex items-center gap-2 mt-1.5 text-[11px] ${isSelected ? 'text-[#E4F222]' : 'text-[#6D6C6B]'}`}>
+                    <div className={`flex items-center gap-2 mt-1.5 text-[11px] ${isSelected ? 'text-[#c8c4f5]' : 'text-[#66708f]'}`}>
                       <span>{t('memory.confirmedCount', { count: c.confirmedMemoryCount })}</span>
                       <span>·</span>
                       <span>{t('memory.pendingReviewCount', { count: c.suggestedMemoryCount })}</span>
@@ -478,8 +478,8 @@ export function ClientMemoryPage() {
           {/* Right: Memories for Selected Client */}
           <div className="lg:col-span-8 space-y-4">
             {showAddForm && selectedClient && (
-              <Card padding="lg" className="!border-[#1A1919]/45">
-                <h2 className="text-[16px] font-semibold text-[#0C0A08] mb-3">
+              <Card padding="lg" className="!border-[#7769d8]/45">
+                <h2 className="text-[16px] font-semibold text-[#171b3c] mb-3">
                   {t('memory.addFormTitle', { client: selectedClient.canonicalName })}
                 </h2>
                 <form onSubmit={handleAddMemory} className="space-y-3">
@@ -489,7 +489,7 @@ export function ClientMemoryPage() {
                       value={newTitle}
                       onChange={(e) => setNewTitle(e.target.value)}
                       placeholder={t('memory.placeholderTitle')}
-                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                      className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                       required
                     />
                     <input
@@ -497,13 +497,13 @@ export function ClientMemoryPage() {
                       value={newValue}
                       onChange={(e) => setNewValue(e.target.value)}
                       placeholder={t('memory.placeholderValue')}
-                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                      className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                       required
                     />
                     <select
                       value={newCategory}
                       onChange={(e) => setNewCategory(e.target.value as MemoryCategory)}
-                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                      className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                     >
                       {CATEGORY_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -518,7 +518,7 @@ export function ClientMemoryPage() {
                       value={newKey}
                       onChange={(e) => setNewKey(e.target.value)}
                       placeholder={t('memory.placeholderKey')}
-                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                      className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                       required
                     />
                     <input
@@ -526,7 +526,7 @@ export function ClientMemoryPage() {
                       value={newSummary}
                       onChange={(e) => setNewSummary(e.target.value)}
                       placeholder={t('memory.placeholderSummary')}
-                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                      className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                       required
                     />
                   </div>
@@ -535,7 +535,7 @@ export function ClientMemoryPage() {
                     value={newEvidence}
                     onChange={(e) => setNewEvidence(e.target.value)}
                     placeholder={t('memory.placeholderEvidence')}
-                    className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                    className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                     required
                   />
                   <div className="flex justify-end gap-2">
@@ -559,8 +559,8 @@ export function ClientMemoryPage() {
                   onClick={() => setStatusFilter(tab)}
                   className={`br-glass-btn px-3 py-1.5 rounded-lg text-[12.5px] font-medium cursor-pointer ${
                     statusFilter === tab
-                      ? 'bg-[#1A1919] text-white'
-                      : 'bg-white border border-[#E5E2DF] text-[#4B4947] hover:bg-white'
+                      ? 'bg-[#20254b] text-white'
+                      : 'bg-white border border-[#e6e9f7] text-[#303653] hover:bg-white'
                   }`}
                 >
                   {tab === 'all' ? t('memory.filterAll') : t(STATUS_BADGE[tab].labelKey)}
@@ -589,26 +589,26 @@ export function ClientMemoryPage() {
                               type="text"
                               value={editTitle}
                               onChange={(e) => setEditTitle(e.target.value)}
-                              className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                              className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                             />
                             <input
                               type="text"
                               value={editValue}
                               onChange={(e) => setEditValue(e.target.value)}
-                              className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                              className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                             />
                           </div>
                           <input
                             type="text"
                             value={editSummary}
                             onChange={(e) => setEditSummary(e.target.value)}
-                            className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                            className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                           />
                           <input
                             type="text"
                             value={editEvidence}
                             onChange={(e) => setEditEvidence(e.target.value)}
-                            className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+                            className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
                           />
                           <div className="flex justify-end gap-2">
                             <Button variant="ghost" size="sm" onClick={() => setEditingId(null)}>
@@ -633,7 +633,7 @@ export function ClientMemoryPage() {
                                   {t(cfg.labelKey)}
                                 </Badge>
                                 <Badge tone="neutral">{categoryLabel(mem.category)}</Badge>
-                                <span className="text-[11.5px] text-[#6D6C6B]">
+                                <span className="text-[11.5px] text-[#66708f]">
                                   {mem.sourceBriefName
                                     ? t('memory.fromSource', { name: mem.sourceBriefName })
                                     : t('memory.savedOn', {
@@ -641,8 +641,8 @@ export function ClientMemoryPage() {
                                       })}
                                 </span>
                               </div>
-                              <h3 className="text-[15px] font-semibold text-[#0C0A08]">{mem.title}</h3>
-                              <p className="text-[13px] text-[#4B4947]">{mem.summary}</p>
+                              <h3 className="text-[15px] font-semibold text-[#171b3c]">{mem.title}</h3>
+                              <p className="text-[13px] text-[#303653]">{mem.summary}</p>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-1.5">
@@ -696,7 +696,7 @@ export function ClientMemoryPage() {
                                 type="button"
                                 disabled={isBusy}
                                 onClick={() => void handleDelete(mem.id)}
-                                className="p-2 rounded-lg text-[#6D6C6B] hover:text-[#D9534F] hover:bg-[#FBEEED] cursor-pointer"
+                                className="p-2 rounded-lg text-[#66708f] hover:text-[#D9534F] hover:bg-[#FBEEED] cursor-pointer"
                                 aria-label={t('memory.deleteMemory')}
                               >
                                 <Trash2 className="h-4 w-4" />
@@ -704,8 +704,8 @@ export function ClientMemoryPage() {
                             </div>
                           </div>
 
-                          <div className="rounded-lg bg-[#F4F2F0] border-l-4 border-[#1A1919] px-3 py-2 text-[12.5px] text-[#4B4947]">
-                            <span className="font-semibold text-[#0C0A08]">{t('memory.originalMessage')} </span>
+                          <div className="rounded-lg bg-[#eef1ff]/75 border-l-4 border-[#7769d8] px-3 py-2 text-[12.5px] text-[#303653]">
+                            <span className="font-semibold text-[#171b3c]">{t('memory.originalMessage')} </span>
                             &ldquo;{mem.sourceEvidence}&rdquo;
                           </div>
                         </>

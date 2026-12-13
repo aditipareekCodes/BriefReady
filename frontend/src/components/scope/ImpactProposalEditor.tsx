@@ -92,8 +92,8 @@ export function ImpactProposalEditor({ briefId, request, onSaved, onCancel, onEr
   };
 
   return (
-    <div className="space-y-4 rounded-xl border border-[#D2CECB] bg-[#FAF9F7] p-4">
-      <p className="text-[13px] text-[#4B4947]">{t('scopeCreep.editIntro')}</p>
+    <div className="space-y-4 rounded-xl border border-[#d5daf0] bg-[#f4f6ff]/80 p-4">
+      <p className="text-[13px] text-[#303653]">{t('scopeCreep.editIntro')}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         <div>
           <label htmlFor="pe-low" className={labelClass}>
@@ -108,7 +108,7 @@ export function ImpactProposalEditor({ briefId, request, onSaved, onCancel, onEr
           <input id="pe-high" type="number" min={0.5} step={0.5} inputMode="decimal" value={high} onChange={(e) => setHigh(e.target.value)} className={fieldClass} />
         </div>
       </div>
-      <p className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.editHoursHint')}</p>
+      <p className="text-[12px] text-[#66708f]">{t('scopeCreep.editHoursHint')}</p>
       <div>
         <label htmlFor="pe-summary" className={labelClass}>
           {t('scopeCreep.impactSummary')}
@@ -132,7 +132,7 @@ export function ImpactProposalEditor({ briefId, request, onSaved, onCancel, onEr
         <div className="grid gap-2 sm:grid-cols-2">
           {impact.technicalImpact.map((ti: TechnicalImpactItem) => (
             <div key={ti.area}>
-              <label htmlFor={`pe-tech-${ti.area}`} className="mb-0.5 block text-[12px] text-[#4B4947]">
+              <label htmlFor={`pe-tech-${ti.area}`} className="mb-0.5 block text-[12px] text-[#303653]">
                 {tx(`scopeCreep.tech_${ti.area}`, ti.area)} · {tx(`scopeCreep.techStatus_${ti.status}`, ti.status)}
               </label>
               <input
@@ -150,7 +150,7 @@ export function ImpactProposalEditor({ briefId, request, onSaved, onCancel, onEr
       <fieldset className="space-y-2">
         <legend className={labelClass}>{t('scopeCreep.impactTesting')}</legend>
         {tests.map((x, i) => (
-          <div key={i} className="grid gap-2 rounded-lg border border-[#E5E2DF] bg-white p-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+          <div key={i} className="grid gap-2 rounded-lg border border-[#e6e9f7] bg-white p-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
             {(['given', 'when', 'then'] as const).map((k) => (
               <input
                 key={k}

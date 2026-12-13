@@ -103,9 +103,9 @@ export function TranscriptViewer({
   };
 
   return (
-    <div className="rounded-xl bg-white border border-[#D2CECB] p-4 space-y-3">
+    <div className="rounded-xl bg-white border border-[#d5daf0] p-4 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold text-[#0C0A08]">{t('meetings.wsTranscriptTitle')}</h3>
+        <h3 className="text-[15px] font-semibold text-[#171b3c]">{t('meetings.wsTranscriptTitle')}</h3>
         <Button size="sm" variant="ghost" onClick={() => setShowRaw((v) => !v)}>
           {showRaw ? t('meetings.wsShowSegments') : t('meetings.wsShowRaw')}
         </Button>
@@ -118,24 +118,24 @@ export function TranscriptViewer({
       )}
 
       {showRaw ? (
-        <pre className="max-h-[480px] overflow-y-auto whitespace-pre-wrap rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 text-[13px] text-[#0C0A08] font-mono">
+        <pre className="max-h-[480px] overflow-y-auto whitespace-pre-wrap rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 text-[13px] text-[#171b3c] font-mono">
           {rawTranscript}
         </pre>
       ) : (
         <>
           <div className="relative">
-            <Search className="h-4 w-4 text-[#6D6C6B] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-4 w-4 text-[#66708f] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder={t('meetings.wsSearch')}
               aria-label={t('meetings.wsSearch')}
-              className="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] focus:outline-none focus:border-[#1A1919]"
+              className="w-full h-9 pl-9 pr-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
             />
           </div>
           {query.trim() && (
-            <div className="text-[12px] text-[#6D6C6B]">{t('meetings.wsMatches', { count: filtered.length })}</div>
+            <div className="text-[12px] text-[#66708f]">{t('meetings.wsMatches', { count: filtered.length })}</div>
           )}
           <div
             ref={listRef}
@@ -147,7 +147,7 @@ export function TranscriptViewer({
             aria-live={live ? 'polite' : undefined}
           >
             {live && segments.length === 0 && !interim && (
-              <p className="text-[13px] text-[#6D6C6B]">{t('meetings.liveTranscriptEmpty')}</p>
+              <p className="text-[13px] text-[#66708f]">{t('meetings.liveTranscriptEmpty')}</p>
             )}
             {filtered.map((seg, index) => {
               const focused = seg.id === focusSegmentId;
@@ -155,11 +155,11 @@ export function TranscriptViewer({
               return (
                 <div key={seg.id}>
                 {gap !== null && (
-                  <div className="flex items-center gap-2 py-1 text-[12px] text-[#6D6C6B]">
-                    <span className="h-px flex-1 bg-[#E5E2DF]" />
+                  <div className="flex items-center gap-2 py-1 text-[12px] text-[#66708f]">
+                    <span className="h-px flex-1 bg-[#e6e9f7]" />
                     <PauseCircle className="h-3.5 w-3.5" />
                     <span>{t('meetings.wsGap', { duration: formatGap(gap) })}</span>
-                    <span className="h-px flex-1 bg-[#E5E2DF]" />
+                    <span className="h-px flex-1 bg-[#e6e9f7]" />
                   </div>
                 )}
                 <div
@@ -167,10 +167,10 @@ export function TranscriptViewer({
                     refs.current[seg.id] = el;
                   }}
                   className={`rounded-lg border px-3 py-2 transition-colors ${
-                    focused ? 'border-[#1A1919] bg-[#F4F2F0] ring-2 ring-[#1A1919]' : 'border-[#E5E2DF] bg-white'
+                    focused ? 'border-[#7769d8] bg-[#eef1ff]/75 ring-2 ring-[#7769d8]' : 'border-[#e6e9f7] bg-white'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#6D6C6B]">
+                  <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-[#66708f]">
                     <span className="inline-flex items-center gap-1 tabular-nums">
                       <Clock className="h-3 w-3" />
                       {seg.hasTimestamp ? seg.timestampLabel : t('meetings.wsTimestampUnavailable')}
@@ -178,17 +178,17 @@ export function TranscriptViewer({
                     <span className="inline-flex items-center gap-1">
                       <UserRound className="h-3 w-3" />
                       {seg.speaker ? (
-                        <strong className="text-[#0C0A08] font-semibold">{seg.speaker}</strong>
+                        <strong className="text-[#171b3c] font-semibold">{seg.speaker}</strong>
                       ) : (
                         t('meetings.wsSpeakerUnknown')
                       )}
                     </span>
                   </div>
-                  <p className="text-[13.5px] text-[#0C0A08] mt-1 leading-relaxed">
+                  <p className="text-[13.5px] text-[#171b3c] mt-1 leading-relaxed">
                     {focused && focusQuote
-                      ? highlight(seg.text, focusQuote, 'bg-[#E4F222] text-[#0C0A08] rounded px-0.5')
+                      ? highlight(seg.text, focusQuote, 'bg-[#ece9ff] text-[#4e44a6] border border-[#c8c4f5] rounded px-1')
                       : query.trim()
-                      ? highlight(seg.text, query, 'bg-[#FDF5E8] text-[#0C0A08] rounded px-0.5')
+                      ? highlight(seg.text, query, 'bg-[#FDF5E8] text-[#171b3c] rounded px-0.5')
                       : seg.text}
                   </p>
                 </div>
@@ -196,7 +196,7 @@ export function TranscriptViewer({
               );
             })}
             {live && interim && (
-              <p className="rounded-lg border border-dashed border-[#D2CECB] px-3 py-2 text-[13px] text-[#6D6C6B] italic">
+              <p className="rounded-lg border border-dashed border-[#d5daf0] px-3 py-2 text-[13px] text-[#66708f] italic">
                 {t('meetings.liveHearing', { text: interim })}
               </p>
             )}

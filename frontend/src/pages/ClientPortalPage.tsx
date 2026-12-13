@@ -565,13 +565,13 @@ export function ClientPortalPage() {
   };
 
   return (
-    <div className="min-h-screen br-app-bg text-[#0C0A08] flex flex-col">
+    <div className="min-h-screen br-app-bg text-[#171b3c] flex flex-col">
       {/* Simple Client Header */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#E5E2DF] px-4 sm:px-8 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-white/65 backdrop-blur-2xl border-b border-white/85 shadow-[0_6px_24px_rgba(76,91,150,0.06)] px-4 sm:px-8 h-16 flex items-center justify-between">
         <BrandLogo />
         <div className="flex items-center gap-3">
           <LanguageSwitcher showLabel />
-          <div className="hidden sm:flex items-center gap-2 text-[12px] text-[#6D6C6B]">
+          <div className="hidden sm:flex items-center gap-2 text-[12px] text-[#66708f]">
             <Lock className="h-3.5 w-3.5 text-[#18A957]" />
             <span>{t('portal.privateOnboarding')}</span>
           </div>
@@ -585,16 +585,16 @@ export function ClientPortalPage() {
       >
         {loadingMeta ? (
           <Card padding="lg" className="text-center py-14 space-y-3">
-            <Loader2 className="h-7 w-7 animate-spin mx-auto text-[#0C0A08]" />
-            <p className="text-[14px] text-[#6D6C6B]">{t('portal.loadingPortal')}</p>
+            <Loader2 className="h-7 w-7 animate-spin mx-auto text-[#171b3c]" />
+            <p className="text-[14px] text-[#66708f]">{t('portal.loadingPortal')}</p>
           </Card>
         ) : fatalError || !meta ? (
           <Card padding="lg" className="text-center py-12 space-y-3">
             <AlertTriangle className="h-8 w-8 text-[#D9534F] mx-auto" />
-            <h1 className="text-[20px] font-semibold text-[#0C0A08]">
+            <h1 className="text-[20px] font-semibold text-[#171b3c]">
               {t('portal.invitationUnavailableTitle')}
             </h1>
-            <p className="text-[14px] text-[#6D6C6B] max-w-md mx-auto">
+            <p className="text-[14px] text-[#66708f] max-w-md mx-auto">
               {fatalError || t('portal.invitationNoLongerValid')}
             </p>
           </Card>
@@ -603,13 +603,13 @@ export function ClientPortalPage() {
             <div className="h-12 w-12 rounded-full bg-[#EAF7F0] text-[#18A957] flex items-center justify-center mx-auto">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h1 className="text-[24px] font-semibold text-[#0C0A08]">
+            <h1 className="text-[24px] font-semibold text-[#171b3c]">
               {t('portal.thankYou', { name: meta.clientName })}
             </h1>
-            <p className="text-[14.5px] text-[#4B4947] max-w-lg mx-auto leading-relaxed">
+            <p className="text-[14.5px] text-[#303653] max-w-lg mx-auto leading-relaxed">
               {submittedResult.message}
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#0C0A08]">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13px] text-[#171b3c]">
               <span>
                 {renderWithNode(
                   t('portal.projectLabel'),
@@ -627,7 +627,7 @@ export function ClientPortalPage() {
                 <div className="text-[13px] font-semibold text-[#9E6814]">
                   {t('portal.mismatchNotesTitle')}
                 </div>
-                <ul className="text-[12.5px] text-[#4B4947] list-disc pl-5 space-y-1">
+                <ul className="text-[12.5px] text-[#303653] list-disc pl-5 space-y-1">
                   {submittedResult.mismatchWarnings.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
@@ -640,17 +640,17 @@ export function ClientPortalPage() {
           <Card padding="lg" className="space-y-5 max-w-lg mx-auto">
             <div className="space-y-1.5">
               <Badge tone="lime">{t('portal.badgeClarification')}</Badge>
-              <h1 className="text-[24px] font-semibold text-[#0C0A08]">{meta.projectName}</h1>
-              <p className="text-[13.5px] text-[#6D6C6B]">
+              <h1 className="text-[24px] font-semibold text-[#171b3c]">{meta.projectName}</h1>
+              <p className="text-[13.5px] text-[#66708f]">
                 {renderWithNode(
                   t('portal.preparedFor'),
                   'name',
-                  <strong className="text-[#0C0A08]">{meta.clientName}</strong>
+                  <strong className="text-[#171b3c]">{meta.clientName}</strong>
                 )}
               </p>
             </div>
 
-            <div className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3.5 text-[13.5px] text-[#4B4947]">
+            <div className="rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] p-3.5 text-[13.5px] text-[#303653]">
               {meta.projectSummaryForClient}
             </div>
 
@@ -668,26 +668,26 @@ export function ClientPortalPage() {
 
             <form onSubmit={handleVerify} className="space-y-4">
               <div>
-                <label className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1.5">
+                <label className="block text-[12.5px] font-semibold text-[#171b3c] mb-1.5">
                   {t('portal.accessCodeLabel')}
                 </label>
                 <div className="relative">
-                  <KeyRound className="h-4 w-4 text-[#0C0A08] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <KeyRound className="h-4 w-4 text-[#171b3c] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={accessCode}
                     onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
                     placeholder={t('portal.accessCodePlaceholder')}
-                    className="w-full h-11 pl-10 pr-3 rounded-lg bg-white border border-[#D2CECB] font-mono text-[15px] tracking-widest uppercase text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                    className="w-full h-11 pl-10 pr-3 rounded-lg bg-white border border-[#d5daf0] font-mono text-[15px] tracking-widest uppercase text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     required
                   />
                 </div>
               </div>
 
               {meta.requireEmailOtp && !meta.otpVerified && (
-                <div className="rounded-lg border border-[#D2CECB] p-4 space-y-3 bg-[#F4F2F0]">
+                <div className="rounded-lg border border-[#d5daf0] p-4 space-y-3 bg-[#eef1ff]/75">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-[13px] font-semibold text-[#0C0A08] flex items-center gap-1.5">
+                    <div className="text-[13px] font-semibold text-[#171b3c] flex items-center gap-1.5">
                       <MailCheck className="h-4 w-4 text-[#18A957]" />
                       {t('portal.emailVerification', { email: meta.maskedEmail })}
                     </div>
@@ -752,7 +752,7 @@ export function ClientPortalPage() {
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
                     placeholder={t('portal.otpPlaceholder')}
-                    className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] font-mono text-[14px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                    className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] font-mono text-[14px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                   />
                 </div>
               )}
@@ -776,10 +776,10 @@ export function ClientPortalPage() {
             <Card padding="md" className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h1 className="text-[20px] font-semibold text-[#0C0A08]">
+                  <h1 className="text-[20px] font-semibold text-[#171b3c]">
                     {payload.projectName}
                   </h1>
-                  <p className="text-[13px] text-[#6D6C6B]">
+                  <p className="text-[13px] text-[#66708f]">
                     {payload.projectSummary}
                   </p>
                 </div>
@@ -810,10 +810,10 @@ export function ClientPortalPage() {
                     onClick={() => setStep(s.n)}
                     className={`py-2 px-2 rounded-lg text-[12px] font-semibold text-center transition-all cursor-pointer ${
                       step === s.n
-                        ? 'bg-[#1A1919] text-white'
+                        ? 'bg-[#20254b] text-white'
                         : step > s.n
                         ? 'bg-[#EAF7F0] text-[#117A40] border border-[#BCE6CE]'
-                        : 'bg-white border border-[#E5E2DF] text-[#6D6C6B] hover:bg-white'
+                        : 'bg-white border border-[#e6e9f7] text-[#66708f] hover:bg-white'
                     }`}
                   >
                     {s.label}
@@ -827,10 +827,10 @@ export function ClientPortalPage() {
               <div className="space-y-4">
                 {/* Invited Scheduled Meetings (Client joins without Google sign-in!) */}
                 {payload.scheduledMeetings && payload.scheduledMeetings.length > 0 && (
-                  <Card padding="md" className="space-y-3 border-[#1A1919]/35 bg-white">
+                  <Card padding="md" className="space-y-3 border-[#7769d8]/35 bg-white">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0C0A08]">
-                        <Video className="h-4 w-4 text-[#0C0A08]" />
+                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#171b3c]">
+                        <Video className="h-4 w-4 text-[#171b3c]" />
                         <span>
                           {t('portal.meetingsTitle', { count: payload.scheduledMeetings.length })}
                         </span>
@@ -841,12 +841,12 @@ export function ClientPortalPage() {
                       {payload.scheduledMeetings.map((mtg) => (
                         <div
                           key={mtg.id}
-                          className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                          className="rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                         >
                           <div>
-                            <div className="font-semibold text-[13.5px] text-[#0C0A08]">{mtg.title}</div>
-                            <div className="text-[12px] text-[#6D6C6B] flex items-center gap-1.5 mt-0.5">
-                              <Calendar className="h-3 w-3 text-[#0C0A08]" />
+                            <div className="font-semibold text-[13.5px] text-[#171b3c]">{mtg.title}</div>
+                            <div className="text-[12px] text-[#66708f] flex items-center gap-1.5 mt-0.5">
+                              <Calendar className="h-3 w-3 text-[#171b3c]" />
                               <span>
                                 {t('portal.meetingWhen', {
                                   date: formatDate(mtg.startTime, {
@@ -865,9 +865,9 @@ export function ClientPortalPage() {
                               href={mtg.meetUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1A1919] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#2E2C2A] shrink-0"
+                              className="br-btn-glass br-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-[12px] font-semibold shrink-0"
                             >
-                              <Video className="h-3.5 w-3.5 text-[#E4F222]" />
+                              <Video className="h-3.5 w-3.5 text-[#c8c4f5]" />
                               <span>{t('portal.joinGoogleMeet')}</span>
                               <ExternalLink className="h-3 w-3" />
                             </a>
@@ -882,28 +882,28 @@ export function ClientPortalPage() {
 
                 {/* Returning Client Preferences Confirmation */}
                 {payload.returningClientMemories && payload.returningClientMemories.length > 0 && (
-                  <Card padding="md" className="space-y-3 border-[#1A1919]/35 bg-white">
+                  <Card padding="md" className="space-y-3 border-[#7769d8]/35 bg-white">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0C0A08]">
-                        <BookmarkCheck className="h-4 w-4 text-[#0C0A08]" />
+                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#171b3c]">
+                        <BookmarkCheck className="h-4 w-4 text-[#171b3c]" />
                         <span>{t('portal.welcomeBackTitle')}</span>
                       </div>
                       <Badge tone="warning">{t('portal.approvalNeeded')}</Badge>
                     </div>
-                    <p className="text-[12.5px] text-[#6D6C6B]">{t('portal.welcomeBackIntro')}</p>
+                    <p className="text-[12.5px] text-[#66708f]">{t('portal.welcomeBackIntro')}</p>
                     <div className="space-y-2.5">
                       {payload.returningClientMemories.map((app) => {
                         const chosen = memoryChoices[app.id]?.decision;
                         return (
                           <div
                             key={app.id}
-                            className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                            className="rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                           >
                             <div className="space-y-1">
-                              <div className="font-semibold text-[13.5px] text-[#0C0A08]">
+                              <div className="font-semibold text-[13.5px] text-[#171b3c]">
                                 {app.memory.title}
                               </div>
-                              <div className="text-[12px] text-[#4B4947]">
+                              <div className="text-[12px] text-[#303653]">
                                 {t('portal.previouslyConfirmedQuote', {
                                   quote: app.memory.sourceEvidence,
                                 })}
@@ -928,8 +928,8 @@ export function ClientPortalPage() {
                                 }
                                 className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border ${
                                   chosen === 'applied'
-                                    ? 'bg-[#1A1919] text-white border-[#1A1919]'
-                                    : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-[#F4F2F0]'
+                                    ? 'bg-[#20254b] text-white border-[#7769d8]'
+                                    : 'bg-white text-[#171b3c] border-[#d5daf0] hover:bg-[#eef1ff]/75'
                                 }`}
                               >
                                 {app.projectOverrideValue
@@ -947,7 +947,7 @@ export function ClientPortalPage() {
                                 className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border ${
                                   chosen === 'declined'
                                     ? 'bg-[#FBEEED] text-[#A83834] border-[#F2C6C4]'
-                                    : 'bg-white text-[#6D6C6B] border-[#D2CECB] hover:bg-white'
+                                    : 'bg-white text-[#66708f] border-[#d5daf0] hover:bg-white'
                                 }`}
                               >
                                 {t('portal.skip')}
@@ -961,10 +961,10 @@ export function ClientPortalPage() {
                 )}
 
                 <Card padding="sm" className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[12.5px] text-[#4B4947]">
-                    <MessageSquare className="h-4 w-4 text-[#0C0A08]" />
+                  <div className="flex items-center gap-2 text-[12.5px] text-[#303653]">
+                    <MessageSquare className="h-4 w-4 text-[#171b3c]" />
                     <span>{t('portal.modeLabel')}:</span>
-                    <div className="inline-flex rounded-lg border border-[#D2CECB] bg-white p-0.5">
+                    <div className="inline-flex rounded-lg border border-[#d5daf0] bg-white p-0.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -972,7 +972,7 @@ export function ClientPortalPage() {
                           setConvFollowUp(null);
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[12px] font-medium cursor-pointer transition-colors ${
-                          !conversationalMode ? 'bg-[#1A1919] text-white' : 'text-[#4B4947]'
+                          !conversationalMode ? 'bg-[#20254b] text-white' : 'text-[#303653]'
                         }`}
                       >
                         {t('portal.modeStandard')}
@@ -984,14 +984,14 @@ export function ClientPortalPage() {
                           setConvFollowUp(null);
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[12px] font-medium cursor-pointer transition-colors ${
-                          conversationalMode ? 'bg-[#1A1919] text-white' : 'text-[#4B4947]'
+                          conversationalMode ? 'bg-[#20254b] text-white' : 'text-[#303653]'
                         }`}
                       >
                         {t('portal.modeConversational')}
                       </button>
                     </div>
                   </div>
-                  <span className="text-[11.5px] text-[#6D6C6B]">
+                  <span className="text-[11.5px] text-[#66708f]">
                     {t('portal.answeredCount', {
                       answered: Object.values(responses).filter(
                         (r) =>
@@ -1017,7 +1017,7 @@ export function ClientPortalPage() {
                     const hasOtherSelected = ans.selectedOptions.includes('Other');
 
                     return (
-                      <Card key={q.id} padding="lg" className="space-y-4 !border-[#1A1919]/40">
+                      <Card key={q.id} padding="lg" className="space-y-4 !border-[#7769d8]/40">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <Badge tone="lime">
@@ -1025,21 +1025,21 @@ export function ClientPortalPage() {
                             </Badge>
                             <Badge tone="neutral">{categoryLabel(q.category)}</Badge>
                           </div>
-                          <span className="text-[12px] text-[#6D6C6B]">{t('portal.conversationalIntro')}</span>
+                          <span className="text-[12px] text-[#66708f]">{t('portal.conversationalIntro')}</span>
                         </div>
 
-                        <div className="w-full h-1.5 rounded-full bg-[#EEECE8] overflow-hidden">
+                        <div className="w-full h-1.5 rounded-full bg-[#eef1ff] overflow-hidden">
                           <div
-                            className="h-full bg-[#1A1919] transition-all"
+                            className="h-full bg-[#20254b] transition-all"
                             style={{ width: `${Math.round(((safeIdx + 1) / payload.questions.length) * 100)}%` }}
                           />
                         </div>
 
-                        <h2 className="text-[18px] font-semibold text-[#0C0A08] leading-snug">
+                        <h2 className="text-[18px] font-semibold text-[#171b3c] leading-snug">
                           {q.prompt}
                         </h2>
                         {q.helperText && (
-                          <p className="text-[13px] text-[#6D6C6B]">{q.helperText}</p>
+                          <p className="text-[13px] text-[#66708f]">{q.helperText}</p>
                         )}
 
                         {q.options.length > 0 && (
@@ -1054,14 +1054,14 @@ export function ClientPortalPage() {
                                     onClick={() => toggleOption(q.id, q.questionType, opt.value)}
                                     className={`br-glass-btn text-left px-3.5 py-2.5 rounded-lg border text-[13.5px] flex items-center justify-between gap-2 cursor-pointer ${
                                       selected
-                                        ? 'bg-[#1A1919] text-white border-white/25 font-medium'
+                                        ? 'bg-[#20254b] text-white border-white/25 font-medium'
                                         : opt.isSpecial
-                                        ? 'bg-[#F4F2F0] text-[#4B4947] border-dashed border-[#D2CECB] hover:bg-white'
-                                        : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
+                                        ? 'bg-[#eef1ff]/75 text-[#303653] border-dashed border-[#d5daf0] hover:bg-white'
+                                        : 'bg-white text-[#171b3c] border-[#d5daf0] hover:bg-white'
                                     }`}
                                   >
                                     <span>{opt.label}</span>
-                                    {selected && <Check className="h-4 w-4 text-[#E4F222] shrink-0" />}
+                                    {selected && <Check className="h-4 w-4 text-[#c8c4f5] shrink-0" />}
                                   </button>
                                 );
                               })}
@@ -1077,7 +1077,7 @@ export function ClientPortalPage() {
                                   }))
                                 }
                                 placeholder={t('portal.otherPlaceholder')}
-                                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                                className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                               />
                             )}
                           </div>
@@ -1187,11 +1187,11 @@ export function ClientPortalPage() {
                             <div className="text-[12px] font-semibold uppercase tracking-wide text-[#9E6814]">
                               {t('portal.followUpPromptTitle')}
                             </div>
-                            <p className="text-[13.5px] font-medium text-[#0C0A08]">
+                            <p className="text-[13.5px] font-medium text-[#171b3c]">
                               {convFollowUp.followUpQuestion}
                             </p>
                             {convFollowUp.followUpWhy && (
-                              <p className="text-[12px] text-[#6D6C6B]">{convFollowUp.followUpWhy}</p>
+                              <p className="text-[12px] text-[#66708f]">{convFollowUp.followUpWhy}</p>
                             )}
                             {convFollowUp.followUpChoices.length > 0 && (
                               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1200,7 +1200,7 @@ export function ClientPortalPage() {
                                     key={ch}
                                     type="button"
                                     onClick={() => toggleOption(q.id, q.questionType, ch)}
-                                    className="px-2.5 py-1 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08] hover:bg-[#1A1919] hover:text-white cursor-pointer"
+                                    className="px-2.5 py-1 rounded-lg border border-[#d5daf0] bg-white text-[12px] text-[#171b3c] hover:bg-[#20254b] hover:text-white cursor-pointer"
                                   >
                                     {ch}
                                   </button>
@@ -1210,7 +1210,7 @@ export function ClientPortalPage() {
                           </div>
                         )}
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E2DF]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e6e9f7]">
                           <div className="flex items-center gap-2">
                             <Button
                               type="button"
@@ -1269,16 +1269,16 @@ export function ClientPortalPage() {
                     <Card key={q.id} padding="lg" className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
                         <Badge tone="neutral">{categoryLabel(q.category)}</Badge>
-                        <span className="text-[12px] text-[#6D6C6B]">
+                        <span className="text-[12px] text-[#66708f]">
                           {t('portal.questionOf', { current: idx + 1, total: payload.questions.length })}
                         </span>
                       </div>
 
-                      <h2 className="text-[16.5px] font-semibold text-[#0C0A08] leading-snug">
+                      <h2 className="text-[16.5px] font-semibold text-[#171b3c] leading-snug">
                         {q.prompt}
                       </h2>
                       {q.helperText && (
-                        <p className="text-[13px] text-[#6D6C6B]">{q.helperText}</p>
+                        <p className="text-[13px] text-[#66708f]">{q.helperText}</p>
                       )}
 
                       {q.questionType !== 'text' && (
@@ -1293,14 +1293,14 @@ export function ClientPortalPage() {
                                   onClick={() => toggleOption(q.id, q.questionType, opt.value)}
                                   className={`br-glass-btn text-left px-3.5 py-2.5 rounded-lg border text-[13.5px] flex items-center justify-between gap-2 cursor-pointer ${
                                     selected
-                                      ? 'bg-[#1A1919] text-white border-white/25 font-medium'
+                                      ? 'bg-[#20254b] text-white border-white/25 font-medium'
                                       : opt.isSpecial
-                                      ? 'bg-[#F4F2F0] text-[#4B4947] border-dashed border-[#D2CECB] hover:bg-white'
-                                      : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
+                                      ? 'bg-[#eef1ff]/75 text-[#303653] border-dashed border-[#d5daf0] hover:bg-white'
+                                      : 'bg-white text-[#171b3c] border-[#d5daf0] hover:bg-white'
                                   }`}
                                 >
                                   <span>{opt.label}</span>
-                                  {selected && <Check className="h-4 w-4 text-[#E4F222] shrink-0" />}
+                                  {selected && <Check className="h-4 w-4 text-[#c8c4f5] shrink-0" />}
                                 </button>
                               );
                             })}
@@ -1317,7 +1317,7 @@ export function ClientPortalPage() {
                                 }))
                               }
                               placeholder={t('portal.otherPlaceholder')}
-                              className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                              className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                             />
                           )}
                         </div>
@@ -1433,10 +1433,10 @@ export function ClientPortalPage() {
             {step === 2 && (
               <div className="space-y-4">
                 <Card padding="md">
-                  <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                  <h2 className="text-[16px] font-semibold text-[#171b3c]">
                     {t('portal.prioritiesTitle')}
                   </h2>
-                  <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                  <p className="text-[13px] text-[#66708f] mt-0.5">
                     {t('portal.prioritiesIntro')}
                   </p>
                 </Card>
@@ -1446,19 +1446,19 @@ export function ClientPortalPage() {
                   return (
                     <Card key={fp.id} padding="md" className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-[15.5px] font-semibold text-[#0C0A08]">
+                        <h3 className="text-[15.5px] font-semibold text-[#171b3c]">
                           {fp.featureTitle}
                         </h3>
                         {fp.origin === 'ai_suggested' && (
                           <Badge tone="neutral">
                             <span className="flex items-center gap-1">
-                              <Sparkles className="h-3 w-3 text-[#0C0A08]" />
+                              <Sparkles className="h-3 w-3 text-[#171b3c]" />
                               {t('portal.suggestedAddOn')}
                             </span>
                           </Badge>
                         )}
                       </div>
-                      <p className="text-[13px] text-[#6D6C6B]">{fp.featureDescription}</p>
+                      <p className="text-[13px] text-[#66708f]">{fp.featureDescription}</p>
 
                       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                         {PRIORITY_OPTIONS.map((opt) => {
@@ -1472,14 +1472,14 @@ export function ClientPortalPage() {
                               }
                               className={`br-glass-btn p-2.5 rounded-lg border text-left cursor-pointer ${
                                 active
-                                  ? 'bg-[#1A1919] text-white border-white/25'
-                                  : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
+                                  ? 'bg-[#20254b] text-white border-white/25'
+                                  : 'bg-white text-[#171b3c] border-[#d5daf0] hover:bg-white'
                               }`}
                             >
                               <div className="text-[12.5px] font-semibold">{t(opt.labelKey)}</div>
                               <div
                                 className={`text-[10.5px] mt-0.5 ${
-                                  active ? 'text-[#E4F222]' : 'text-[#6D6C6B]'
+                                  active ? 'text-[#c8c4f5]' : 'text-[#66708f]'
                                 }`}
                               >
                                 {t(opt.hintKey)}
@@ -1494,7 +1494,7 @@ export function ClientPortalPage() {
 
                 {/* Add custom feature */}
                 <Card padding="md" className="space-y-3 border-dashed">
-                  <div className="text-[14px] font-semibold text-[#0C0A08]">
+                  <div className="text-[14px] font-semibold text-[#171b3c]">
                     {t('portal.missingFeatureTitle')}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -1503,14 +1503,14 @@ export function ClientPortalPage() {
                       value={newFeatureTitle}
                       onChange={(e) => setNewFeatureTitle(e.target.value)}
                       placeholder={t('portal.featureNamePlaceholder')}
-                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                      className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     />
                     <input
                       type="text"
                       value={newFeatureDesc}
                       onChange={(e) => setNewFeatureDesc(e.target.value)}
                       placeholder={t('portal.featureDescPlaceholder')}
-                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                      className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     />
                   </div>
                   <Button
@@ -1539,16 +1539,16 @@ export function ClientPortalPage() {
             {step === 3 && (
               <Card padding="lg" className="space-y-5">
                 <div>
-                  <h2 className="text-[17px] font-semibold text-[#0C0A08]">
+                  <h2 className="text-[17px] font-semibold text-[#171b3c]">
                     {t('portal.budgetTitle')}
                   </h2>
-                  <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                  <p className="text-[13px] text-[#66708f] mt-0.5">
                     {t('portal.budgetIntro')}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#0C0A08] mb-2">
+                  <label className="block text-[13px] font-semibold text-[#171b3c] mb-2">
                     {t('portal.budgetRangeLabel')}
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -1559,8 +1559,8 @@ export function ClientPortalPage() {
                         onClick={() => setBudget((b) => ({ ...b, approximateBudget: range.value }))}
                         className={`br-glass-btn p-2.5 rounded-lg border text-[13px] font-medium cursor-pointer ${
                           budget.approximateBudget === range.value
-                            ? 'bg-[#1A1919] text-white border-white/25'
-                            : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
+                            ? 'bg-[#20254b] text-white border-white/25'
+                            : 'bg-white text-[#171b3c] border-[#d5daf0] hover:bg-white'
                         }`}
                       >
                         {range.labelKey ? t(range.labelKey) : range.value}
@@ -1571,7 +1571,7 @@ export function ClientPortalPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
                       {t('portal.flexibilityLabel')}
                     </label>
                     <select
@@ -1582,7 +1582,7 @@ export function ClientPortalPage() {
                           budgetFlexibility: e.target.value as BudgetFlexibility,
                         }))
                       }
-                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     >
                       <option value="strict">{t('portal.flexStrict')}</option>
                       <option value="somewhat_flexible">{t('portal.flexSomewhat')}</option>
@@ -1592,7 +1592,7 @@ export function ClientPortalPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
                       {t('portal.timelineLabel')}
                     </label>
                     <select
@@ -1600,7 +1600,7 @@ export function ClientPortalPage() {
                       onChange={(e) =>
                         setBudget((b) => ({ ...b, preferredTimeline: e.target.value }))
                       }
-                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     >
                       {TIMELINE_OPTIONS.map((opt) => (
                         <option key={opt.value} value={opt.value}>
@@ -1613,7 +1613,7 @@ export function ClientPortalPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
                       {t('portal.phaseLabel')}
                     </label>
                     <select
@@ -1624,7 +1624,7 @@ export function ClientPortalPage() {
                           willingToPhase: e.target.value as PhasingWillingness,
                         }))
                       }
-                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     >
                       <option value="yes">{t('portal.phaseYes')}</option>
                       <option value="open_to_it">{t('portal.openToRecommendations')}</option>
@@ -1634,7 +1634,7 @@ export function ClientPortalPage() {
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
                       {t('portal.laterLabel')}
                     </label>
                     <select
@@ -1645,7 +1645,7 @@ export function ClientPortalPage() {
                           essentialOverOptional: e.target.value as PhasingWillingness,
                         }))
                       }
-                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     >
                       <option value="yes">{t('portal.laterYes')}</option>
                       <option value="open_to_it">{t('portal.openToRecommendations')}</option>
@@ -1656,7 +1656,7 @@ export function ClientPortalPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                  <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
                     {t('portal.notesLabel')}
                   </label>
                   <textarea
@@ -1664,7 +1664,7 @@ export function ClientPortalPage() {
                     value={budget.additionalNotes ?? ''}
                     onChange={(e) => setBudget((b) => ({ ...b, additionalNotes: e.target.value }))}
                     placeholder={t('portal.notesPlaceholder')}
-                    className="w-full p-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                    className="w-full p-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                   />
                 </div>
               </Card>
@@ -1682,7 +1682,7 @@ export function ClientPortalPage() {
                 />
                 {blueprintFeedback.length > 0 && (
                   <Card padding="md" className="space-y-2">
-                    <div className="text-[13px] font-semibold text-[#0C0A08]">
+                    <div className="text-[13px] font-semibold text-[#171b3c]">
                       {t('portal.blueprintFeedbackTitle', { count: blueprintFeedback.length })}
                     </div>
                     <div className="flex flex-wrap gap-2">
@@ -1712,10 +1712,10 @@ export function ClientPortalPage() {
             {((blueprintPayload && step === 5) || (!blueprintPayload && step === 4)) && (
               <Card padding="lg" className="space-y-5">
                 <div>
-                  <h2 className="text-[18px] font-semibold text-[#0C0A08]">
+                  <h2 className="text-[18px] font-semibold text-[#171b3c]">
                     {t('portal.reviewTitle')}
                   </h2>
-                  <p className="text-[13.5px] text-[#6D6C6B] mt-0.5">
+                  <p className="text-[13.5px] text-[#66708f] mt-0.5">
                     {t('portal.reviewIntro')}
                   </p>
                 </div>
@@ -1727,9 +1727,9 @@ export function ClientPortalPage() {
                 )}
 
                 <div className={`grid grid-cols-1 gap-3 text-[13px] ${blueprintPayload ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-                  <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
-                    <div className="text-[#6D6C6B]">{t('portal.statQuestionsAnswered')}</div>
-                    <div className="text-[20px] font-semibold text-[#0C0A08] tabular-nums mt-0.5">
+                  <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5">
+                    <div className="text-[#66708f]">{t('portal.statQuestionsAnswered')}</div>
+                    <div className="text-[20px] font-semibold text-[#171b3c] tabular-nums mt-0.5">
                       {
                         Object.values(responses).filter(
                           (r) => r.selectedOptions.length > 0 || r.textAnswer?.trim()
@@ -1738,30 +1738,30 @@ export function ClientPortalPage() {
                       / {payload.questions.length}
                     </div>
                   </div>
-                  <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
-                    <div className="text-[#6D6C6B]">{t('portal.statMustHave')}</div>
-                    <div className="text-[20px] font-semibold text-[#0C0A08] tabular-nums mt-0.5">
+                  <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5">
+                    <div className="text-[#66708f]">{t('portal.statMustHave')}</div>
+                    <div className="text-[20px] font-semibold text-[#171b3c] tabular-nums mt-0.5">
                       {Object.values(priorities).filter((p) => p === 'must_have').length +
                         additionalFeatures.filter((a) => a.clientPriority === 'must_have').length}
                     </div>
                   </div>
                   {blueprintPayload && (
-                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
-                      <div className="text-[#6D6C6B]">{t('portal.statBlueprintReviews')}</div>
-                      <div className="text-[20px] font-semibold text-[#0C0A08] tabular-nums mt-0.5">
+                    <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5">
+                      <div className="text-[#66708f]">{t('portal.statBlueprintReviews')}</div>
+                      <div className="text-[20px] font-semibold text-[#171b3c] tabular-nums mt-0.5">
                         {t('portal.blueprintItems', { count: blueprintFeedback.length })}
                       </div>
                     </div>
                   )}
-                  <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
-                    <div className="text-[#6D6C6B]">{t('portal.stepBudget')}</div>
-                    <div className="text-[14px] font-semibold text-[#0C0A08] mt-1">
+                  <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5">
+                    <div className="text-[#66708f]">{t('portal.stepBudget')}</div>
+                    <div className="text-[14px] font-semibold text-[#171b3c] mt-1">
                       {budgetRangeLabel(budget.approximateBudget)} · {timelineLabel(budget.preferredTimeline)}
                     </div>
                   </div>
                 </div>
 
-                <div className="divide-y divide-[#E5E2DF] border border-[#E5E2DF] rounded-lg px-4 bg-white">
+                <div className="divide-y divide-[#e6e9f7] border border-[#e6e9f7] rounded-lg px-4 bg-white">
                   {payload.questions.map((q) => {
                     const ans = responses[q.id];
                     const txt =
@@ -1772,8 +1772,8 @@ export function ClientPortalPage() {
                       t('portal.notAnswered');
                     return (
                       <div key={q.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[13px]">
-                        <span className="text-[#6D6C6B]">{q.prompt}</span>
-                        <span className="font-medium text-[#0C0A08] shrink-0">
+                        <span className="text-[#66708f]">{q.prompt}</span>
+                        <span className="font-medium text-[#171b3c] shrink-0">
                           {txt}
                           {ans?.otherText ? ` (${ans.otherText})` : ''}
                         </span>

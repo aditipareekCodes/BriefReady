@@ -17,10 +17,10 @@ const PADDING_CLASSES = {
 export function Card({ children, dark = false, padding = 'md', className = '' }: CardProps) {
   return (
     <div
-      className={`rounded-xl border transition-colors ${
+      className={`rounded-2xl transition-all duration-200 ${
         dark
-          ? 'bg-[#1A1919] border-[#2E2C2A] text-white'
-          : 'bg-white border-[#D2CECB] text-[#0C0A08] shadow-[0_1px_2px_rgba(12,10,8,0.03)]'
+          ? 'br-glass-dark text-white'
+          : 'br-glass-card text-[#171b3c]'
       } ${PADDING_CLASSES[padding]} ${className}`}
     >
       {children}

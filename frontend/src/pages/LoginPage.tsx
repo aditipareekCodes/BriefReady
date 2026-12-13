@@ -55,7 +55,9 @@ export function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen br-app-bg text-[#0C0A08] flex flex-col justify-between px-4 py-8 sm:px-6 relative overflow-hidden">
+    <div className="min-h-screen br-app-bg text-[#171b3c] flex flex-col justify-between px-4 py-8 sm:px-6 relative overflow-hidden">
+      <div className="br-hero-orb br-orb-one opacity-70" />
+      <div className="br-hero-orb br-orb-two opacity-70" />
       <div className="max-w-md w-full mx-auto my-auto space-y-6 relative z-10">
         <div className="flex justify-end">
           <LanguageSwitcher />
@@ -63,14 +65,14 @@ export function LoginPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DF] bg-white px-3 py-1.5 text-[13px] font-medium text-[#4B4947] shadow-xs hover:bg-white hover:text-[#0C0A08] transition-colors"
+            className="br-glass-btn inline-flex items-center gap-1.5 rounded-xl border border-[#d5daf0] bg-white/75 px-3 py-1.5 text-[13px] font-medium text-[#303653] shadow-xs hover:bg-white hover:border-[#8e82e9] hover:text-[#171b3c]"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>{t('auth.backToHome')}</span>
           </Link>
           <Link
             to="/register"
-            className="text-[13px] font-medium text-[#0C0A08] hover:text-[#0C0A08] hover:underline underline-offset-2"
+            className="text-[13px] font-semibold text-[#5148a9] hover:text-[#7769d8] hover:underline underline-offset-2 transition-colors"
           >
             {t('auth.createAccount')}
           </Link>
@@ -80,15 +82,15 @@ export function LoginPage() {
           <Link to="/" className="hover:opacity-90 transition-opacity">
             <BrandLogo size="md" />
           </Link>
-          <p className="text-[13.5px] text-[#6D6C6B]">
+          <p className="text-[13.5px] text-[#66708f]">
             {t('auth.loginSubtitle')}
           </p>
         </div>
 
         <Card padding="lg" className="space-y-5">
           <div>
-            <h1 className="text-[20px] font-semibold text-[#0C0A08]">{t('auth.welcomeBack')}</h1>
-            <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+            <h1 className="text-[20px] font-semibold text-[#171b3c]">{t('auth.welcomeBack')}</h1>
+            <p className="text-[13px] text-[#66708f] mt-0.5">
               {t('auth.loginDescription')}
             </p>
           </div>
@@ -109,7 +111,7 @@ export function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="login-email" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+              <label htmlFor="login-email" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
                 {t('auth.emailAddress')}
               </label>
               <input
@@ -119,19 +121,19 @@ export function LoginPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@studio.com" // i18n-ignore -- example address
-                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
+                className="w-full h-10 px-3 rounded-xl bg-white/80 focus:bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)] transition-all"
                 required
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1">
-                <label htmlFor="login-password" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-0">
+                <label htmlFor="login-password" className="block text-[12.5px] font-semibold text-[#171b3c] mb-0">
                   {t('auth.password')}
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-[12px] font-medium text-[#0C0A08] hover:text-[#0C0A08] underline underline-offset-2"
+                  className="text-[12px] font-medium text-[#5148a9] hover:text-[#7769d8] underline underline-offset-2 transition-colors"
                 >
                   {t('auth.forgotPassword')}
                 </Link>
@@ -144,13 +146,13 @@ export function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={t('auth.passwordPlaceholder')}
-                  className="w-full h-10 pl-3 pr-10 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
+                  className="w-full h-10 pl-3 pr-10 rounded-xl bg-white/80 focus:bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)] transition-all"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6D6C6B] hover:text-[#0C0A08] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#66708f] hover:text-[#171b3c] cursor-pointer transition-colors"
                   aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -158,12 +160,12 @@ export function LoginPage() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-[13px] text-[#4B4947] cursor-pointer select-none">
+            <label className="flex items-center gap-2 text-[13px] text-[#303653] cursor-pointer select-none">
               <input
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 rounded accent-[#1A1919] cursor-pointer"
+                className="h-4 w-4 rounded accent-[#7769d8] cursor-pointer"
               />
               <span>{t('auth.rememberMe')}</span>
             </label>
@@ -186,19 +188,19 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <div className="pt-3 border-t border-[#E5E2DF] text-center text-[13px] text-[#6D6C6B]">
+          <div className="pt-3 border-t border-[#e6e9f7] text-center text-[13px] text-[#66708f]">
             {t('auth.newToBriefReady')}{' '}
             <Link
               to="/register"
-              className="font-semibold text-[#0C0A08] hover:text-[#0C0A08] hover:underline underline-offset-2"
+              className="font-semibold text-[#5148a9] hover:text-[#7769d8] hover:underline underline-offset-2 transition-colors"
             >
               {t('auth.createFreelancerAccount')}
             </Link>
           </div>
         </Card>
 
-        <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#6D6C6B]">
-          <Lock className="h-3.5 w-3.5 text-[#0C0A08]" />
+        <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#66708f]">
+          <Lock className="h-3.5 w-3.5 text-[#7769d8]" />
           <span>{t('auth.loginPrivacyNote')}</span>
         </div>
       </div>

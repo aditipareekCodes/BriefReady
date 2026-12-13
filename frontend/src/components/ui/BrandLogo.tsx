@@ -13,8 +13,10 @@ export function BrandLogo({ inverted = false, showTagline = false, size = 'md' }
   return (
     <div className="flex items-center gap-2.5 select-none">
       <div
-        className={`${boxSize} rounded-lg flex items-center justify-center shrink-0 ${
-          inverted ? 'bg-[#E4F222] text-[#0C0A08]' : 'bg-[#1A1919] text-[#E4F222]'
+        className={`${boxSize} rounded-xl flex items-center justify-center shrink-0 ${
+          inverted
+            ? 'bg-gradient-to-br from-[#8e82e9] to-[#6356c7] text-white shadow-[0_6px_16px_rgba(119,105,216,0.38)]'
+            : 'bg-gradient-to-br from-[#26264f] to-[#5148a9] text-[#d5d0ff] shadow-[0_6px_16px_rgba(81,72,169,0.24)]'
         }`}
       >
         <svg
@@ -41,14 +43,14 @@ export function BrandLogo({ inverted = false, showTagline = false, size = 'md' }
       </div>
       <div className="leading-tight">
         <div
-          className={`${titleSize} font-semibold tracking-tight ${
-            inverted ? 'text-white' : 'text-[#0C0A08]'
+          className={`${titleSize} font-bold tracking-tight ${
+            inverted ? 'text-white' : 'text-[#20264a]'
           }`}
         >
-          BriefReady
+          Brief<span className={inverted ? 'text-[#c8c4f5]' : 'text-[#7769d8]'}>Ready</span>
         </div>
         {showTagline && (
-          <div className={`text-[11px] font-medium ${inverted ? 'text-[#9E9B98]' : 'text-[#6D6C6B]'}`}>
+          <div className={`text-[11px] font-medium ${inverted ? 'text-[#b4bce0]' : 'text-[#66708f]'}`}>
             {t('ui.tagline')}
           </div>
         )}

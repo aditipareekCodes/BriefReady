@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ChevronDown,
-  Compass,
   Globe,
   HelpCircle,
   LogOut,
@@ -10,8 +9,6 @@ import {
   Plus,
   Search,
   Settings,
-  Shield,
-  Sliders,
   User,
 } from 'lucide-react';
 import { useAuth } from '../../hooks/authContext';
@@ -84,28 +81,28 @@ export function Topbar({
   };
 
   return (
-    <header className="sticky top-0 z-30 h-16 bg-white/95 backdrop-blur-sm border-b border-[#D2CECB] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
+    <header className="sticky top-0 z-30 h-16 bg-white/62 backdrop-blur-2xl border-b border-white/85 shadow-[0_6px_24px_rgba(76,91,150,0.06)] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
       <div className="flex items-center gap-3 min-w-0">
         <button
           type="button"
           onClick={onOpenMobileMenu}
-          className="lg:hidden p-2 -ml-2 rounded-lg border border-[#D2CECB] text-[#0C0A08] hover:bg-[#EEECE8] cursor-pointer"
+          className="br-glass-btn lg:hidden p-2 -ml-2 rounded-xl border border-[#d5daf0] bg-white/75 text-[#171b3c] hover:bg-white hover:border-[#8e82e9] cursor-pointer"
           aria-label={t('nav.openNavigationMenu')}
         >
           <Menu className="h-4 w-4" />
         </button>
 
         <div className="flex items-center gap-2.5 min-w-0">
-          <span className="text-[14px] font-semibold text-[#0C0A08] truncate">{pageTitle}</span>
+          <span className="text-[14px] font-semibold text-[#171b3c] truncate">{pageTitle}</span>
           {activeBrief && (
             <>
-              <span className="hidden sm:inline-block text-[#A8A4A0]">/</span>
+              <span className="hidden sm:inline-block text-[#9ea6c9]">/</span>
               <button
                 type="button"
                 onClick={() => navigate('/app/analysis')}
-                className="br-glass-btn hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white hover:bg-[#F4F2F0] border border-[#E5E2DF] text-[12.5px] font-medium text-[#4B4947] hover:text-[#0C0A08] truncate max-w-[240px] cursor-pointer"
+                className="br-glass-btn hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/75 hover:bg-white border border-[#d5daf0] hover:border-[#8e82e9] text-[12.5px] font-medium text-[#303653] hover:text-[#171b3c] truncate max-w-[240px] cursor-pointer"
               >
-                <span className="h-1.5 w-1.5 rounded-full bg-[#1A1919] shrink-0" />
+                <span className="h-1.5 w-1.5 rounded-full bg-[#7769d8] shadow-[0_0_8px_rgba(119,105,216,0.7)] shrink-0" />
                 <span className="truncate">{activeBrief.name}</span>
               </button>
             </>
@@ -116,13 +113,13 @@ export function Topbar({
       <div className="flex items-center gap-2.5 sm:gap-3">
         {/* Quick Search */}
         <div className="relative hidden md:block w-56 lg:w-64">
-          <Search className="h-3.5 w-3.5 text-[#6D6C6B] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <Search className="h-3.5 w-3.5 text-[#66708f] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
           <input
             type="search"
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
             placeholder={t('nav.searchPlaceholder')}
-            className="w-full h-9 pl-8 pr-3 rounded-lg bg-[#F4F2F0] focus:bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] placeholder:text-[#6D6C6B] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
+            className="w-full h-9 pl-8 pr-3 rounded-xl bg-white/75 focus:bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)] transition-all"
           />
         </div>
 
@@ -138,9 +135,9 @@ export function Topbar({
             onClick={onReplayTour}
             title={t('nav.replayProductTour')}
             aria-label={t('nav.replayProductTour')}
-            className="hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-lg border border-[#D2CECB] bg-[#F4F2F0] hover:bg-[#EEECE8] text-[12.5px] font-medium text-[#4B4947] hover:text-[#0C0A08] transition-colors cursor-pointer"
+            className="br-glass-btn hidden sm:inline-flex items-center gap-1.5 h-9 px-2.5 rounded-xl border border-[#d5daf0] bg-white/75 hover:bg-white hover:border-[#8e82e9] text-[12.5px] font-medium text-[#303653] hover:text-[#171b3c] cursor-pointer"
           >
-            <HelpCircle className="h-3.5 w-3.5 text-[#0C0A08]" />
+            <HelpCircle className="h-3.5 w-3.5 text-[#7769d8]" />
             <span className="hidden lg:inline">{t('nav.tour')}</span>
           </button>
         )}
@@ -164,48 +161,48 @@ export function Topbar({
             aria-expanded={menuOpen}
             aria-haspopup="menu"
             title={`${displayName}${displayEmail ? ` · ${displayEmail}` : ''}`}
-            className="inline-flex items-center gap-1.5 h-9 pl-1 pr-2 rounded-lg bg-[#F4F2F0] hover:bg-[#EEECE8] border border-[#D2CECB] transition-colors cursor-pointer"
+            className="br-glass-btn inline-flex items-center gap-1.5 h-9 pl-1 pr-2 rounded-xl bg-white/75 hover:bg-white border border-[#d5daf0] hover:border-[#8e82e9] cursor-pointer"
           >
             {photoUrl ? (
               <img
                 src={photoUrl}
                 alt={displayName}
-                className="h-7 w-7 rounded-md object-cover shrink-0"
+                className="h-7 w-7 rounded-lg object-cover shrink-0"
               />
             ) : (
-              <span className="h-7 w-7 rounded-md bg-[#1A1919] text-[#E4F222] text-[11.5px] font-semibold flex items-center justify-center shrink-0">
+              <span className="h-7 w-7 rounded-lg bg-gradient-to-br from-[#26264f] to-[#5148a9] text-[#d5d0ff] text-[11.5px] font-semibold flex items-center justify-center shrink-0">
                 {initials}
               </span>
             )}
-            <ChevronDown className="h-3.5 w-3.5 text-[#6D6C6B]" />
+            <ChevronDown className="h-3.5 w-3.5 text-[#66708f]" />
           </button>
 
           {menuOpen && (
             <div
               role="menu"
-              className="absolute right-0 mt-2 w-64 rounded-xl bg-white border border-[#D2CECB] shadow-lg py-1.5 z-50"
+              className="absolute right-0 mt-2 w-64 rounded-2xl bg-white/92 backdrop-blur-2xl border border-white/95 shadow-[0_18px_42px_rgba(76,91,150,0.18),0_0_0_1px_rgba(121,128,190,0.16)] py-1.5 z-50"
             >
-              <div className="px-3.5 py-2.5 border-b border-[#E5E2DF] flex items-center gap-2.5">
+              <div className="px-3.5 py-2.5 border-b border-[#e6e9f7] flex items-center gap-2.5">
                 {photoUrl ? (
                   <img
                     src={photoUrl}
                     alt={displayName}
-                    className="h-9 w-9 rounded-lg object-cover shrink-0 border border-[#E5E2DF]"
+                    className="h-9 w-9 rounded-xl object-cover shrink-0 border border-[#e6e9f7]"
                   />
                 ) : (
-                  <div className="h-9 w-9 rounded-lg bg-[#1A1919] text-[#E4F222] text-[12px] font-semibold flex items-center justify-center shrink-0">
+                  <div className="h-9 w-9 rounded-xl bg-gradient-to-br from-[#26264f] to-[#5148a9] text-[#d5d0ff] text-[12px] font-semibold flex items-center justify-center shrink-0">
                     {initials}
                   </div>
                 )}
                 <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-[#0C0A08] truncate">
+                  <div className="text-[13px] font-semibold text-[#171b3c] truncate">
                     {displayName}
                   </div>
-                  <div className="text-[11.5px] text-[#6D6C6B] truncate">{displayEmail}</div>
+                  <div className="text-[11.5px] text-[#66708f] truncate">{displayEmail}</div>
                 </div>
               </div>
 
-              <div className="sm:hidden px-3.5 py-2.5 border-b border-[#E5E2DF]">
+              <div className="sm:hidden px-3.5 py-2.5 border-b border-[#e6e9f7]">
                 <LanguageSwitcher showLabel className="w-full justify-between" />
               </div>
 
@@ -214,69 +211,37 @@ export function Topbar({
                   type="button"
                   role="menuitem"
                   onClick={() => go('/app/profile')}
-                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#0C0A08] hover:bg-[#F4F2F0] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#171b3c] hover:bg-[#eef1ff] flex items-center gap-2.5 cursor-pointer transition-colors"
                 >
-                  <User className="h-4 w-4 text-[#0C0A08]" />
+                  <User className="h-4 w-4 text-[#5148a9]" />
                   <span>{t('nav.myProfile')}</span>
                 </button>
                 <button
                   type="button"
                   role="menuitem"
-                  onClick={() => go('/app/settings?tab=workspace')}
-                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#0C0A08] hover:bg-[#F4F2F0] flex items-center gap-2.5 cursor-pointer"
+                  onClick={() => go('/app/settings')}
+                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#171b3c] hover:bg-[#eef1ff] flex items-center gap-2.5 cursor-pointer transition-colors"
                 >
-                  <Sliders className="h-4 w-4 text-[#0C0A08]" />
-                  <span>{t('nav.workspaceSettings')}</span>
+                  <Settings className="h-4 w-4 text-[#5148a9]" />
+                  <span>{t('nav.settings')}</span>
                 </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => go('/app/settings?tab=account')}
-                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#0C0A08] hover:bg-[#F4F2F0] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Settings className="h-4 w-4 text-[#0C0A08]" />
-                  <span>{t('nav.accountSettings')}</span>
-                </button>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => go('/app/settings?tab=security')}
-                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#0C0A08] hover:bg-[#F4F2F0] flex items-center gap-2.5 cursor-pointer"
-                >
-                  <Shield className="h-4 w-4 text-[#0C0A08]" />
-                  <span>{t('nav.security')}</span>
-                </button>
-                {onReplayTour && (
-                  <button
-                    type="button"
-                    role="menuitem"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      onReplayTour();
-                    }}
-                    className="w-full px-3.5 py-2 text-left text-[13px] text-[#0C0A08] hover:bg-[#F4F2F0] flex items-center gap-2.5 cursor-pointer"
-                  >
-                    <Compass className="h-4 w-4 text-[#0C0A08]" />
-                    <span>{t('nav.replayProductTour')}</span>
-                  </button>
-                )}
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => go('/')}
-                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#0C0A08] hover:bg-[#F4F2F0] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2 text-left text-[13px] text-[#171b3c] hover:bg-[#eef1ff] flex items-center gap-2.5 cursor-pointer transition-colors"
                 >
-                  <Globe className="h-4 w-4 text-[#0C0A08]" />
+                  <Globe className="h-4 w-4 text-[#5148a9]" />
                   <span>{t('nav.home')}</span>
                 </button>
               </div>
 
-              <div className="pt-1 border-t border-[#E5E2DF]">
+              <div className="pt-1 border-t border-[#e6e9f7]">
                 <button
                   type="button"
                   role="menuitem"
                   onClick={() => void handleLogout()}
-                  className="w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#A83834] hover:bg-[#FBEEED] flex items-center gap-2.5 cursor-pointer"
+                  className="w-full px-3.5 py-2 text-left text-[13px] font-medium text-[#A83834] hover:bg-[#FBEEED] flex items-center gap-2.5 cursor-pointer transition-colors"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>{t('nav.logout')}</span>

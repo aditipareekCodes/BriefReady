@@ -119,29 +119,11 @@ const PRODUCT_TOUR_STEPS: TourStepDefinition[] = [
     requiresSidebar: true,
   },
   {
-    id: 'change-tracker',
-    sectionLabelKey: 'onboarding.changeTrackerSection',
-    headingKey: 'onboarding.changeTrackerHeading',
-    descriptionKey: 'onboarding.changeTrackerDescription',
-    targetSelectors: ['[data-tour="change-tracker"]'],
-    preferredPlacement: 'right',
-    requiresSidebar: true,
-  },
-  {
     id: 'scope-priorities',
     sectionLabelKey: 'onboarding.scopePrioritiesSection',
     headingKey: 'onboarding.scopePrioritiesHeading',
     descriptionKey: 'onboarding.scopePrioritiesDescription',
     targetSelectors: ['[data-tour="scope-priorities"]'],
-    preferredPlacement: 'right',
-    requiresSidebar: true,
-  },
-  {
-    id: 'design-alignment',
-    sectionLabelKey: 'onboarding.designAlignmentSection',
-    headingKey: 'onboarding.designAlignmentHeading',
-    descriptionKey: 'onboarding.designAlignmentDescription',
-    targetSelectors: ['[data-tour="design-alignment"]'],
     preferredPlacement: 'right',
     requiresSidebar: true,
   },
@@ -453,7 +435,7 @@ const ProductTourInner: React.FC<ProductTourProps> = ({
       {targetRect && !showCompletionPanel ? (
         <div
           aria-hidden="true"
-          className="fixed rounded-lg pointer-events-none transition-all duration-300 ease-out ring-2 ring-white/95 shadow-[0_0_0_9999px_rgba(12,10,8,0.45),0_0_0_3px_rgba(228,242,34,0.9)]"
+          className="fixed rounded-xl pointer-events-none transition-all duration-300 ease-out ring-2 ring-white/95 shadow-[0_0_0_9999px_rgba(23,27,60,0.42),0_0_0_4px_rgba(119,105,216,0.75),0_0_24px_rgba(142,130,233,0.45)]"
           style={{
             top: `${targetRect.top}px`,
             left: `${targetRect.left}px`,
@@ -464,7 +446,7 @@ const ProductTourInner: React.FC<ProductTourProps> = ({
       ) : (
         <div
           aria-hidden="true"
-          className="fixed inset-0 bg-[#121634]/38 backdrop-blur-[2px] transition-opacity duration-300"
+          className="fixed inset-0 bg-[#171b3c]/38 backdrop-blur-[3px] transition-opacity duration-300"
         />
       )}
 
@@ -480,10 +462,10 @@ const ProductTourInner: React.FC<ProductTourProps> = ({
           role="dialog"
           aria-modal="true"
           aria-labelledby="briefready-tour-complete-heading"
-          className="fixed left-1/2 top-1/2 z-[120] w-[400px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[26px] border border-[#E5E2DF] p-7 text-center text-[#0C0A08]"
+          className="fixed left-1/2 top-1/2 z-[120] w-[400px] max-w-[calc(100vw-24px)] -translate-x-1/2 -translate-y-1/2 overflow-hidden rounded-[26px] border border-white/85 p-7 text-center text-[#171b3c] shadow-[0_20px_50px_rgba(76,91,150,0.22)]"
           style={{
             background:
-              'linear-gradient(135deg, rgba(255, 255, 255, 0.54) 0%, rgba(235, 243, 255, 0.42) 50%, rgba(224, 224, 255, 0.40) 100%)',
+              'linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 243, 255, 0.54) 50%, rgba(224, 224, 255, 0.48) 100%)',
             backdropFilter: 'blur(28px) saturate(195%)',
             WebkitBackdropFilter: 'blur(28px) saturate(195%)',
           }}
@@ -501,28 +483,28 @@ const ProductTourInner: React.FC<ProductTourProps> = ({
             onClick={() => void handleFinishAction('explore')}
             disabled={isSaving}
             aria-label={t('common.close')}
-            className="absolute right-4 top-4 z-20 inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-[#F4F2F0] hover:text-[#0C0A08] transition-colors cursor-pointer"
+            className="br-glass-btn absolute right-4 top-4 z-20 inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#66708f] hover:bg-white/80 hover:text-[#171b3c] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
 
           <div className="relative z-10">
-            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#EEECE8] border border-[#E5E2DF] text-[#0C0A08] shadow-xs">
+            <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#eef1ff] border border-[#d5daf0] text-[#5148a9] shadow-xs">
               <CheckCircle2 className="h-6 w-6" />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-md bg-white border border-indigo-200/70 px-2.5 py-0.5 text-[11px] font-semibold text-[#0C0A08] mb-3">
+            <div className="inline-flex items-center gap-1.5 rounded-md bg-white/90 border border-[#c8c4f5] px-2.5 py-0.5 text-[11px] font-semibold text-[#5148a9] mb-3">
               <Sparkles className="h-3 w-3" />
               <span>{t('onboarding.tourComplete')}</span>
             </div>
 
             <h2
               id="briefready-tour-complete-heading"
-              className="text-xl font-bold tracking-tight text-[#0C0A08]"
+              className="text-xl font-bold tracking-tight text-[#171b3c]"
             >
               {t('onboarding.readyHeading')}
             </h2>
-            <p className="mt-2 text-sm leading-relaxed text-[#0C0A08]">
+            <p className="mt-2 text-sm leading-relaxed text-[#303653]">
               {t('onboarding.readyDescription')}
             </p>
 
@@ -531,7 +513,7 @@ const ProductTourInner: React.FC<ProductTourProps> = ({
                 type="button"
                 disabled={isSaving}
                 onClick={() => void handleFinishAction('create_project')}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-[#1A1919] px-4 py-2.5 text-sm font-semibold text-white hover:bg-[#232959] transition-colors cursor-pointer disabled:opacity-60"
+                className="br-btn-glass br-btn-accent inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
                 <span>{t('onboarding.createFirstProject')}</span>
                 <ArrowRight className="h-4 w-4" />
@@ -540,9 +522,9 @@ const ProductTourInner: React.FC<ProductTourProps> = ({
                 type="button"
                 disabled={isSaving}
                 onClick={() => void handleFinishAction('explore')}
-                className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-[#E5E2DF] bg-white px-4 py-2.5 text-sm font-semibold text-[#0C0A08] hover:bg-[#F4F2F0] transition-colors cursor-pointer disabled:opacity-60"
+                className="br-btn-glass br-btn-secondary inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold cursor-pointer disabled:opacity-60"
               >
-                <Compass className="h-4 w-4 text-[#0C0A08]" />
+                <Compass className="h-4 w-4 text-[#5148a9]" />
                 <span>{t('onboarding.exploreDashboard')}</span>
               </button>
             </div>

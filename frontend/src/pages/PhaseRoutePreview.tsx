@@ -26,8 +26,8 @@ export function PhaseRoutePreview({
       <div className="flex items-center justify-between gap-4">
         <div>
           <Badge tone="neutral">{phaseNote ?? t('app.phaseNoteDefault')}</Badge>
-          <h1 className="text-[26px] font-semibold text-[#0C0A08] mt-2">{title}</h1>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">{description}</p>
+          <h1 className="text-[26px] font-semibold text-[#171b3c] mt-2">{title}</h1>
+          <p className="text-[14px] text-[#66708f] mt-1">{description}</p>
         </div>
         <Button
           variant="secondary"
@@ -39,13 +39,13 @@ export function PhaseRoutePreview({
       </div>
 
       <Card padding="lg" className="flex flex-col items-start gap-3">
-        <div className="h-10 w-10 rounded-lg bg-[#EEECE8] border border-[#D2CECB] flex items-center justify-center text-[#0C0A08]">
+        <div className="h-10 w-10 rounded-lg bg-[#eef1ff] border border-[#d5daf0] flex items-center justify-center text-[#171b3c]">
           <Construction className="h-5 w-5" />
         </div>
-        <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+        <h2 className="text-[16px] font-semibold text-[#171b3c]">
           {t('app.activeContextReady', { name: activeBrief?.name ?? t('app.noProjectSelected') })}
         </h2>
-        <p className="text-[13.5px] text-[#6D6C6B] max-w-2xl">
+        <p className="text-[13.5px] text-[#66708f] max-w-2xl">
           {t('app.previewDescription')}
         </p>
       </Card>

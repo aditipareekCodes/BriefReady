@@ -167,12 +167,12 @@ export function ClientResponsesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold text-[#0C0A08]">
+          <h1 className="text-[26px] font-semibold text-[#171b3c]">
             {t('responses.title')}
           </h1>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">
+          <p className="text-[14px] text-[#66708f] mt-1">
             {subtitleBefore}
-            <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            <strong className="text-[#171b3c]">{activeBrief.name}</strong>
             {subtitleAfter}
           </p>
         </div>
@@ -181,7 +181,7 @@ export function ClientResponsesPage() {
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<RefreshCw className="h-4 w-4 text-[#0C0A08]" />}
+            leftIcon={<RefreshCw className="h-4 w-4 text-[#171b3c]" />}
             onClick={() => navigate('/app/clarity-loop')}
           >
             {t('responses.openTracker')}
@@ -209,13 +209,13 @@ export function ClientResponsesPage() {
       {latestCredentials && (
         <Card dark padding="md" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#E4F222]">
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#c8c4f5]">
               {t('responses.activeLinkTitle')}
             </span>
             <div className="flex items-center gap-2">
-              <KeyRound className="h-3.5 w-3.5 text-[#E4F222]" />
-              <span className="text-[12px] text-[#A8A4A0]">{t('responses.accessCode')}</span>
-              <code className="px-2 py-0.5 rounded-lg bg-[#1A1919] text-white font-mono font-bold text-[13px]">
+              <KeyRound className="h-3.5 w-3.5 text-[#c8c4f5]" />
+              <span className="text-[12px] text-[#b4bce0]">{t('responses.accessCode')}</span>
+              <code className="px-2 py-0.5 rounded-lg bg-[#20254b] text-white font-mono font-bold text-[13px]">
                 {latestCredentials.accessCode}
               </code>
             </div>
@@ -254,7 +254,7 @@ export function ClientResponsesPage() {
                 href={latestCredentials.portalPath}
                 target="_blank"
                 rel="noreferrer"
-                className="br-glass-btn inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#1A1919] text-white text-[12.5px] font-semibold"
+                className="br-glass-btn inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#20254b] text-white text-[12.5px] font-semibold"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
                 {t('questionnaireModal.openPortal')}
@@ -272,8 +272,8 @@ export function ClientResponsesPage() {
       )}
 
       {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-12 text-[#6D6C6B]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-12 text-[#66708f]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#171b3c]" />
           <span>{t('responses.loading')}</span>
         </Card>
       ) : invitations.length === 0 ? (
@@ -296,7 +296,7 @@ export function ClientResponsesPage() {
           {/* Invitation Status History Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <Card padding="lg" className="lg:col-span-5 space-y-4">
-              <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+              <h2 className="text-[16px] font-semibold text-[#171b3c]">
                 {t('responses.invitationLinks', { count: invitations.length })}
               </h2>
 
@@ -306,7 +306,7 @@ export function ClientResponsesPage() {
                   return (
                     <div
                       key={inv.id}
-                      className="rounded-lg border border-[#D2CECB] p-4 space-y-3 bg-[#F4F2F0]"
+                      className="rounded-lg border border-[#d5daf0] p-4 space-y-3 bg-[#eef1ff]/75"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -341,18 +341,18 @@ export function ClientResponsesPage() {
                             </Badge>
                           )}
                         </div>
-                        <span className="text-[11.5px] font-mono text-[#6D6C6B]">
+                        <span className="text-[11.5px] font-mono text-[#66708f]">
                           {t('responses.tokenPrefix', { prefix: inv.tokenPrefix })}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-[12px] text-[#4B4947]">
+                      <div className="grid grid-cols-2 gap-2 text-[12px] text-[#303653]">
                         <div>
-                          <span className="text-[#6D6C6B]">{t('responses.createdLabel')} </span>
+                          <span className="text-[#66708f]">{t('responses.createdLabel')} </span>
                           <strong>{formatDate(inv.createdAt)}</strong>
                         </div>
                         <div>
-                          <span className="text-[#6D6C6B]">{t('responses.expiresLabel')} </span>
+                          <span className="text-[#66708f]">{t('responses.expiresLabel')} </span>
                           <strong>{formatDate(inv.expiresAt)}</strong>
                         </div>
                         {inv.submittedAt && (
@@ -364,8 +364,8 @@ export function ClientResponsesPage() {
 
                       <div>
                         <div className="flex justify-between text-[12px] mb-1">
-                          <span className="text-[#6D6C6B]">{t('responses.responseCompletion')}</span>
-                          <span className="font-semibold text-[#0C0A08] tabular-nums">
+                          <span className="text-[#66708f]">{t('responses.responseCompletion')}</span>
+                          <span className="font-semibold text-[#171b3c] tabular-nums">
                             {inv.answeredQuestions}/{inv.totalQuestions} ({inv.completionPercent}%)
                           </span>
                         </div>
@@ -419,7 +419,7 @@ export function ClientResponsesPage() {
               {primaryInvitation?.budgetPreference && (
                 <Card padding="lg" className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
+                    <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-[#18A957]" />
                       {t('responses.budgetTitle')}
                     </h2>
@@ -431,39 +431,39 @@ export function ClientResponsesPage() {
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
-                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
-                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.approxBudget')}</div>
-                      <div className="font-semibold text-[#0C0A08] mt-0.5">
+                    <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3">
+                      <div className="text-[11px] text-[#66708f]">{t('responses.approxBudget')}</div>
+                      <div className="font-semibold text-[#171b3c] mt-0.5">
                         {primaryInvitation.budgetPreference.approximateBudget}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
-                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.flexibility')}</div>
-                      <div className="font-semibold text-[#0C0A08] mt-0.5 capitalize">
+                    <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3">
+                      <div className="text-[11px] text-[#66708f]">{t('responses.flexibility')}</div>
+                      <div className="font-semibold text-[#171b3c] mt-0.5 capitalize">
                         {tx(
                           `responses.flex_${primaryInvitation.budgetPreference.budgetFlexibility}`,
                           primaryInvitation.budgetPreference.budgetFlexibility.replace('_', ' ')
                         )}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
-                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.preferredTimeline')}</div>
-                      <div className="font-semibold text-[#0C0A08] mt-0.5">
+                    <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3">
+                      <div className="text-[11px] text-[#66708f]">{t('responses.preferredTimeline')}</div>
+                      <div className="font-semibold text-[#171b3c] mt-0.5">
                         {primaryInvitation.budgetPreference.preferredTimeline}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
-                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.willingToPhase')}</div>
-                      <div className="font-semibold text-[#0C0A08] mt-0.5 capitalize">
+                    <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3">
+                      <div className="text-[11px] text-[#66708f]">{t('responses.willingToPhase')}</div>
+                      <div className="font-semibold text-[#171b3c] mt-0.5 capitalize">
                         {tx(
                           `responses.phase_${primaryInvitation.budgetPreference.willingToPhase}`,
                           primaryInvitation.budgetPreference.willingToPhase.replace(/_/g, ' ')
                         )}
                       </div>
                     </div>
-                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 col-span-2">
-                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.essentialOverOptional')}</div>
-                      <div className="font-semibold text-[#0C0A08] mt-0.5 capitalize">
+                    <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 col-span-2">
+                      <div className="text-[11px] text-[#66708f]">{t('responses.essentialOverOptional')}</div>
+                      <div className="font-semibold text-[#171b3c] mt-0.5 capitalize">
                         {tx(
                           `responses.phase_${primaryInvitation.budgetPreference.essentialOverOptional}`,
                           primaryInvitation.budgetPreference.essentialOverOptional.replace(/_/g, ' ')
@@ -478,7 +478,7 @@ export function ClientResponsesPage() {
                         <ShieldAlert className="h-4 w-4 shrink-0" />
                         {t('responses.mismatchTitle')}
                       </div>
-                      <ul className="space-y-1 text-[13px] text-[#0C0A08] list-disc pl-5">
+                      <ul className="space-y-1 text-[13px] text-[#171b3c] list-disc pl-5">
                         {primaryInvitation.budgetPreference.mismatchWarnings?.map((w, i) => (
                           <li key={i}>{w}</li>
                         ))}
@@ -492,10 +492,10 @@ export function ClientResponsesPage() {
               {primaryInvitation && (
                 <Card padding="lg" className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                    <h2 className="text-[16px] font-semibold text-[#171b3c]">
                       {t('responses.questionnaireResponses')}
                     </h2>
-                    <span className="text-[12px] text-[#6D6C6B]">
+                    <span className="text-[12px] text-[#66708f]">
                       {t('responses.answeredCount', {
                         answered: primaryInvitation.answeredQuestions,
                         total: primaryInvitation.totalQuestions,
@@ -504,11 +504,11 @@ export function ClientResponsesPage() {
                   </div>
 
                   {primaryInvitation.responses.length === 0 ? (
-                    <p className="text-[13px] text-[#6D6C6B]">
+                    <p className="text-[13px] text-[#66708f]">
                       {t('responses.waitingForSubmission')}
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E5E2DF]">
+                    <div className="divide-y divide-[#e6e9f7]">
                       {primaryInvitation.questions.map((q) => {
                         const resp = primaryInvitation.responses.find(
                           (r) => r.questionId === q.id
@@ -519,7 +519,7 @@ export function ClientResponsesPage() {
                               <Badge tone="neutral">
                                 {tx(`responses.category_${q.category}`, q.category.replace('_', ' '))}
                               </Badge>
-                              <span className="text-[13px] font-semibold text-[#0C0A08]">
+                              <span className="text-[13px] font-semibold text-[#171b3c]">
                                 {q.prompt}
                               </span>
                             </div>
@@ -554,7 +554,7 @@ export function ClientResponsesPage() {
                                 {resp.originalTranscript &&
                                   resp.englishTranslation &&
                                   resp.originalTranscript.trim() !== resp.englishTranslation.trim() && (
-                                    <div className="text-[12px] text-[#4B4947] border-t border-[#CBEAD7] pt-1">
+                                    <div className="text-[12px] text-[#303653] border-t border-[#CBEAD7] pt-1">
                                       <strong>
                                         {t('responses.originalTranscript', {
                                           language: resp.detectedLanguage || t('responses.spoken'),
@@ -565,7 +565,7 @@ export function ClientResponsesPage() {
                                   )}
                               </div>
                             ) : (
-                              <div className="text-[12.5px] text-[#6D6C6B] italic">
+                              <div className="text-[12.5px] text-[#66708f] italic">
                                 {t('responses.noAnswer')}
                               </div>
                             )}
@@ -580,10 +580,10 @@ export function ClientResponsesPage() {
               {/* Feature Priorities */}
               {primaryInvitation && primaryInvitation.featurePriorities.length > 0 && (
                 <Card padding="lg" className="space-y-3">
-                  <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                  <h2 className="text-[16px] font-semibold text-[#171b3c]">
                     {t('responses.featurePriorities')}
                   </h2>
-                  <div className="divide-y divide-[#E5E2DF]">
+                  <div className="divide-y divide-[#e6e9f7]">
                     {primaryInvitation.featurePriorities.map((fp) => {
                       const chosen = fp.clientPriority;
                       return (
@@ -592,10 +592,10 @@ export function ClientResponsesPage() {
                           className="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                         >
                           <div>
-                            <div className="text-[13.5px] font-semibold text-[#0C0A08]">
+                            <div className="text-[13.5px] font-semibold text-[#171b3c]">
                               {fp.featureTitle}
                             </div>
-                            <div className="text-[12px] text-[#6D6C6B]">
+                            <div className="text-[12px] text-[#66708f]">
                               {t('responses.aiSuggested', { priority: priorityLabel(fp.suggestedPriority) })}
                               {fp.origin === 'client_added' ? ` · ${t('responses.addedByClient')}` : ''}
                             </div>
@@ -620,20 +620,20 @@ export function ClientResponsesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <Card padding="lg" className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
+                <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#18A957]" />
                   {t('responses.confirmedViaQuestionnaire', { count: questionnaireReqs.length })}
                 </h2>
                 <button
                   type="button"
                   onClick={() => navigate('/app/evidence')}
-                  className="text-[12.5px] font-semibold text-[#0C0A08] hover:text-[#0C0A08] hover:underline cursor-pointer"
+                  className="text-[12.5px] font-semibold text-[#171b3c] hover:text-[#171b3c] hover:underline cursor-pointer"
                 >
                   {t('responses.requirementSources')}
                 </button>
               </div>
               {questionnaireReqs.length === 0 ? (
-                <p className="text-[13px] text-[#6D6C6B]">
+                <p className="text-[13px] text-[#66708f]">
                   {t('responses.confirmedEmpty')}
                 </p>
               ) : (
@@ -644,7 +644,7 @@ export function ClientResponsesPage() {
                       className="rounded-lg bg-[#EAF7F0] border border-[#BCE6CE] p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13.5px] font-semibold text-[#0C0A08]">
+                        <span className="text-[13.5px] font-semibold text-[#171b3c]">
                           {r.title}
                         </span>
                         <Badge tone="success">
@@ -660,14 +660,14 @@ export function ClientResponsesPage() {
 
             <Card padding="lg" className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
+                <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
                   <HelpCircle className="h-4 w-4 text-[#E6A23C]" />
                   {t('responses.remainingQuestions', { count: remainingQuestions.length })}
                 </h2>
                 <button
                   type="button"
                   onClick={() => navigate('/app/questions')}
-                  className="text-[12.5px] font-semibold text-[#0C0A08] hover:text-[#0C0A08] hover:underline cursor-pointer"
+                  className="text-[12.5px] font-semibold text-[#171b3c] hover:text-[#171b3c] hover:underline cursor-pointer"
                 >
                   {t('responses.openQuestionsLink')}
                 </button>
@@ -681,9 +681,9 @@ export function ClientResponsesPage() {
                   {remainingQuestions.map((q) => (
                     <div
                       key={q.id}
-                      className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 text-[13px] text-[#0C0A08]"
+                      className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 text-[13px] text-[#171b3c]"
                     >
-                      <span className="font-semibold text-[#0C0A08]">
+                      <span className="font-semibold text-[#171b3c]">
                         [
                         {(IMPACT_LEVEL_KEYS[q.priority]
                           ? t(IMPACT_LEVEL_KEYS[q.priority])
@@ -701,10 +701,10 @@ export function ClientResponsesPage() {
 
           {primaryInvitation && (primaryInvitation.auditLogs?.length ?? 0) > 0 && (
             <Card padding="lg" className="space-y-3">
-              <h2 className="text-[15.5px] font-semibold text-[#0C0A08]">
+              <h2 className="text-[15.5px] font-semibold text-[#171b3c]">
                 {t('responses.auditTitle')}
               </h2>
-              <div className="divide-y divide-[#E5E2DF] text-[12.5px]">
+              <div className="divide-y divide-[#e6e9f7] text-[12.5px]">
                 {primaryInvitation.auditLogs?.map((log) => (
                   <div
                     key={log.id}
@@ -712,9 +712,9 @@ export function ClientResponsesPage() {
                   >
                     <div className="flex items-center gap-2">
                       <Badge tone="neutral">{tx(`responses.event_${log.eventType}`, log.eventType)}</Badge>
-                      <span className="text-[#0C0A08]">{log.detail}</span>
+                      <span className="text-[#171b3c]">{log.detail}</span>
                     </div>
-                    <span className="text-[#6D6C6B] font-mono text-[11.5px]">
+                    <span className="text-[#66708f] font-mono text-[11.5px]">
                       {tx(`responses.actor_${log.actor}`, log.actor)} · {formatDate(log.createdAt)}
                     </span>
                   </div>

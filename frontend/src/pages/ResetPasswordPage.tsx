@@ -14,7 +14,7 @@ import {
 const RESET_TOKEN_ERRORS = new Set(['reset_token_invalid', 'reset_token_expired']);
 
 const LINK_BUTTON_CLASS =
-  'br-glass-btn inline-flex w-full items-center justify-center gap-2 h-11 px-5 rounded-lg text-[14px] font-semibold text-white border border-white/25 bg-[#1A1919] hover:bg-[#1A1919] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919] focus-visible:ring-offset-2';
+  'br-btn-glass br-btn-primary inline-flex w-full items-center justify-center gap-2 h-11 px-5 rounded-xl text-[14px] font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8] focus-visible:ring-offset-2';
 
 /**
  * Legacy page for older emailed links: /reset-password?token=...
@@ -102,8 +102,8 @@ export function ResetPasswordPage() {
     <PasswordResetLayout subtitle={t('passwordReset.linkSubtitle')}>
       {showFormHeading && (
         <div>
-          <h1 className="text-[20px] font-semibold text-[#0C0A08]">{t('passwordReset.linkTitle')}</h1>
-          {hasToken && <p className="text-[13px] text-[#6D6C6B] mt-1">{t('passwordReset.linkDescription')}</p>}
+          <h1 className="text-[20px] font-semibold text-[#171b3c]">{t('passwordReset.linkTitle')}</h1>
+          {hasToken && <p className="text-[13px] text-[#66708f] mt-1">{t('passwordReset.linkDescription')}</p>}
         </div>
       )}
       <PasswordResetStatus notice={notice} />

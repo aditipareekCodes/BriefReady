@@ -98,11 +98,11 @@ export function ClientChangeRequestsPanel({ token, accessCode, otpCode }: Props)
   return (
     <Card padding="lg" className="space-y-4">
       <div>
-        <h2 className="flex items-center gap-2 text-[18px] font-semibold text-[#0C0A08]">
-          <GitPullRequestArrow className="h-4 w-4 text-[#0C0A08]" aria-hidden="true" />
+        <h2 className="flex items-center gap-2 text-[18px] font-semibold text-[#171b3c]">
+          <GitPullRequestArrow className="h-4 w-4 text-[#171b3c]" aria-hidden="true" />
           {t('scopeCreep.clientPanelTitle')}
         </h2>
-        <p className="mt-1 text-[13px] text-[#6D6C6B]">{t('scopeCreep.clientPanelDesc')}</p>
+        <p className="mt-1 text-[13px] text-[#66708f]">{t('scopeCreep.clientPanelDesc')}</p>
       </div>
 
       <div aria-live="polite" className="space-y-2">
@@ -115,12 +115,12 @@ export function ClientChangeRequestsPanel({ token, accessCode, otpCode }: Props)
       </div>
 
       {loading ? (
-        <p className="flex items-center gap-2 text-[13px] text-[#6D6C6B]" role="status">
-          <Loader2 className="h-4 w-4 animate-spin text-[#0C0A08]" aria-hidden="true" />
+        <p className="flex items-center gap-2 text-[13px] text-[#66708f]" role="status">
+          <Loader2 className="h-4 w-4 animate-spin text-[#171b3c]" aria-hidden="true" />
           {t('common.loading')}
         </p>
       ) : items.length === 0 ? (
-        <p className="text-[13px] text-[#6D6C6B]">{t('scopeCreep.clientEmpty')}</p>
+        <p className="text-[13px] text-[#66708f]">{t('scopeCreep.clientEmpty')}</p>
       ) : (
         <ul className="space-y-3">
           {items.map((item) => (
@@ -129,14 +129,14 @@ export function ClientChangeRequestsPanel({ token, accessCode, otpCode }: Props)
         </ul>
       )}
 
-      <form onSubmit={(e) => void submitNew(e)} className="space-y-2 border-t border-[#E5E2DF] pt-4" noValidate>
-        <h3 className="text-[14px] font-semibold text-[#0C0A08]">{t('scopeCreep.clientSubmitTitle')}</h3>
-        <p className="text-[13px] text-[#6D6C6B]">{t('scopeCreep.clientSubmitDesc')}</p>
-        <label htmlFor="ccr-title" className="block text-[12px] font-medium text-[#4B4947]">
+      <form onSubmit={(e) => void submitNew(e)} className="space-y-2 border-t border-[#e6e9f7] pt-4" noValidate>
+        <h3 className="text-[14px] font-semibold text-[#171b3c]">{t('scopeCreep.clientSubmitTitle')}</h3>
+        <p className="text-[13px] text-[#66708f]">{t('scopeCreep.clientSubmitDesc')}</p>
+        <label htmlFor="ccr-title" className="block text-[12px] font-medium text-[#303653]">
           {t('scopeCreep.clientSubmitTitleLabel')}
         </label>
         <input id="ccr-title" value={newTitle} maxLength={240} onChange={(e) => setNewTitle(e.target.value)} className={fieldClass} />
-        <label htmlFor="ccr-text" className="block text-[12px] font-medium text-[#4B4947]">
+        <label htmlFor="ccr-text" className="block text-[12px] font-medium text-[#303653]">
           {t('scopeCreep.clientSubmitTextLabel')}
         </label>
         <textarea id="ccr-text" rows={3} value={newText} maxLength={8000} onChange={(e) => setNewText(e.target.value)} className={fieldClass} />
@@ -191,26 +191,26 @@ function ClientItem({
   const impact = item.impact;
 
   return (
-    <li className="space-y-3 rounded-xl border border-[#D2CECB] bg-white p-4">
+    <li className="space-y-3 rounded-xl border border-[#d5daf0] bg-white p-4">
       <div className="flex flex-wrap items-center gap-2">
         <Badge tone={STATE_TONE[item.workflowState]}>{tx(`scopeCreep.clientState_${item.workflowState}`, item.workflowState)}</Badge>
         {item.referenceVersionNumber ? (
-          <span className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.clientBaseline', { version: item.referenceVersionNumber })}</span>
+          <span className="text-[12px] text-[#66708f]">{t('scopeCreep.clientBaseline', { version: item.referenceVersionNumber })}</span>
         ) : null}
-        {item.revision > 1 && <span className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.revision', { n: item.revision })}</span>}
+        {item.revision > 1 && <span className="text-[12px] text-[#66708f]">{t('scopeCreep.revision', { n: item.revision })}</span>}
         {item.relatedRequirementCodes.map((c) => (
-          <span key={c} className="rounded-md bg-[#F4F2F0] px-2 py-0.5 text-[12px] font-semibold text-[#0C0A08]">
+          <span key={c} className="rounded-md bg-[#eef1ff]/75 px-2 py-0.5 text-[12px] font-semibold text-[#171b3c]">
             {c}
           </span>
         ))}
       </div>
-      <p className="break-words text-[15px] font-semibold text-[#0C0A08]">{item.title}</p>
-      <p className="whitespace-pre-wrap break-words text-[13px] text-[#4B4947]">“{item.requestText}”</p>
+      <p className="break-words text-[15px] font-semibold text-[#171b3c]">{item.title}</p>
+      <p className="whitespace-pre-wrap break-words text-[13px] text-[#303653]">“{item.requestText}”</p>
 
       {item.clarificationQuestions.length > 0 && (
         <div className="rounded-lg border border-[#F4D9AC] bg-[#FDF5E8] px-3 py-2">
           <p className="text-[12px] font-semibold text-[#9E6814]">{t('scopeCreep.questionsTitle')}</p>
-          <ul className="mt-1 list-disc pl-5 text-[13px] text-[#4B4947]">
+          <ul className="mt-1 list-disc pl-5 text-[13px] text-[#303653]">
             {item.clarificationQuestions.map((q, i) => (
               <li key={`${q.code}-${i}`}>{q.code === 'custom' ? q.text : tx(`scopeCreep.q_${q.code}`, q.text, q.params)}</li>
             ))}
@@ -218,8 +218,8 @@ function ClientItem({
         </div>
       )}
       {item.freelancerResponse && (
-        <div className="rounded-lg bg-[#F4F2F0] px-3 py-2 text-[13px] text-[#4B4947]">
-          <p className="text-[12px] font-semibold text-[#6D6C6B]">{t('scopeCreep.clientFreelancerNote')}</p>
+        <div className="rounded-lg bg-[#eef1ff]/75 px-3 py-2 text-[13px] text-[#303653]">
+          <p className="text-[12px] font-semibold text-[#66708f]">{t('scopeCreep.clientFreelancerNote')}</p>
           <p className="whitespace-pre-wrap break-words">{item.freelancerResponse}</p>
         </div>
       )}
@@ -230,7 +230,7 @@ function ClientItem({
             type="button"
             onClick={() => setExpanded((v) => !v)}
             aria-expanded={expanded}
-            className="rounded text-[13px] font-medium text-[#0C0A08] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919]/40"
+            className="rounded text-[13px] font-medium text-[#171b3c] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8]/40"
           >
             {expanded ? t('scopeCreep.clientHideProposal') : t('scopeCreep.clientShowProposal')}
           </button>
@@ -317,7 +317,7 @@ function ClientItem({
       )}
       {mode && (
         <div className="space-y-2">
-          <label htmlFor={`ccr-note-${item.id}`} className="block text-[12px] font-medium text-[#4B4947]">
+          <label htmlFor={`ccr-note-${item.id}`} className="block text-[12px] font-medium text-[#303653]">
             {mode === 'reject' ? t('scopeCreep.clientReasonLabel') : t('scopeCreep.clientNoteLabel')}
           </label>
           <textarea

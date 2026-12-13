@@ -58,12 +58,12 @@ interface Props {
 }
 
 const inputClass =
-  'px-3 py-2 rounded-lg border border-[#D2CECB] bg-white text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#0C0A08]';
+  'px-3 py-2 rounded-lg border border-[#d5daf0] bg-white text-[13px] text-[#171b3c] focus:outline-none focus:border-[#171b3c]';
 
 function Section({ title, icon, children }: { title: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <section className="space-y-2.5 pt-4 border-t border-[#EEECE8]">
-      <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#0C0A08]">
+    <section className="space-y-2.5 pt-4 border-t border-[#eef1ff]">
+      <h3 className="flex items-center gap-1.5 text-[14px] font-semibold text-[#171b3c]">
         {icon}
         {title}
       </h3>
@@ -179,9 +179,9 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
     const isPr = item.kind === 'pull_request';
     const st = prStateMeta(item);
     return (
-      <li key={item.id} className="rounded-lg border border-[#EEECE8] p-3 space-y-1.5">
+      <li key={item.id} className="rounded-lg border border-[#eef1ff] p-3 space-y-1.5">
         <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0 text-[13px] text-[#0C0A08]">
+          <div className="min-w-0 text-[13px] text-[#171b3c]">
             <span className="font-semibold mr-1.5 font-mono text-[12px]">{item.displayId}</span>
             <ExtLink url={item.url}>
               <span className="break-words">{item.title}</span>
@@ -191,12 +191,12 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
             type="button"
             disabled={busy}
             onClick={() => void run(() => dismissGitHubWorkLink(briefId, item.id), t('github.linkDismissed'))}
-            className="text-[12px] text-[#6D6C6B] hover:text-[#A83834] shrink-0 cursor-pointer disabled:opacity-50"
+            className="text-[12px] text-[#66708f] hover:text-[#A83834] shrink-0 cursor-pointer disabled:opacity-50"
           >
             {t('github.removeLink')}
           </button>
         </div>
-        <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6D6C6B]">
+        <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#66708f]">
           {isPr && <Badge tone={st.tone}>{t(st.label)}</Badge>}
           {isPr && item.reviewState && REVIEW_LABELS[item.reviewState] && (
             <Badge tone={item.reviewState === 'approved' ? 'success' : item.reviewState === 'changes_requested' ? 'error' : 'neutral'}>
@@ -213,20 +213,20 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex justify-end bg-[#1A1919]/35" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex justify-end bg-[#171b3c]/38 backdrop-blur-[4px]" onClick={onClose}>
       <aside
         role="dialog"
         aria-modal="true"
         aria-label={t('github.detailTitle')}
         onClick={(e) => e.stopPropagation()}
-        className="h-full w-full max-w-2xl bg-white border-l border-[#D2CECB] overflow-y-auto"
+        className="h-full w-full max-w-2xl bg-white/92 backdrop-blur-2xl border-l border-white/90 shadow-[-16px_0_45px_rgba(76,91,150,0.18)] overflow-y-auto"
       >
-        <div className="sticky top-0 z-10 bg-white border-b border-[#EEECE8] px-6 py-4 flex items-start justify-between gap-3">
+        <div className="sticky top-0 z-10 bg-white/85 backdrop-blur-xl border-b border-[#e6e9f7] px-6 py-4 flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">{t('github.detailTitle')}</p>
+            <p className="text-[11.5px] font-semibold uppercase tracking-wider text-[#66708f]">{t('github.detailTitle')}</p>
             {row && (
-              <h2 className="text-[19px] font-semibold text-[#0C0A08] mt-0.5">
-                <span className="mr-2 px-1.5 py-0.5 rounded-md bg-[#EEECE8] text-[13px] align-middle">{row.requirementCode}</span>
+              <h2 className="text-[19px] font-semibold text-[#171b3c] mt-0.5">
+                <span className="mr-2 px-1.5 py-0.5 rounded-md bg-[#eef1ff] text-[13px] align-middle">{row.requirementCode}</span>
                 {row.title}
               </h2>
             )}
@@ -235,7 +235,7 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
             type="button"
             onClick={onClose}
             aria-label={t('github.close')}
-            className="h-8 w-8 rounded-lg flex items-center justify-center text-[#6D6C6B] hover:bg-[#EEECE8] cursor-pointer"
+            className="br-glass-btn h-8 w-8 rounded-lg flex items-center justify-center text-[#66708f] hover:bg-[#e5e9ff] cursor-pointer"
           >
             <X className="h-4 w-4" />
           </button>
@@ -250,7 +250,7 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
               </Button>
             </div>
           ) : !detail || !row ? (
-            <div className="flex items-center gap-2 py-10 justify-center text-[13px] text-[#6D6C6B]">
+            <div className="flex items-center gap-2 py-10 justify-center text-[13px] text-[#66708f]">
               <Loader2 className="h-4 w-4 animate-spin" /> {t('github.loading')}
             </div>
           ) : (
@@ -259,14 +259,14 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                 <Badge tone={DEV_STATUS_META[row.devStatus].tone}>{t(DEV_STATUS_META[row.devStatus].label)}</Badge>
                 <Badge tone={ACCEPTANCE_META[row.acceptanceStatus].tone}>{t(ACCEPTANCE_META[row.acceptanceStatus].label)}</Badge>
               </div>
-              <p className="text-[13.5px] text-[#4B4947] leading-relaxed">{detail.explanation}</p>
+              <p className="text-[13.5px] text-[#303653] leading-relaxed">{detail.explanation}</p>
 
               {/* Issue */}
               <Section title={t('github.sectionIssue')} icon={<Link2 className="h-4 w-4" />}>
                 {issue ? (
-                  <div className="rounded-lg border border-[#D2CECB] p-3.5 space-y-2">
+                  <div className="rounded-lg border border-[#d5daf0] p-3.5 space-y-2">
                     <div className="flex items-start justify-between gap-2">
-                      <div className="text-[13.5px] font-medium text-[#0C0A08] min-w-0">
+                      <div className="text-[13.5px] font-medium text-[#171b3c] min-w-0">
                         <ExtLink url={issue.issueUrl}>
                           <span className="break-words">
                             #{issue.issueNumber} {issue.issueTitle}
@@ -278,10 +278,10 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                     {issue.issueState === 'closed' && row.devStatus !== 'merged' && (
                       <p className="text-[12px] text-[#9E6814]">{t('github.closedNotMerged')}</p>
                     )}
-                    <p className="text-[12.5px] text-[#4B4947] whitespace-pre-line break-words">
+                    <p className="text-[12.5px] text-[#303653] whitespace-pre-line break-words">
                       {issue.issueBodyExcerpt || t('github.noBody')}
                     </p>
-                    <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6D6C6B]">
+                    <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#66708f]">
                       {issue.labels.map((lb) => (
                         <Badge key={lb} tone="neutral">
                           {lb}
@@ -320,7 +320,7 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                   </div>
                 ) : (
                   <div className="space-y-2">
-                    <p className="text-[12.5px] text-[#6D6C6B]">{t('github.createIssueHelp')}</p>
+                    <p className="text-[12.5px] text-[#66708f]">{t('github.createIssueHelp')}</p>
                     <div className="flex flex-wrap gap-2">
                       <Button
                         size="sm"
@@ -345,7 +345,7 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                 )}
 
                 {showSearch && (
-                  <div className="rounded-lg bg-[#FAF9F7] border border-[#EEECE8] p-3 space-y-2.5">
+                  <div className="rounded-lg bg-[#f4f6ff]/80 border border-[#eef1ff] p-3 space-y-2.5">
                     <form
                       className="flex flex-wrap gap-2"
                       onSubmit={(e) => {
@@ -375,29 +375,29 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                       </Button>
                     </form>
                     {issuesLoading ? (
-                      <div className="flex items-center gap-2 text-[13px] text-[#6D6C6B]">
+                      <div className="flex items-center gap-2 text-[13px] text-[#66708f]">
                         <Loader2 className="h-4 w-4 animate-spin" /> {t('github.loading')}
                       </div>
                     ) : issues ? (
                       issues.items.length === 0 ? (
-                        <p className="text-[13px] text-[#6D6C6B]">{t('github.noIssuesFound')}</p>
+                        <p className="text-[13px] text-[#66708f]">{t('github.noIssuesFound')}</p>
                       ) : (
                         <ul className="space-y-1.5">
                           {issues.items.map((it) => {
                             const isCurrent = issue?.issueNumber === it.number;
                             const elsewhere = it.linkedRequirementId && it.linkedRequirementId !== requirementId;
                             return (
-                              <li key={it.number} className="rounded-lg bg-white border border-[#EEECE8] p-2.5 flex items-start justify-between gap-2">
+                              <li key={it.number} className="rounded-lg bg-white border border-[#eef1ff] p-2.5 flex items-start justify-between gap-2">
                                 <div className="min-w-0 space-y-1">
-                                  <div className="text-[13px] text-[#0C0A08] font-medium">
+                                  <div className="text-[13px] text-[#171b3c] font-medium">
                                     <ExtLink url={it.url}>
                                       <span className="break-words">
                                         #{it.number} {it.title}
                                       </span>
                                     </ExtLink>
                                   </div>
-                                  {it.bodyExcerpt && <p className="text-[12px] text-[#6D6C6B] line-clamp-2 break-words">{it.bodyExcerpt}</p>}
-                                  <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#6D6C6B]">
+                                  {it.bodyExcerpt && <p className="text-[12px] text-[#66708f] line-clamp-2 break-words">{it.bodyExcerpt}</p>}
+                                  <div className="flex flex-wrap items-center gap-1.5 text-[11.5px] text-[#66708f]">
                                     <Badge tone={it.state === 'open' ? 'neutral' : 'dark'}>{t(issueStateLabel(it.state))}</Badge>
                                     {it.labels.map((lb) => (
                                       <Badge key={lb} tone="neutral">
@@ -441,8 +441,8 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                 )}
 
                 {detail.mappingHistory.some((m) => m.mappingStatus === 'removed') && (
-                  <div className="text-[12px] text-[#6D6C6B] space-y-0.5">
-                    <p className="font-medium text-[#4B4947]">{t('github.mappingHistory')}</p>
+                  <div className="text-[12px] text-[#66708f] space-y-0.5">
+                    <p className="font-medium text-[#303653]">{t('github.mappingHistory')}</p>
                     {detail.mappingHistory
                       .filter((m) => m.mappingStatus === 'removed')
                       .map((m) => (
@@ -457,21 +457,21 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
               {/* PRs and commits */}
               <Section title={t('github.sectionWork')} icon={<GitPullRequest className="h-4 w-4" />}>
                 {detail.pullRequests.length === 0 ? (
-                  <p className="text-[13px] text-[#6D6C6B]">{t('github.noPrs')}</p>
+                  <p className="text-[13px] text-[#66708f]">{t('github.noPrs')}</p>
                 ) : (
                   <ul className="space-y-2">{detail.pullRequests.map(renderWork)}</ul>
                 )}
-                <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#4B4947] pt-1">
+                <div className="flex items-center gap-1.5 text-[12.5px] font-medium text-[#303653] pt-1">
                   <GitCommitHorizontal className="h-3.5 w-3.5" />
                   {t('github.commitCount', { count: detail.commits.length })}
                 </div>
                 {detail.commits.length === 0 ? (
-                  <p className="text-[13px] text-[#6D6C6B]">{t('github.noCommits')}</p>
+                  <p className="text-[13px] text-[#66708f]">{t('github.noCommits')}</p>
                 ) : (
                   <ul className="space-y-2">{detail.commits.map(renderWork)}</ul>
                 )}
                 <form
-                  className="rounded-lg bg-[#FAF9F7] border border-[#EEECE8] p-3 space-y-2"
+                  className="rounded-lg bg-[#f4f6ff]/80 border border-[#eef1ff] p-3 space-y-2"
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (!workRef.trim()) return;
@@ -480,7 +480,7 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                     );
                   }}
                 >
-                  <p className="text-[12.5px] font-medium text-[#0C0A08]">{t('github.manualLinkTitle')}</p>
+                  <p className="text-[12.5px] font-medium text-[#171b3c]">{t('github.manualLinkTitle')}</p>
                   <div className="flex flex-wrap gap-2">
                     <select
                       value={workKind}
@@ -505,7 +505,7 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                   </div>
                 </form>
                 {detail.dismissedLinks.length > 0 && (
-                  <p className="text-[12px] text-[#6D6C6B]">
+                  <p className="text-[12px] text-[#66708f]">
                     {t('github.dismissedLinks')}: {detail.dismissedLinks.map((d) => d.displayId).join(', ')}
                   </p>
                 )}
@@ -513,13 +513,13 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
 
               {/* Acceptance */}
               <Section title={t('github.sectionAcceptance')} icon={<ShieldCheck className="h-4 w-4" />}>
-                <p className="text-[12.5px] text-[#6D6C6B]">{t('github.acceptanceHelp')}</p>
-                <div className="rounded-lg border border-[#EEECE8] p-3 space-y-1.5">
-                  <p className="text-[12.5px] font-medium text-[#0C0A08]">{t('github.acceptanceCriteria')}</p>
+                <p className="text-[12.5px] text-[#66708f]">{t('github.acceptanceHelp')}</p>
+                <div className="rounded-lg border border-[#eef1ff] p-3 space-y-1.5">
+                  <p className="text-[12.5px] font-medium text-[#171b3c]">{t('github.acceptanceCriteria')}</p>
                   {detail.acceptanceCriteria.length === 0 ? (
-                    <p className="text-[12.5px] text-[#6D6C6B]">{t('github.noCriteria')}</p>
+                    <p className="text-[12.5px] text-[#66708f]">{t('github.noCriteria')}</p>
                   ) : (
-                    <ul className="space-y-1 text-[12.5px] text-[#4B4947]">
+                    <ul className="space-y-1 text-[12.5px] text-[#303653]">
                       {detail.acceptanceCriteria.map((c) => (
                         <li key={c.id}>
                           {/* i18n-ignore-next-line */}
@@ -540,8 +540,8 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                           aria-pressed={accStatus === s}
                           className={`px-2.5 py-1 rounded-md border text-[12.5px] font-medium cursor-pointer ${
                             accStatus === s
-                              ? 'bg-[#1A1919] text-white border-[#1A1919]'
-                              : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-[#EEECE8]'
+                              ? 'bg-[#20254b] text-white border-[#7769d8]'
+                              : 'bg-white text-[#171b3c] border-[#d5daf0] hover:bg-[#e5e9ff]'
                           }`}
                         >
                           {t(ACCEPTANCE_META[s].label)}
@@ -558,7 +558,7 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                       className={`${inputClass} w-full resize-y`}
                     />
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[11.5px] text-[#6D6C6B]">
+                      <span className="text-[11.5px] text-[#66708f]">
                         {row.acceptanceUpdatedAt &&
                           t('github.acceptanceLastSet', { name: row.acceptedBy || '—', time: fmt(row.acceptanceUpdatedAt) })}
                       </span>
@@ -580,13 +580,13 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
               {/* History */}
               <Section title={t('github.sectionHistory')} icon={<History className="h-4 w-4" />}>
                 {detail.history.length === 0 ? (
-                  <p className="text-[13px] text-[#6D6C6B]">{t('github.noHistory')}</p>
+                  <p className="text-[13px] text-[#66708f]">{t('github.noHistory')}</p>
                 ) : (
                   <ol className="space-y-2">
                     {detail.history.map((h) => (
-                      <li key={h.id} className="text-[12.5px] text-[#4B4947] border-l-2 border-[#D2CECB] pl-3">
+                      <li key={h.id} className="text-[12.5px] text-[#303653] border-l-2 border-[#d5daf0] pl-3">
                         <div className="flex flex-wrap items-baseline gap-x-2">
-                          <span className="font-medium text-[#0C0A08]">
+                          <span className="font-medium text-[#171b3c]">
                             {TRACE_EVENT_LABELS[h.eventType] ? t(TRACE_EVENT_LABELS[h.eventType]) : h.eventType}
                           </span>
                           {(h.fromValue || h.toValue) && (
@@ -595,11 +595,11 @@ export function GitHubRequirementPanel({ briefId, requirementId, hasRepo, canUse
                             </span>
                           )}
                         </div>
-                        <div className="text-[11.5px] text-[#6D6C6B]">
+                        <div className="text-[11.5px] text-[#66708f]">
                           {fmt(h.createdAt)}
                           {h.actor && <> · {t('github.historyBy', { actor: h.actor })}</>}
                         </div>
-                        {h.note && <p className="text-[12px] text-[#4B4947] break-words">{h.note}</p>}
+                        {h.note && <p className="text-[12px] text-[#303653] break-words">{h.note}</p>}
                       </li>
                     ))}
                   </ol>

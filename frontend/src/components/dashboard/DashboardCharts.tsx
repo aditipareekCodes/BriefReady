@@ -131,9 +131,9 @@ export function RequirementVerificationChart({
           <button
             type="button"
             onClick={() => setChartMode('stacked')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`br-glass-btn px-2.5 py-1 rounded-md font-medium cursor-pointer ${
               chartMode === 'stacked'
-                ? 'bg-white text-[#171b3c] shadow-[0_1px_4px_rgba(76,91,150,0.12)]'
+                ? 'bg-white text-[#171b3c] shadow-[0_2px_8px_rgba(76,91,150,0.14)]'
                 : 'text-[#66708f] hover:text-[#171b3c]'
             }`}
           >
@@ -142,9 +142,9 @@ export function RequirementVerificationChart({
           <button
             type="button"
             onClick={() => setChartMode('grouped')}
-            className={`px-2.5 py-1 rounded-md font-medium transition-colors cursor-pointer ${
+            className={`br-glass-btn px-2.5 py-1 rounded-md font-medium cursor-pointer ${
               chartMode === 'grouped'
-                ? 'bg-white text-[#171b3c] shadow-[0_1px_4px_rgba(76,91,150,0.12)]'
+                ? 'bg-white text-[#171b3c] shadow-[0_2px_8px_rgba(76,91,150,0.14)]'
                 : 'text-[#66708f] hover:text-[#171b3c]'
             }`}
           >
@@ -341,6 +341,20 @@ export function ReadinessComparisonChart({
               if (clicked) onSelectProject(clicked.id);
             }}
           >
+            <defs>
+              <linearGradient id="brReadinessHigh" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#18A957" />
+                <stop offset="100%" stopColor="#26C26D" />
+              </linearGradient>
+              <linearGradient id="brReadinessMid" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#6557c4" />
+                <stop offset="100%" stopColor="#8e82e9" />
+              </linearGradient>
+              <linearGradient id="brReadinessLow" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stopColor="#E6A23C" />
+                <stop offset="100%" stopColor="#F0B556" />
+              </linearGradient>
+            </defs>
             <CartesianGrid strokeDasharray="3 4" horizontal={false} stroke="#e6e9f7" />
             <XAxis
               type="number"
@@ -379,10 +393,10 @@ export function ReadinessComparisonChart({
               {sorted.map((entry) => {
                 const fill =
                   entry.readiness >= 80
-                    ? '#18A957'
+                    ? 'url(#brReadinessHigh)'
                     : entry.readiness >= 60
-                    ? '#7769d8'
-                    : '#E6A23C';
+                    ? 'url(#brReadinessMid)'
+                    : 'url(#brReadinessLow)';
                 return (
                   <Cell
                     key={entry.id}

@@ -59,10 +59,10 @@ export const GlassSpeechCallout: React.FC<GlassSpeechCalloutProps> = ({
       }`}
     >
       <div
-        className="relative overflow-visible rounded-[inherit] border border-[#E5E2DF] text-[#0C0A08]"
+        className="relative overflow-visible rounded-[inherit] border border-white/85 text-[#171b3c] shadow-[0_18px_45px_rgba(76,91,150,0.18)]"
         style={{
           background:
-            'linear-gradient(135deg, rgba(255, 255, 255, 0.50) 0%, rgba(235, 243, 255, 0.36) 48%, rgba(224, 224, 255, 0.34) 100%)',
+            'linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(235, 243, 255, 0.54) 48%, rgba(224, 224, 255, 0.48) 100%)',
           backdropFilter: 'blur(28px) saturate(195%)',
           WebkitBackdropFilter: 'blur(28px) saturate(195%)',
         }}
@@ -86,7 +86,7 @@ export const GlassSpeechCallout: React.FC<GlassSpeechCalloutProps> = ({
           {/* Header row: Step indicator + Exit */}
           <div className="flex items-center justify-between gap-2 mb-2.5">
             <div className="flex items-center gap-2 min-w-0">
-              <span className="inline-flex items-center gap-1 rounded-md bg-white border border-[#E5E2DF] px-2 py-0.5 text-[11px] font-semibold text-[#4B42A3] shadow-xs">
+              <span className="inline-flex items-center gap-1 rounded-md bg-white/90 border border-[#d5daf0] px-2 py-0.5 text-[11px] font-semibold text-[#5148a9] shadow-xs">
                 <Sparkles className="h-3 w-3 shrink-0" />
                 <span>
                   {t('onboarding.stepOf', { current: stepNumber, total: totalSteps })}
@@ -102,16 +102,16 @@ export const GlassSpeechCallout: React.FC<GlassSpeechCalloutProps> = ({
               disabled={isSaving}
               aria-label={t('onboarding.exitTutorial')}
               title={t('onboarding.exitTutorial')}
-              className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#4B4947] hover:bg-[#F4F2F0] hover:text-[#0C0A08] transition-colors cursor-pointer disabled:opacity-50"
+              className="br-glass-btn inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[#515a7c] hover:bg-white/80 hover:text-[#171b3c] cursor-pointer disabled:opacity-50"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
           {/* Progress bar */}
-          <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-white border border-[#E5E2DF]">
+          <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-white/85 border border-[#d5daf0]">
             <div
-              className="h-full rounded-full bg-[#1A1919] transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-gradient-to-r from-[#7769d8] to-[#5148a9] transition-all duration-300 ease-out"
               style={{ width: `${progressPercent}%` }}
             />
           </div>
@@ -119,28 +119,28 @@ export const GlassSpeechCallout: React.FC<GlassSpeechCalloutProps> = ({
           {/* Content */}
           <h3
             id="briefready-tour-heading"
-            className="text-[15.5px] font-bold leading-snug tracking-tight text-[#0C0A08]"
+            className="text-[15.5px] font-bold leading-snug tracking-tight text-[#171b3c]"
           >
             {heading}
           </h3>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-[#0C0A08]">
+          <p className="mt-1.5 text-[13px] leading-relaxed text-[#303653]">
             {description}
           </p>
 
           {example && (
-            <div className="mt-2.5 rounded-lg border border-[#E5E2DF] bg-white px-3 py-2 text-[12px] leading-relaxed text-[#0C0A08]">
-              <span className="font-semibold text-[#4B42A3]">{t('onboarding.examplePrefix')} </span>
+            <div className="mt-2.5 rounded-xl border border-[#d5daf0] bg-white/85 px-3 py-2 text-[12px] leading-relaxed text-[#171b3c]">
+              <span className="font-semibold text-[#5148a9]">{t('onboarding.examplePrefix')} </span>
               <span>{example}</span>
             </div>
           )}
 
           {/* Footer actions */}
-          <div className="mt-3.5 pt-3 border-t border-[#E5E2DF] flex items-center justify-between gap-2">
+          <div className="mt-3.5 pt-3 border-t border-[#d5daf0]/70 flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={onSkip}
               disabled={isSaving}
-              className="text-xs font-medium text-[#475078] hover:text-[#0C0A08] transition-colors cursor-pointer disabled:opacity-50"
+              className="text-xs font-medium text-[#515a7c] hover:text-[#171b3c] transition-colors cursor-pointer disabled:opacity-50"
             >
               {t('onboarding.skipTutorial')}
             </button>
@@ -151,7 +151,7 @@ export const GlassSpeechCallout: React.FC<GlassSpeechCalloutProps> = ({
                   type="button"
                   onClick={onBack}
                   disabled={isSaving}
-                  className="inline-flex items-center gap-1 rounded-lg border border-[#E5E2DF] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#0C0A08] hover:bg-[#F4F2F0] transition-colors cursor-pointer disabled:opacity-50"
+                  className="br-btn-glass br-btn-secondary inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   {t('common.back')}
@@ -161,7 +161,7 @@ export const GlassSpeechCallout: React.FC<GlassSpeechCalloutProps> = ({
                 type="button"
                 onClick={onNext}
                 disabled={isSaving}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#1A1919] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#232959] transition-colors cursor-pointer disabled:opacity-60"
+                className="br-btn-glass br-btn-accent inline-flex items-center gap-1.5 rounded-xl px-3.5 py-1.5 text-xs font-semibold cursor-pointer disabled:opacity-60"
               >
                 <span>{isLastStep ? t('onboarding.finish') : t('common.next')}</span>
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -191,7 +191,7 @@ const TailPointer: React.FC<{ placement: CalloutPlacement; offsetPx: number }> =
       <span
         aria-hidden="true"
         style={{ ...baseStyle, left: `${offsetPx}px` }}
-        className="absolute -bottom-[7px] h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r border-b border-[#E5E2DF]"
+        className="absolute -bottom-[7px] h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-r border-b border-white/85"
       />
     );
   }
@@ -202,7 +202,7 @@ const TailPointer: React.FC<{ placement: CalloutPlacement; offsetPx: number }> =
       <span
         aria-hidden="true"
         style={{ ...baseStyle, left: `${offsetPx}px` }}
-        className="absolute -top-[7px] h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-l border-t border-[#E5E2DF]"
+        className="absolute -top-[7px] h-3.5 w-3.5 -translate-x-1/2 rotate-45 border-l border-t border-white/85"
       />
     );
   }
@@ -213,7 +213,7 @@ const TailPointer: React.FC<{ placement: CalloutPlacement; offsetPx: number }> =
       <span
         aria-hidden="true"
         style={{ ...baseStyle, top: `${offsetPx}px` }}
-        className="absolute -left-[7px] h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-l border-b border-[#E5E2DF]"
+        className="absolute -left-[7px] h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-l border-b border-white/85"
       />
     );
   }
@@ -223,7 +223,7 @@ const TailPointer: React.FC<{ placement: CalloutPlacement; offsetPx: number }> =
       <span
         aria-hidden="true"
         style={{ ...baseStyle, top: `${offsetPx}px` }}
-        className="absolute -right-[7px] h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-r border-t border-[#E5E2DF]"
+        className="absolute -right-[7px] h-3.5 w-3.5 -translate-y-1/2 rotate-45 border-r border-t border-white/85"
       />
     );
   }

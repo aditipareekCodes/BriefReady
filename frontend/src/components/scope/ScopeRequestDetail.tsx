@@ -134,8 +134,8 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
           <Badge tone="neutral">{tx(`scopeCreep.category_${cr.category}`, cr.category)}</Badge>
           <Badge tone="neutral">{t('scopeCreep.revision', { n: cr.revision })}</Badge>
         </div>
-        <h2 className="break-words text-[20px] font-semibold text-[#0C0A08]">{cr.title}</h2>
-        <p className="text-[12px] text-[#6D6C6B]">
+        <h2 className="break-words text-[20px] font-semibold text-[#171b3c]">{cr.title}</h2>
+        <p className="text-[12px] text-[#66708f]">
           {t('scopeCreep.detailMeta', {
             id: cr.id,
             source: tx(`scopeCreep.source_${cr.source}`, cr.source),
@@ -145,22 +145,22 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
           {cr.sourceRef ? ` · ${cr.sourceRef}` : ''}
         </p>
         {cr.awaitingParty && (
-          <p className="text-[13px] text-[#4B4947]">{tx(`scopeCreep.awaiting_${cr.awaitingParty}`, cr.awaitingParty)}</p>
+          <p className="text-[13px] text-[#303653]">{tx(`scopeCreep.awaiting_${cr.awaitingParty}`, cr.awaitingParty)}</p>
         )}
       </div>
 
-      <section aria-labelledby={`req-${cr.id}`} className="rounded-lg border border-[#E5E2DF] bg-white p-3">
+      <section aria-labelledby={`req-${cr.id}`} className="rounded-lg border border-[#e6e9f7] bg-white p-3">
         <p id={`req-${cr.id}`} className={sectionTitleClass}>
           {t('scopeCreep.originalRequest')}
         </p>
-        <p className="mt-1 whitespace-pre-wrap break-words text-[13px] text-[#0C0A08]">{cr.requestText}</p>
+        <p className="mt-1 whitespace-pre-wrap break-words text-[13px] text-[#171b3c]">{cr.requestText}</p>
         {cr.attachmentName && (
           <div className="mt-2">
             <button
               type="button"
               onClick={() => setShowAttachment((v) => !v)}
               aria-expanded={showAttachment}
-              className="inline-flex items-center gap-1 rounded text-[12px] font-medium text-[#0C0A08] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919]/40"
+              className="inline-flex items-center gap-1 rounded text-[12px] font-medium text-[#171b3c] underline-offset-2 hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8]/40"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />
               {t('scopeCreep.attachmentShow', { name: cr.attachmentName })}
@@ -168,7 +168,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
             {showAttachment && (
               <div className="mt-1">
                 <p className="text-[12px] text-[#9E6814]">{t('scopeCreep.attachmentUntrusted')}</p>
-                <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[#F4F2F0] p-2 text-[12px] text-[#4B4947]">
+                <pre className="mt-1 max-h-64 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-[#eef1ff]/75 p-2 text-[12px] text-[#303653]">
                   {cr.attachmentText}
                 </pre>
               </div>
@@ -176,26 +176,26 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
           </div>
         )}
         {a?.sourceExcerpt && (
-          <div className="mt-2 rounded-lg bg-[#F4F2F0] px-3 py-2">
-            <p className="text-[12px] font-semibold text-[#4B4947]">{t('scopeCreep.sourceExcerpt')}</p>
-            <blockquote className="whitespace-pre-wrap break-words text-[13px] text-[#0C0A08]">“{a.sourceExcerpt}”</blockquote>
+          <div className="mt-2 rounded-lg bg-[#eef1ff]/75 px-3 py-2">
+            <p className="text-[12px] font-semibold text-[#303653]">{t('scopeCreep.sourceExcerpt')}</p>
+            <blockquote className="whitespace-pre-wrap break-words text-[13px] text-[#171b3c]">“{a.sourceExcerpt}”</blockquote>
           </div>
         )}
       </section>
 
       <section className="space-y-2">
         <p className={sectionTitleClass}>{t('scopeCreep.analysisTitle')}</p>
-        <p className="text-[13px] text-[#0C0A08]">{cr.explanation}</p>
-        <p className="text-[12px] text-[#6D6C6B]">
+        <p className="text-[13px] text-[#171b3c]">{cr.explanation}</p>
+        <p className="text-[12px] text-[#66708f]">
           {t('scopeCreep.confidence', { level: t(LEVEL_KEY[cr.confidence]) })}
           {a && ` · ${t('scopeCreep.confidenceScore', { score: Math.round(a.confidenceScore * 100) })}`}
           {' · '}
           {cr.analysisMode === 'gemini' ? t('scopeCreep.analysisGemini') : cr.analysisMode === 'rules' ? t('scopeCreep.analysisRules') : t('scopeCreep.analysisLegacy')}
         </p>
-        {a?.confidenceBasis && <p className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.confidenceBasis', { basis: a.confidenceBasis })}</p>}
+        {a?.confidenceBasis && <p className="text-[12px] text-[#66708f]">{t('scopeCreep.confidenceBasis', { basis: a.confidenceBasis })}</p>}
         {a && a.analysisRound > 1 && (
-          <div className="rounded-lg border border-[#E5E2DF] bg-[#FAF9F7] px-3 py-2 text-[13px] text-[#4B4947]">
-            <p className="font-medium text-[#0C0A08]">
+          <div className="rounded-lg border border-[#e6e9f7] bg-[#f4f6ff]/80 px-3 py-2 text-[13px] text-[#303653]">
+            <p className="font-medium text-[#171b3c]">
               {t('scopeCreep.analysisRoundNote', {
                 round: a.analysisRound,
                 date: formatDate(a.analysedAt, DATE_TIME),
@@ -203,8 +203,8 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
             </p>
             {a.clarificationAnswer && (
               <>
-                <p className="mt-1 text-[12px] font-semibold text-[#6D6C6B]">{t('scopeCreep.answerUsed')}</p>
-                <blockquote className="whitespace-pre-wrap break-words text-[#0C0A08]">“{a.clarificationAnswer}”</blockquote>
+                <p className="mt-1 text-[12px] font-semibold text-[#66708f]">{t('scopeCreep.answerUsed')}</p>
+                <blockquote className="whitespace-pre-wrap break-words text-[#171b3c]">“{a.clarificationAnswer}”</blockquote>
               </>
             )}
           </div>
@@ -215,7 +215,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
               <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               {t('scopeCreep.conflictsTitle')}
             </p>
-            <ul className="mt-1 space-y-1 text-[13px] text-[#4B4947]">
+            <ul className="mt-1 space-y-1 text-[13px] text-[#303653]">
               {a.conflicts.map((c, i) => (
                 <li key={`${c.code}-${i}`}>
                   <span className="font-medium">{tx(`scopeCreep.conflict_${c.code}`, c.code)}</span>
@@ -227,9 +227,9 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
         )}
         {cr.relatedRequirementCodes.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.relatedRequirements')}:</span>
+            <span className="text-[12px] text-[#66708f]">{t('scopeCreep.relatedRequirements')}:</span>
             {cr.relatedRequirementCodes.map((code) => (
-              <span key={code} className="rounded-md bg-[#F4F2F0] px-2 py-0.5 text-[12px] font-semibold text-[#0C0A08]">
+              <span key={code} className="rounded-md bg-[#eef1ff]/75 px-2 py-0.5 text-[12px] font-semibold text-[#171b3c]">
                 {code}
               </span>
             ))}
@@ -240,7 +240,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
       <section className="space-y-2">
         <p className={sectionTitleClass}>{t('scopeCreep.evidenceTitle')}</p>
         {(a?.evidence ?? []).length === 0 && cr.evidence.length === 0 ? (
-          <p className="text-[13px] text-[#6D6C6B]">{t('scopeCreep.evidenceNone')}</p>
+          <p className="text-[13px] text-[#66708f]">{t('scopeCreep.evidenceNone')}</p>
         ) : (
           <ul className="space-y-2">
             {(a
@@ -254,19 +254,19 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
                     ? 'border-[#F2C6C4] bg-[#FBEEED]'
                     : e.polarity === 'supports'
                       ? 'border-[#BCE6CE] bg-[#EAF7F0]'
-                      : 'border-[#E5E2DF] bg-[#FAF9F7]'
+                      : 'border-[#e6e9f7] bg-[#f4f6ff]/80'
                 }`}
               >
                 <div className="flex flex-wrap items-center gap-x-2 text-[12px]">
-                  <span className="font-semibold text-[#0C0A08]">{evidenceLabel(e.kind, e.reference)}</span>
+                  <span className="font-semibold text-[#171b3c]">{evidenceLabel(e.kind, e.reference)}</span>
                   {a?.baseline.versionNumber && e.kind !== 'no_match' && e.kind !== 'approved_change' && (
-                    <span className="text-[#6D6C6B]">{t('scopeCreep.versionShort', { version: a.baseline.versionNumber })}</span>
+                    <span className="text-[#66708f]">{t('scopeCreep.versionShort', { version: a.baseline.versionNumber })}</span>
                   )}
-                  <span className="text-[#6D6C6B]">{tx(`scopeCreep.polarity_${e.polarity}`, e.polarity ?? '')}</span>
-                  {e.score > 0 && <span className="text-[#6D6C6B]">{t('scopeCreep.matchPercent', { pct: Math.round(e.score * 100) })}</span>}
+                  <span className="text-[#66708f]">{tx(`scopeCreep.polarity_${e.polarity}`, e.polarity ?? '')}</span>
+                  {e.score > 0 && <span className="text-[#66708f]">{t('scopeCreep.matchPercent', { pct: Math.round(e.score * 100) })}</span>}
                 </div>
-                {e.excerpt && <blockquote className="mt-1 whitespace-pre-wrap break-words text-[#0C0A08]">“{e.excerpt}”</blockquote>}
-                {e.terms.length > 0 && <p className="mt-0.5 text-[12px] text-[#6D6C6B]">{t('scopeCreep.matchedTerms', { terms: e.terms.join(', ') })}</p>}
+                {e.excerpt && <blockquote className="mt-1 whitespace-pre-wrap break-words text-[#171b3c]">“{e.excerpt}”</blockquote>}
+                {e.terms.length > 0 && <p className="mt-0.5 text-[12px] text-[#66708f]">{t('scopeCreep.matchedTerms', { terms: e.terms.join(', ') })}</p>}
               </li>
             ))}
           </ul>
@@ -280,7 +280,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
             {baselineLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" /> : t('scopeCreep.baselineCheck')}
           </Button>
         </div>
-        <p className="text-[13px] text-[#4B4947]">
+        <p className="text-[13px] text-[#303653]">
           {cr.referenceVersionNumber
             ? t('scopeCreep.baselineSummary', {
                 version: cr.referenceVersionNumber,
@@ -290,14 +290,14 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
         </p>
         {baselineError && <p role="alert" className="text-[12px] text-[#A83834]">{baselineError}</p>}
         {baseline && (
-          <div className="flex items-start gap-2 rounded-lg border border-[#E5E2DF] bg-white px-3 py-2 text-[13px]">
+          <div className="flex items-start gap-2 rounded-lg border border-[#e6e9f7] bg-white px-3 py-2 text-[13px]">
             {baseline.integrityValidNow === false ? (
               <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-[#D9534F]" aria-hidden="true" />
             ) : (
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-[#18A957]" aria-hidden="true" />
             )}
             <div>
-              <p className="text-[#0C0A08]">
+              <p className="text-[#171b3c]">
                 {baseline.baseline.basis !== 'approved_agreement'
                   ? t('scopeCreep.baselineNoneDetail')
                   : baseline.version == null
@@ -309,7 +309,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
                         : t('scopeCreep.baselineOutdated')}
               </p>
               {baseline.version && (
-                <p className="text-[12px] text-[#6D6C6B] break-all">
+                <p className="text-[12px] text-[#66708f] break-all">
                   {t('scopeCreep.baselineHashFull', { hash: baseline.version.sha256Hash })}
                 </p>
               )}
@@ -321,7 +321,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
       {cr.missingInformation.length > 0 && (
         <section className="space-y-1">
           <p className={sectionTitleClass}>{t('scopeCreep.missingTitle')}</p>
-          <ul className="list-disc space-y-0.5 pl-5 text-[13px] text-[#4B4947]">
+          <ul className="list-disc space-y-0.5 pl-5 text-[13px] text-[#303653]">
             {cr.missingInformation.map((m) => (
               <li key={m.code}>{tx(`scopeCreep.missing_${m.code}`, m.text)}</li>
             ))}
@@ -332,7 +332,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
       {cr.clarificationQuestions.length > 0 && (
         <section className="rounded-lg border border-[#F4D9AC] bg-[#FDF5E8] px-3 py-2">
           <p className="text-[12px] font-semibold uppercase tracking-wide text-[#9E6814]">{t('scopeCreep.questionsTitle')}</p>
-          <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] text-[#4B4947]">
+          <ul className="mt-1 list-disc space-y-1 pl-5 text-[13px] text-[#303653]">
             {cr.clarificationQuestions.map((q, i) => (
               <li key={`${q.code}-${i}`}>{q.code === 'custom' ? q.text : tx(`scopeCreep.q_${q.code}`, q.text, q.params)}</li>
             ))}
@@ -350,7 +350,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
           )}
         </div>
         {!cr.impact ? (
-          <p className="text-[13px] text-[#6D6C6B]">
+          <p className="text-[13px] text-[#66708f]">
             {cr.classification === 'IN_SCOPE' ? t('scopeCreep.impactNoneInScope') : t('scopeCreep.impactNoneAmbiguous')}
           </p>
         ) : editing ? (
@@ -369,7 +369,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
         ) : (
           <>
             {cr.proposalEditedAt && (
-              <p className="text-[12px] text-[#6D6C6B]">
+              <p className="text-[12px] text-[#66708f]">
                 {t('scopeCreep.proposalEdited', { date: formatDate(cr.proposalEditedAt, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) })}
               </p>
             )}
@@ -403,8 +403,8 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
       {(cr.freelancerResponse || cr.clientResponse) && (
         <div className="grid gap-2 sm:grid-cols-2">
           {cr.freelancerResponse && (
-            <div className="rounded-lg bg-[#F4F2F0] px-3 py-2 text-[13px] text-[#4B4947]">
-              <p className="text-[12px] font-semibold text-[#6D6C6B]">{t('scopeCreep.freelancerResponse')}</p>
+            <div className="rounded-lg bg-[#eef1ff]/75 px-3 py-2 text-[13px] text-[#303653]">
+              <p className="text-[12px] font-semibold text-[#66708f]">{t('scopeCreep.freelancerResponse')}</p>
               <p className="whitespace-pre-wrap break-words">{cr.freelancerResponse}</p>
             </div>
           )}
@@ -422,7 +422,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
         </div>
       )}
 
-      <div className="rounded-lg bg-[#FAF9F7] px-3 py-2 text-[13px] text-[#0C0A08]">
+      <div className="rounded-lg bg-[#f4f6ff]/80 px-3 py-2 text-[13px] text-[#171b3c]">
         <strong>{t('scopeCreep.recommendedTitle')}:</strong> {tx(`scopeCreep.rec_${cr.recommendedAction}`, t('scopeCreep.rec_review'))}
       </div>
       {cr.resultingVersionNumber && (
@@ -430,8 +430,8 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
       )}
 
       {composing && (
-        <div className="space-y-2 rounded-lg border border-[#D2CECB] p-3">
-          <p className="text-[13px] font-medium text-[#0C0A08]">{tx(`scopeCreep.compose_${composing}`, tx(`scopeCreep.action_${composing}`, composing))}</p>
+        <div className="space-y-2 rounded-lg border border-[#d5daf0] p-3">
+          <p className="text-[13px] font-medium text-[#171b3c]">{tx(`scopeCreep.compose_${composing}`, tx(`scopeCreep.action_${composing}`, composing))}</p>
           {composing === 'link_requirement' && (
             <div>
               <label htmlFor={`link-${cr.id}`} className={labelClass}>
@@ -482,7 +482,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
       )}
 
       {cr.allowedActions.filter((x) => x !== 'edit_proposal').length > 0 ? (
-        <div className="flex flex-wrap items-center gap-2 border-t border-[#E5E2DF] pt-3" role="group" aria-label={t('scopeCreep.actionsLabel')}>
+        <div className="flex flex-wrap items-center gap-2 border-t border-[#e6e9f7] pt-3" role="group" aria-label={t('scopeCreep.actionsLabel')}>
           {cr.allowedActions
             .filter((x) => x !== 'edit_proposal')
             .map((action) => (
@@ -499,7 +499,7 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
             ))}
         </div>
       ) : (
-        <p className="border-t border-[#E5E2DF] pt-3 text-[13px] text-[#6D6C6B]">{t('scopeCreep.noActions')}</p>
+        <p className="border-t border-[#e6e9f7] pt-3 text-[13px] text-[#66708f]">{t('scopeCreep.noActions')}</p>
       )}
       {cr.classification === 'OUT_OF_SCOPE' && !cr.estimateAvailable && cr.allowedActions.includes('edit_proposal') && (
         <p className="text-[12px] text-[#9E6814]">{t('scopeCreep.sendNeedsEstimate')}</p>
@@ -513,22 +513,22 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
           </p>
           <ul className="space-y-2">
             {[...cr.analysisHistory].reverse().map((h) => (
-              <li key={`${h.analysisRound}-${h.replacedAt}`} className="rounded-lg border border-[#E5E2DF] bg-white px-3 py-2 text-[13px]">
+              <li key={`${h.analysisRound}-${h.replacedAt}`} className="rounded-lg border border-[#e6e9f7] bg-white px-3 py-2 text-[13px]">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-medium text-[#0C0A08]">{t('scopeCreep.analysisRoundLabel', { round: h.analysisRound })}</span>
+                  <span className="font-medium text-[#171b3c]">{t('scopeCreep.analysisRoundLabel', { round: h.analysisRound })}</span>
                   <Badge tone={CLASS_TONE[h.classification]}>{tx(`scopeCreep.class_${h.classification}`, h.classification)}</Badge>
                   {h.analysis?.baseline.versionNumber && (
-                    <span className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.versionShort', { version: h.analysis.baseline.versionNumber })}</span>
+                    <span className="text-[12px] text-[#66708f]">{t('scopeCreep.versionShort', { version: h.analysis.baseline.versionNumber })}</span>
                   )}
                   {h.analysis && (
-                    <span className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.confidence', { level: t(LEVEL_KEY[h.analysis.confidence]) })}</span>
+                    <span className="text-[12px] text-[#66708f]">{t('scopeCreep.confidence', { level: t(LEVEL_KEY[h.analysis.confidence]) })}</span>
                   )}
                 </div>
-                {h.analysis && <p className="mt-1 text-[#4B4947]">{h.analysis.explanation}</p>}
+                {h.analysis && <p className="mt-1 text-[#303653]">{h.analysis.explanation}</p>}
                 {h.analysis?.clarificationAnswer && (
-                  <p className="mt-1 text-[12px] text-[#6D6C6B]">{t('scopeCreep.answerUsedInline', { answer: h.analysis.clarificationAnswer })}</p>
+                  <p className="mt-1 text-[12px] text-[#66708f]">{t('scopeCreep.answerUsedInline', { answer: h.analysis.clarificationAnswer })}</p>
                 )}
-                <p className="mt-1 text-[12px] text-[#6D6C6B]">
+                <p className="mt-1 text-[12px] text-[#66708f]">
                   {t('scopeCreep.analysisReplaced', {
                     date: formatDate(h.replacedAt, DATE_TIME),
                     by: h.replacedBy || tx('scopeCreep.actor_freelancer', 'freelancer'),
@@ -542,29 +542,29 @@ export function ScopeRequestDetail({ briefId, request: cr, baselineRequirements,
 
       <section className="space-y-2">
         <p className={sectionTitleClass}>{t('scopeCreep.historyTitle')}</p>
-        <ol className="space-y-2 border-l-2 border-[#E5E2DF] pl-4">
+        <ol className="space-y-2 border-l-2 border-[#e6e9f7] pl-4">
           {cr.events.map((ev) => (
-            <li key={ev.id} className="text-[13px] text-[#4B4947]">
-              <span className="font-medium text-[#0C0A08]">{tx(`scopeCreep.event_${ev.eventType}`, ev.eventType)}</span>
+            <li key={ev.id} className="text-[13px] text-[#303653]">
+              <span className="font-medium text-[#171b3c]">{tx(`scopeCreep.event_${ev.eventType}`, ev.eventType)}</span>
               {' · '}
               {ev.actorName ? `${ev.actorName} (${tx(`scopeCreep.actor_${ev.actorRole}`, ev.actorRole)})` : tx(`scopeCreep.actor_${ev.actorRole}`, ev.actorRole)}
               {' · '}
               {t('scopeCreep.revision', { n: ev.revision })}
               {' · '}
-              <time dateTime={ev.createdAt} className="text-[12px] text-[#6D6C6B]">
+              <time dateTime={ev.createdAt} className="text-[12px] text-[#66708f]">
                 {formatDate(ev.createdAt, { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}
               </time>
               {ev.fromStatus && ev.toStatus && ev.fromStatus !== ev.toStatus && (
-                <span className="block text-[12px] text-[#6D6C6B]">
+                <span className="block text-[12px] text-[#66708f]">
                   {t('scopeCreep.historyTransition', {
                     from: tx(`scopeCreep.status_${ev.fromStatus}`, ev.fromStatus),
                     to: tx(`scopeCreep.status_${ev.toStatus}`, ev.toStatus),
                   })}
                 </span>
               )}
-              {ev.note && <span className="block whitespace-pre-wrap break-words text-[12px] text-[#4B4947]">{ev.note}</span>}
+              {ev.note && <span className="block whitespace-pre-wrap break-words text-[12px] text-[#303653]">{ev.note}</span>}
               {ev.changes && Object.keys(ev.changes).length > 0 && (
-                <span className="block text-[12px] text-[#6D6C6B]">
+                <span className="block text-[12px] text-[#66708f]">
                   {t('scopeCreep.historyChanged', { fields: Object.keys(ev.changes).join(', ') })}
                 </span>
               )}

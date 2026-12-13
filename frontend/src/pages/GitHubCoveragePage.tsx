@@ -254,12 +254,12 @@ export function GitHubCoveragePage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[24px] font-semibold text-[#0C0A08]">{t('github.pageTitle')}</h1>
+            <h1 className="text-[24px] font-semibold text-[#171b3c]">{t('github.pageTitle')}</h1>
             <HelpTip term={t('github.helpTerm')} explanation={t('github.helpExplanation')} />
           </div>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">
+          <p className="text-[14px] text-[#66708f] mt-1">
             {subtitleBefore}
-            <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            <strong className="text-[#171b3c]">{activeBrief.name}</strong>
             {subtitleAfter}
           </p>
         </div>
@@ -313,8 +313,8 @@ export function GitHubCoveragePage() {
       />
 
       {loading && !dashboard ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[13.5px] text-[#6D6C6B]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[13.5px] text-[#66708f]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#171b3c]" />
           <span>{t('github.loading')}</span>
         </Card>
       ) : loadError && !dashboard ? (
@@ -345,7 +345,7 @@ export function GitHubCoveragePage() {
           {repo && (
             <>
               <GitHubSyncPanel dashboard={dashboard} canSync={canUseGitHub} syncing={syncing} onSync={() => void handleSync()} />
-              {canUseGitHub && <p className="text-[12px] text-[#6D6C6B]">{t('github.autoSyncNote')}</p>}
+              {canUseGitHub && <p className="text-[12px] text-[#66708f]">{t('github.autoSyncNote')}</p>}
             </>
           )}
         </>

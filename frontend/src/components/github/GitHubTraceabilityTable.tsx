@@ -19,7 +19,7 @@ interface Props {
 }
 
 const selectClass =
-  'px-2.5 py-1.5 rounded-lg border border-[#D2CECB] bg-white text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#0C0A08]';
+  'px-2.5 py-1.5 rounded-lg border border-[#d5daf0] bg-white text-[13px] text-[#171b3c] focus:outline-none focus:border-[#171b3c]';
 
 export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
   const { t, formatDate } = useI18n();
@@ -45,8 +45,8 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
 
   return (
     <Card padding="none" className="overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#EEECE8] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('github.tableTitle')}</h2>
+      <div className="px-5 py-4 border-b border-[#eef1ff] flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <h2 className="text-[16px] font-semibold text-[#171b3c]">{t('github.tableTitle')}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <select aria-label={t('github.filterDev')} value={dev} onChange={(e) => setDev(e.target.value as typeof dev)} className={selectClass}>
             <option value="all">
@@ -88,12 +88,12 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
               </option>
             ))}
           </select>
-          <label className="inline-flex items-center gap-1.5 text-[13px] text-[#0C0A08] cursor-pointer">
+          <label className="inline-flex items-center gap-1.5 text-[13px] text-[#171b3c] cursor-pointer">
             <input
               type="checkbox"
               checked={unmappedOnly}
               onChange={(e) => setUnmappedOnly(e.target.checked)}
-              className="h-4 w-4 accent-[#1A1919]"
+              className="h-4 w-4 accent-[#7769d8]"
             />
             {t('github.unmappedOnly')}
           </label>
@@ -101,13 +101,13 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
       </div>
 
       {rows.length === 0 ? (
-        <p className="px-5 py-8 text-center text-[13.5px] text-[#6D6C6B]">{t('github.noApproved')}</p>
+        <p className="px-5 py-8 text-center text-[13.5px] text-[#66708f]">{t('github.noApproved')}</p>
       ) : filtered.length === 0 ? (
-        <p className="px-5 py-8 text-center text-[13.5px] text-[#6D6C6B]">{t('github.noRows')}</p>
+        <p className="px-5 py-8 text-center text-[13.5px] text-[#66708f]">{t('github.noRows')}</p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full text-left text-[13px]">
-            <thead className="bg-[#FAF9F7] text-[11.5px] font-semibold text-[#6D6C6B] uppercase tracking-wide">
+            <thead className="bg-[#f4f6ff]/80 text-[11.5px] font-semibold text-[#66708f] uppercase tracking-wide">
               <tr>
                 <th className="px-5 py-2.5">{t('github.colRequirement')}</th>
                 <th className="px-3 py-2.5">{t('github.colPriority')}</th>
@@ -119,7 +119,7 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
                 <th className="px-3 py-2.5" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#EEECE8]">
+            <tbody className="divide-y divide-[#eef1ff]">
               {filtered.map((r) => {
                 const devMeta = DEV_STATUS_META[r.devStatus];
                 const accMeta = ACCEPTANCE_META[r.acceptanceStatus];
@@ -128,24 +128,24 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
                   <tr
                     key={r.requirementId}
                     onClick={() => onOpen(r.requirementId)}
-                    className={`cursor-pointer hover:bg-[#FAF9F7] ${selectedId === r.requirementId ? 'bg-[#F4F2F0]' : ''}`}
+                    className={`cursor-pointer hover:bg-[#f4f6ff]/80 ${selectedId === r.requirementId ? 'bg-[#eef1ff]/75' : ''}`}
                   >
                     <td className="px-5 py-3 align-top">
                       <div className="flex items-start gap-2">
-                        <span className="px-1.5 py-0.5 rounded-md bg-[#EEECE8] text-[#0C0A08] text-[11.5px] font-semibold shrink-0">
+                        <span className="px-1.5 py-0.5 rounded-md bg-[#eef1ff] text-[#171b3c] text-[11.5px] font-semibold shrink-0">
                           {r.requirementCode}
                         </span>
-                        <span className="font-medium text-[#0C0A08]">{r.title}</span>
+                        <span className="font-medium text-[#171b3c]">{r.title}</span>
                       </div>
                     </td>
-                    <td className="px-3 py-3 align-top text-[12.5px] text-[#4B4947] whitespace-nowrap">
+                    <td className="px-3 py-3 align-top text-[12.5px] text-[#303653] whitespace-nowrap">
                       {priorityLabel(r.impactLevel)}
-                      <span className="block text-[11.5px] text-[#6D6C6B]">{priorityLabel(r.scopeBucket)}</span>
+                      <span className="block text-[11.5px] text-[#66708f]">{priorityLabel(r.scopeBucket)}</span>
                     </td>
                     <td className="px-3 py-3 align-top">
                       {r.issue ? (
                         <div className="space-y-1">
-                          <span className="font-medium text-[#0C0A08]">#{r.issue.issueNumber}</span>
+                          <span className="font-medium text-[#171b3c]">#{r.issue.issueNumber}</span>
                           <div>
                             <Badge tone={r.issue.issueState === 'open' ? 'neutral' : 'dark'}>
                               {t(issueStateLabel(r.issue.issueState))}
@@ -157,12 +157,12 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
                         <Badge tone="warning">{t('github.notMapped')}</Badge>
                       )}
                     </td>
-                    <td className="px-3 py-3 align-top text-[12.5px] text-[#4B4947] whitespace-nowrap">
+                    <td className="px-3 py-3 align-top text-[12.5px] text-[#303653] whitespace-nowrap">
                       <span className="inline-flex items-center gap-1">
                         <GitPullRequest className="h-3.5 w-3.5" />
                         {t('github.prCount', { count: r.pullRequests.length })}
                       </span>
-                      <span className="flex items-center gap-1 text-[11.5px] text-[#6D6C6B] mt-0.5">
+                      <span className="flex items-center gap-1 text-[11.5px] text-[#66708f] mt-0.5">
                         <GitCommitHorizontal className="h-3.5 w-3.5" />
                         {t('github.commitCount', { count: r.commitCount })}
                       </span>
@@ -173,7 +173,7 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
                     <td className="px-3 py-3 align-top">
                       <Badge tone={accMeta.tone}>{t(accMeta.label)}</Badge>
                     </td>
-                    <td className="px-3 py-3 align-top text-[12px] text-[#6D6C6B] whitespace-nowrap">
+                    <td className="px-3 py-3 align-top text-[12px] text-[#66708f] whitespace-nowrap">
                       {r.lastUpdated ? formatDate(r.lastUpdated, { dateStyle: 'medium' }) : '—'}
                     </td>
                     <td className="px-3 py-3 align-top text-right">
@@ -183,7 +183,7 @@ export function GitHubTraceabilityTable({ rows, selectedId, onOpen }: Props) {
                           e.stopPropagation();
                           onOpen(r.requirementId);
                         }}
-                        className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[#0C0A08] hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-0.5 text-[12.5px] font-medium text-[#171b3c] hover:underline cursor-pointer"
                       >
                         {t('github.details')} <ChevronRight className="h-3.5 w-3.5" />
                       </button>

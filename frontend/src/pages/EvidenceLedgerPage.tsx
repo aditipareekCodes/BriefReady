@@ -5,6 +5,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { useBriefStore } from '../hooks/briefContext';
+import { formatRequirementHeading } from '../utils/requirementHeading';
 import { useI18n, type TranslationKey } from '../i18n';
 import type { EvidenceSpan, ProjectBrief, RequirementItem } from '../types/brief';
 
@@ -83,7 +84,7 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
     return (
       <>
         <span>{before}</span>
-        <mark className="bg-[#dcd6ff] text-[#0C0A08] px-1 py-0.5 rounded font-medium border border-[#b7adf7]">
+        <mark className="bg-[#dcd6ff] text-[#171b3c] px-1 py-0.5 rounded font-medium border border-[#b7adf7]">
           {match}
         </mark>
         <span>{after}</span>
@@ -105,14 +106,14 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('evidence.title')}</h1>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">
+          <h1 className="text-[26px] font-semibold text-[#171b3c]">{t('evidence.title')}</h1>
+          <p className="text-[14px] text-[#66708f] mt-1">
             {t('evidence.subtitle', { client: activeBrief.clientName })}
           </p>
         </div>
         <Card padding="sm" className="flex items-center gap-3">
-          <div className="text-[12px] text-[#6D6C6B]">{t('evidence.sourceCoverage')}</div>
-          <div className="text-[20px] font-semibold text-[#0C0A08] tabular-nums">{coveragePct}%</div>
+          <div className="text-[12px] text-[#66708f]">{t('evidence.sourceCoverage')}</div>
+          <div className="text-[20px] font-semibold text-[#171b3c] tabular-nums">{coveragePct}%</div>
         </Card>
       </div>
 
@@ -133,7 +134,7 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               </Badge>
             )}
           </div>
-          <span className="text-[11.5px] text-[#6D6C6B]">
+          <span className="text-[11.5px] text-[#66708f]">
             {activeBrief.verificationSummary.note}
           </span>
         </Card>
@@ -170,8 +171,8 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             onClick={() => setFilter(tab.id)}
             className={`br-glass-btn px-3 py-1.5 rounded-lg text-[12.5px] font-medium cursor-pointer ${
               filter === tab.id
-                ? 'bg-[#1A1919] text-white'
-                : 'bg-white border border-[#E5E2DF] text-[#4B4947] hover:bg-white hover:text-[#0C0A08]'
+                ? 'bg-[#20254b] text-white'
+                : 'bg-white border border-[#e6e9f7] text-[#303653] hover:bg-white hover:text-[#171b3c]'
             }`}
           >
             {tab.label}
@@ -183,8 +184,8 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <Card padding="lg" className="lg:col-span-5 lg:sticky lg:top-20 space-y-3">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[15.5px] font-semibold text-[#0C0A08] flex items-center gap-2">
-              <FileSearch className="h-4 w-4 text-[#0C0A08]" />
+            <h2 className="text-[15.5px] font-semibold text-[#171b3c] flex items-center gap-2">
+              <FileSearch className="h-4 w-4 text-[#171b3c]" />
               {t('evidence.sourceTextTitle')}
             </h2>
             {selectedEvidence && (
@@ -205,11 +206,11 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             )}
           </div>
 
-          <div className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-4 text-[13.5px] text-[#292e56] leading-relaxed whitespace-pre-wrap">
+          <div className="rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] p-4 text-[13.5px] text-[#292e56] leading-relaxed whitespace-pre-wrap">
             {highlightedSource}
           </div>
 
-          <p className="text-[12px] text-[#6D6C6B]">
+          <p className="text-[12px] text-[#66708f]">
             {t('evidence.clickHint')}
           </p>
         </Card>
@@ -232,7 +233,7 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                   key={ev.id}
                   padding="md"
                   className={`transition-all ${
-                    isSelected ? 'ring-2 ring-[#1A1919]' : 'hover:border-[#B9B4B0]'
+                    isSelected ? 'ring-2 ring-[#7769d8]' : 'hover:border-[#8e82e9]'
                   }`}
                 >
                   <div
@@ -265,7 +266,7 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                             : t('evidence.missingClientQuote')}
                         </Badge>
                         {ev.startIndex !== null && ev.endIndex !== null && (
-                          <span className="text-[11px] font-mono text-[#6D6C6B]">
+                          <span className="text-[11px] font-mono text-[#66708f]">
                             {t('evidence.charRange', { start: ev.startIndex, end: ev.endIndex })}
                           </span>
                         )}
@@ -296,16 +297,16 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       )}
                     </div>
 
-                    <h3 className="text-[15px] font-semibold text-[#0C0A08]">
-                      {ev.requirementTitle}
+                    <h3 className="text-[15px] font-semibold text-[#171b3c]">
+                      {formatRequirementHeading(ev.requirementTitle, linkedReq?.requirementCode)}
                     </h3>
 
                     <div
                       className={`rounded-lg p-3 text-[13px] ${
                         ev.verificationStatus === 'verified'
-                          ? 'bg-[#EAF7F0] border border-[#BCE6CE] text-[#0C0A08]'
+                          ? 'bg-[#EAF7F0] border border-[#BCE6CE] text-[#171b3c]'
                           : ev.verificationStatus === 'partial'
-                          ? 'bg-[#FDF5E8] border border-[#F4D9AC] text-[#0C0A08]'
+                          ? 'bg-[#FDF5E8] border border-[#F4D9AC] text-[#171b3c]'
                           : 'bg-[#FBEEED] border border-[#F2C6C4] text-[#A83834]'
                       }`}
                     >
@@ -318,8 +319,8 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                     </div>
 
                     {ev.note && (
-                      <p className="text-[12px] text-[#6D6C6B] flex items-center gap-1.5">
-                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#0C0A08]" />
+                      <p className="text-[12px] text-[#66708f] flex items-center gap-1.5">
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#171b3c]" />
                         <span>{ev.note}</span>
                       </p>
                     )}
@@ -333,9 +334,9 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                             ? t('evidence.freelancerVerified')
                             : t('evidence.needsConfirmation')}
                         </Badge>
-                        <span className="text-[#6D6C6B]">
+                        <span className="text-[#66708f]">
                           {t('evidence.alignment')}{' '}
-                          <strong className="text-[#0C0A08]">
+                          <strong className="text-[#171b3c]">
                             {tx(SUPPORT_LABEL_KEYS[vDetail.semanticSupport] ?? '', vDetail.semanticSupport)}
                           </strong>
                         </span>
@@ -353,14 +354,14 @@ function EvidenceLedgerInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                   {isEditing && (
                     <form
                       onSubmit={(e) => void handleSaveQuote(e, ev.requirementId)}
-                      className="mt-3 pt-3 border-t border-[#E5E2DF] space-y-2"
+                      className="mt-3 pt-3 border-t border-[#e6e9f7] space-y-2"
                     >
                       <input
                         type="text"
                         value={quoteInput}
                         onChange={(e) => setQuoteInput(e.target.value)}
                         placeholder={t('evidence.quotePlaceholder')}
-                        className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                        className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                       />
                       <div className="flex justify-end gap-2">
                         <Button

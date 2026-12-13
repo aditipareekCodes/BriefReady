@@ -133,8 +133,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('questions.title')}</h1>
-          <p className="text-[14px] text-[#6D6C6B] mt-1">
+          <h1 className="text-[26px] font-semibold text-[#171b3c]">{t('questions.title')}</h1>
+          <p className="text-[14px] text-[#66708f] mt-1">
             {t('questions.subtitle', { project: activeBrief.name })}
           </p>
         </div>
@@ -143,7 +143,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<Copy className="h-4 w-4 text-[#0C0A08]" />}
+            leftIcon={<Copy className="h-4 w-4 text-[#171b3c]" />}
             onClick={() => void handleCopyAllPending()}
           >
             {t('questions.copyPendingEmail')}
@@ -151,7 +151,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           <Button
             variant="primary"
             size="sm"
-            leftIcon={<Send className="h-4 w-4 text-[#E4F222]" />}
+            leftIcon={<Send className="h-4 w-4 text-[#c8c4f5]" />}
             onClick={() => setShowPortalModal(true)}
           >
             {t('questions.generateQuestionnaire')}
@@ -159,7 +159,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<Mic className="h-4 w-4 text-[#0C0A08]" />}
+            leftIcon={<Mic className="h-4 w-4 text-[#171b3c]" />}
             onClick={() => setShowVoiceStudio((v) => !v)}
           >
             {showVoiceStudio ? t('questions.hideVoiceStudio') : t('questions.speakQuestions')}
@@ -176,16 +176,16 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       </div>
 
       {showVoiceStudio && (
-        <Card padding="lg" className="!border-[#1A1919]/40 space-y-4">
+        <Card padding="lg" className="!border-[#7769d8]/40 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                <h2 className="text-[16px] font-semibold text-[#171b3c]">
                   {t('questions.voiceStudioTitle')}
                 </h2>
                 <Badge tone="neutral">{t('questions.reviewRequiredBadge')}</Badge>
               </div>
-              <p className="text-[12.5px] text-[#6D6C6B] mt-0.5">
+              <p className="text-[12.5px] text-[#66708f] mt-0.5">
                 {t('questions.voiceStudioHint')}
               </p>
             </div>
@@ -250,7 +250,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           {proposedQuestions.length > 0 && (
             <div className="space-y-3 pt-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[13.5px] font-semibold text-[#0C0A08]">
+                <h3 className="text-[13.5px] font-semibold text-[#171b3c]">
                   {t('questions.proposedHeading', {
                     approved: proposedQuestions.filter((q) => q.approved).length,
                     total: proposedQuestions.length,
@@ -305,11 +305,11 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                   <div
                     key={pq.id}
                     className={`rounded-lg border p-3 space-y-2 ${
-                      pq.approved ? 'border-[#1A1919]/45 bg-white' : 'border-[#E5E2DF] bg-[#F4F2F0] opacity-70'
+                      pq.approved ? 'border-[#7769d8]/45 bg-white' : 'border-[#e6e9f7] bg-[#eef1ff]/75 opacity-70'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-[#0C0A08] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-[#171b3c] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={pq.approved}
@@ -320,7 +320,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                               )
                             )
                           }
-                          className="accent-[#1A1919]"
+                          className="accent-[#7769d8]"
                         />
                         <span>{t('questions.approveForQuestionnaire')}</span>
                       </label>
@@ -336,7 +336,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                               )
                             )
                           }
-                          className="h-7 px-2 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08]"
+                          className="h-7 px-2 rounded-lg border border-[#d5daf0] bg-white text-[12px] text-[#171b3c]"
                         >
                           <option value="high">{t('questions.priorityHigh')}</option>
                           <option value="medium">{t('questions.priorityMedium')}</option>
@@ -347,7 +347,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                           onClick={() =>
                             setProposedQuestions((prev) => prev.filter((item) => item.id !== pq.id))
                           }
-                          className="p-1 text-[#6D6C6B] hover:text-[#D9534F] cursor-pointer"
+                          className="p-1 text-[#66708f] hover:text-[#D9534F] cursor-pointer"
                           title={t('questions.removeSuggestion')}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -365,7 +365,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                           )
                         )
                       }
-                      className="w-full h-9 px-3 rounded-lg border border-[#D2CECB] bg-white text-[13.5px] font-medium text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                      className="w-full h-9 px-3 rounded-lg border border-[#d5daf0] bg-white text-[13.5px] font-medium text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
@@ -381,7 +381,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                           )
                         }
                         placeholder={t('questions.affectedRequirementPlaceholder')}
-                        className="h-8 px-2.5 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08]"
+                        className="h-8 px-2.5 rounded-lg border border-[#d5daf0] bg-white text-[12px] text-[#171b3c]"
                       />
                       <input
                         type="text"
@@ -402,7 +402,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                           )
                         }
                         placeholder={t('questions.choicesPlaceholder')}
-                        className="h-8 px-2.5 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08]"
+                        className="h-8 px-2.5 rounded-lg border border-[#d5daf0] bg-white text-[12px] text-[#171b3c]"
                       />
                     </div>
                   </div>
@@ -414,7 +414,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       )}
 
       {showAdd && (
-        <Card padding="md" className="!border-[#1A1919]/45">
+        <Card padding="md" className="!border-[#7769d8]/45">
           <form onSubmit={handleAddSubmit} className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <input
@@ -422,12 +422,12 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                 value={newTargetReq}
                 onChange={(e) => setNewTargetReq(e.target.value)}
                 placeholder={t('questions.affectedAreaPlaceholder')}
-                className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
               <select
                 value={newPriority}
                 onChange={(e) => setNewPriority(e.target.value as ImpactLevel)}
-                className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               >
                 <option value="high">{t('questions.priorityHighBlocking')}</option>
                 <option value="medium">{t('questions.priorityMediumOption')}</option>
@@ -439,7 +439,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               value={newQuestion}
               onChange={(e) => setNewQuestion(e.target.value)}
               placeholder={t('questions.questionPlaceholder')}
-              className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+              className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               required
             />
             <input
@@ -447,7 +447,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               value={newWhy}
               onChange={(e) => setNewWhy(e.target.value)}
               placeholder={t('questions.whyPlaceholder')}
-              className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+              className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
             />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => setShowAdd(false)}>
@@ -492,8 +492,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             onClick={() => setFilter(tab.id)}
             className={`br-glass-btn px-3 py-1.5 rounded-lg text-[12.5px] font-medium cursor-pointer ${
               filter === tab.id
-                ? 'bg-[#1A1919] text-white'
-                : 'bg-white border border-[#E5E2DF] text-[#4B4947] hover:bg-white hover:text-[#0C0A08]'
+                ? 'bg-[#20254b] text-white'
+                : 'bg-white border border-[#e6e9f7] text-[#303653] hover:bg-white hover:text-[#171b3c]'
             }`}
           >
             {tab.label}
@@ -514,7 +514,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             <Card key={q.id} padding="md" className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="h-6 w-6 rounded-lg bg-[#1A1919] text-white text-[12px] font-semibold flex items-center justify-center tabular-nums">
+                  <span className="h-6 w-6 rounded-lg bg-[#20254b] text-white text-[12px] font-semibold flex items-center justify-center tabular-nums">
                     {idx + 1}
                   </span>
                   <ImpactBadge level={q.priority} />
@@ -532,8 +532,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       ? t(QUESTION_STATUS_KEYS[q.status])
                       : q.status.charAt(0).toUpperCase() + q.status.slice(1)}
                   </Badge>
-                  <span className="text-[12px] text-[#6D6C6B]">
-                    {t('questions.impacts')} <strong className="text-[#0C0A08]">{q.affectedRequirement}</strong>
+                  <span className="text-[12px] text-[#66708f]">
+                    {t('questions.impacts')} <strong className="text-[#171b3c]">{q.affectedRequirement}</strong>
                   </span>
                   {q.sourceMode === 'voice_approved' && (
                     <Badge tone="neutral">{t('questions.voiceApproved')}</Badge>
@@ -552,18 +552,18 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                 )}
               </div>
 
-              <h3 className="text-[16px] font-semibold text-[#0C0A08] leading-snug">
+              <h3 className="text-[16px] font-semibold text-[#171b3c] leading-snug">
                 {q.question}
               </h3>
 
-              <p className="text-[13px] text-[#4B4947]">
-                <strong className="text-[#0C0A08]">{t('questions.whyItMatters')} </strong>
+              <p className="text-[13px] text-[#303653]">
+                <strong className="text-[#171b3c]">{t('questions.whyItMatters')} </strong>
                 {q.whyItMatters}
               </p>
 
               {q.suggestedChoices.length > 0 && q.status !== 'answered' && (
                 <div className="space-y-1.5">
-                  <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                  <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#66708f]">
                     {t('questions.suggestedChoicesHeading')}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -574,7 +574,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                         onClick={() =>
                           setAnswerInputs((prev) => ({ ...prev, [q.id]: choice }))
                         }
-                        className="br-glass-btn px-3 py-1.5 rounded-lg bg-white hover:bg-white border border-[#D2CECB] hover:border-[#1A1919] text-[12.5px] text-[#0C0A08] cursor-pointer"
+                        className="br-glass-btn px-3 py-1.5 rounded-lg bg-white hover:bg-white border border-[#d5daf0] hover:border-[#8e82e9] text-[12.5px] text-[#171b3c] cursor-pointer"
                       >
                         {choice}
                       </button>
@@ -592,7 +592,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-[#E5E2DF]">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-[#e6e9f7]">
                   <input
                     type="text"
                     value={answerInputs[q.id] ?? ''}
@@ -600,7 +600,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       setAnswerInputs((prev) => ({ ...prev, [q.id]: e.target.value }))
                     }
                     placeholder={t('questions.answerPlaceholder')}
-                    className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                    className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                   />
                   <Button
                     variant="primary"

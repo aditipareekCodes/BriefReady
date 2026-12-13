@@ -125,15 +125,15 @@ export function MyProfilePage() {
     <div className="space-y-6 max-w-5xl">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <h1 className="text-[24px] font-semibold text-[#0C0A08]">{t('profile.title')}</h1>
-          <p className="text-[13.5px] text-[#6D6C6B] mt-1">
+          <h1 className="text-[24px] font-semibold text-[#171b3c]">{t('profile.title')}</h1>
+          <p className="text-[13.5px] text-[#66708f] mt-1">
             {t('profile.subtitle')}
           </p>
         </div>
         <Button
           variant="secondary"
           size="sm"
-          leftIcon={<Compass className="h-4 w-4 text-[#0C0A08]" />}
+          leftIcon={<Compass className="h-4 w-4 text-[#171b3c]" />}
           onClick={startProductTour}
         >
           {t('profile.replayTour')}
@@ -148,22 +148,22 @@ export function MyProfilePage() {
               <img
                 src={photoUrl}
                 alt={fullName}
-                className="h-16 w-16 rounded-xl object-cover border border-[#D2CECB]"
+                className="h-16 w-16 rounded-xl object-cover border border-[#d5daf0]"
               />
             ) : (
-              <div className="h-16 w-16 rounded-xl bg-[#1A1919] text-white text-[18px] font-semibold flex items-center justify-center shrink-0">
+              <div className="h-16 w-16 rounded-xl bg-[#20254b] text-white text-[18px] font-semibold flex items-center justify-center shrink-0">
                 {initials}
               </div>
             )}
             <div className="min-w-0">
-              <div className="text-[16px] font-semibold text-[#0C0A08] truncate">
+              <div className="text-[16px] font-semibold text-[#171b3c] truncate">
                 {fullName || t('profile.yourNamePlaceholder')}
               </div>
-              <div className="text-[13px] text-[#6D6C6B] truncate">
+              <div className="text-[13px] text-[#66708f] truncate">
                 {professionalTitle || t('profile.defaultProfessionalTitle')}
               </div>
               {studioName && (
-                <div className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0C0A08]">
+                <div className="mt-1 inline-flex items-center gap-1 text-[11.5px] font-medium text-[#171b3c]">
                   <Briefcase className="h-3 w-3" />
                   <span className="truncate">{studioName}</span>
                 </div>
@@ -171,19 +171,19 @@ export function MyProfilePage() {
             </div>
           </div>
 
-          <div className="space-y-2 pt-3 border-t border-[#E5E2DF] text-[12.5px] text-[#4B4947]">
+          <div className="space-y-2 pt-3 border-t border-[#e6e9f7] text-[12.5px] text-[#303653]">
             <div className="flex items-center gap-2">
-              <Mail className="h-3.5 w-3.5 text-[#0C0A08] shrink-0" />
+              <Mail className="h-3.5 w-3.5 text-[#171b3c] shrink-0" />
               <span className="truncate">{freelancer?.email}</span>
             </div>
             {portfolioUrl && (
               <div className="flex items-center gap-2">
-                <Globe className="h-3.5 w-3.5 text-[#0C0A08] shrink-0" />
+                <Globe className="h-3.5 w-3.5 text-[#171b3c] shrink-0" />
                 <a
                   href={portfolioUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="truncate text-[#0C0A08] underline underline-offset-2"
+                  className="truncate text-[#171b3c] underline underline-offset-2"
                 >
                   {portfolioUrl}
                 </a>
@@ -191,20 +191,20 @@ export function MyProfilePage() {
             )}
             {contactInfo && (
               <div className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-[#0C0A08] shrink-0" />
+                <Phone className="h-3.5 w-3.5 text-[#171b3c] shrink-0" />
                 <span className="truncate">{contactInfo}</span>
               </div>
             )}
           </div>
 
           {bio && (
-            <p className="text-[12.5px] leading-relaxed text-[#4B4947] pt-3 border-t border-[#E5E2DF]">
+            <p className="text-[12.5px] leading-relaxed text-[#303653] pt-3 border-t border-[#e6e9f7]">
               {bio}
             </p>
           )}
 
           {skills.length > 0 && (
-            <div className="pt-3 border-t border-[#E5E2DF] flex flex-wrap gap-1.5">
+            <div className="pt-3 border-t border-[#e6e9f7] flex flex-wrap gap-1.5">
               {skills.map((skill) => (
                 <Badge key={skill} tone="neutral">
                   {skill}
@@ -217,9 +217,9 @@ export function MyProfilePage() {
         {/* Editable Form */}
         <Card padding="lg" className="lg:col-span-2">
           <form onSubmit={handleSave} className="space-y-5">
-            <div className="flex items-center gap-2 pb-3 border-b border-[#E5E2DF]">
-              <User className="h-4 w-4 text-[#0C0A08]" />
-              <h2 className="text-[15px] font-semibold text-[#0C0A08]">{t('profile.profileInformation')}</h2>
+            <div className="flex items-center gap-2 pb-3 border-b border-[#e6e9f7]">
+              <User className="h-4 w-4 text-[#171b3c]" />
+              <h2 className="text-[15px] font-semibold text-[#171b3c]">{t('profile.profileInformation')}</h2>
             </div>
 
             {error && (
@@ -231,8 +231,8 @@ export function MyProfilePage() {
             {/* Photo Upload / URL */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex items-center gap-2">
-                <label className="br-glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-white border border-[#D2CECB] text-[12.5px] font-medium text-[#0C0A08] cursor-pointer">
-                  <Upload className="h-3.5 w-3.5 text-[#0C0A08]" />
+                <label className="br-glass-btn inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-white hover:bg-white border border-[#d5daf0] text-[12.5px] font-medium text-[#171b3c] cursor-pointer">
+                  <Upload className="h-3.5 w-3.5 text-[#171b3c]" />
                   <span>{t('profile.uploadPhoto')}</span>
                   <input
                     type="file"
@@ -257,13 +257,13 @@ export function MyProfilePage() {
                 value={photoUrl.startsWith('data:') ? '' : photoUrl}
                 onChange={(e) => setPhotoUrl(e.target.value)}
                 placeholder={t('profile.photoUrlPlaceholder')}
-                className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label htmlFor="prof-name" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+                <label htmlFor="prof-name" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('profile.fullName')}
                 </label>
                 <input
@@ -271,13 +271,13 @@ export function MyProfilePage() {
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                   required
                 />
               </div>
 
               <div>
-                <label htmlFor="prof-email" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+                <label htmlFor="prof-email" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('profile.emailAddress')}
                 </label>
                 <input
@@ -285,12 +285,12 @@ export function MyProfilePage() {
                   type="email"
                   value={freelancer?.email ?? ''}
                   disabled
-                  className="w-full h-9 px-3 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#6D6C6B] cursor-not-allowed"
+                  className="w-full h-9 px-3 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[13px] text-[#66708f] cursor-not-allowed"
                 />
               </div>
 
               <div>
-                <label htmlFor="prof-title" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+                <label htmlFor="prof-title" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('profile.professionalTitle')}
                 </label>
                 <input
@@ -299,12 +299,12 @@ export function MyProfilePage() {
                   value={professionalTitle}
                   onChange={(e) => setProfessionalTitle(e.target.value)}
                   placeholder={t('profile.professionalTitlePlaceholder')}
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 />
               </div>
 
               <div>
-                <label htmlFor="prof-studio" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+                <label htmlFor="prof-studio" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('profile.studioName')}
                 </label>
                 <input
@@ -313,12 +313,12 @@ export function MyProfilePage() {
                   value={studioName}
                   onChange={(e) => setStudioName(e.target.value)}
                   placeholder={t('profile.studioNamePlaceholder')}
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 />
               </div>
 
               <div>
-                <label htmlFor="prof-portfolio" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+                <label htmlFor="prof-portfolio" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('profile.portfolioUrl')}
                 </label>
                 <input
@@ -327,12 +327,12 @@ export function MyProfilePage() {
                   value={portfolioUrl}
                   onChange={(e) => setPortfolioUrl(e.target.value)}
                   placeholder="https://yourstudio.com"
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 />
               </div>
 
               <div>
-                <label htmlFor="prof-contact" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+                <label htmlFor="prof-contact" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('profile.contactInfo')}
                 </label>
                 <input
@@ -341,13 +341,13 @@ export function MyProfilePage() {
                   value={contactInfo}
                   onChange={(e) => setContactInfo(e.target.value)}
                   placeholder={t('profile.contactInfoPlaceholder')}
-                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                  className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="prof-bio" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+              <label htmlFor="prof-bio" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                 {t('profile.bio')}
               </label>
               <textarea
@@ -356,13 +356,13 @@ export function MyProfilePage() {
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
                 placeholder={t('profile.bioPlaceholder')}
-                className="w-full p-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                className="w-full p-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
               />
             </div>
 
             {/* Skills Tag Manager */}
             <div>
-              <label htmlFor="prof-skill" className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+              <label htmlFor="prof-skill" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                 {t('profile.skills')}
               </label>
               <div className="flex gap-2">
@@ -378,7 +378,7 @@ export function MyProfilePage() {
                     }
                   }}
                   placeholder={t('profile.skillPlaceholder')}
-                  className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+                  className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                 />
                 <Button
                   type="button"
@@ -395,13 +395,13 @@ export function MyProfilePage() {
                   {skills.map((skill) => (
                     <span
                       key={skill}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[12px] font-medium text-[#0C0A08]"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#eef1ff]/75 border border-[#d5daf0] text-[12px] font-medium text-[#171b3c]"
                     >
                       {skill}
                       <button
                         type="button"
                         onClick={() => setSkills((prev) => prev.filter((s) => s !== skill))}
-                        className="text-[#6D6C6B] hover:text-[#A83834] cursor-pointer"
+                        className="text-[#66708f] hover:text-[#A83834] cursor-pointer"
                         aria-label={t('profile.removeSkill', { skill })}
                       >
                         <X className="h-3 w-3" />

@@ -9,7 +9,6 @@ import {
   FileCheck2,
   FolderKanban,
   GitBranch,
-  GitCompareArrows,
   Globe,
   HelpCircle,
   Inbox,
@@ -109,12 +108,6 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       icon: <ScanSearch className="h-4 w-4" />,
     },
     {
-      to: '/app/time-machine',
-      label: t('nav.changeTracker'),
-      icon: <GitCompareArrows className="h-4 w-4" />,
-      tourId: 'change-tracker',
-    },
-    {
       to: '/app/assumption-debt',
       label: t('nav.openDecisions'),
       icon: <ShieldAlert className="h-4 w-4" />,
@@ -132,12 +125,6 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       label: t('nav.clarificationTracker'),
       icon: <RefreshCw className="h-4 w-4" />,
       tourId: 'clarification-tracker',
-    },
-    {
-      to: '/app/expectation-match',
-      label: t('nav.designAlignment'),
-      icon: <Layers className="h-4 w-4" />,
-      tourId: 'design-alignment',
     },
     {
       to: '/app/scope-negotiator',
@@ -214,17 +201,17 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       data-tour={item.tourId}
       onClick={onClose}
       className={({ isActive }) =>
-        `group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-[13px] font-medium transition-colors ${
+        `br-glass-btn group flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl text-[13px] font-medium border ${
           isActive
-            ? 'bg-[#1A1919] text-white'
-            : 'text-[#4B4947] hover:bg-[#F4F2F0] hover:text-[#0C0A08]'
+            ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-[#8e82e9]/45 shadow-[0_8px_20px_rgba(81,72,169,0.26),0_0_14px_rgba(137,124,255,0.22),inset_0_1px_0_rgba(255,255,255,0.22)]'
+            : 'border-transparent text-[#303653] hover:bg-white/80 hover:border-[#d5daf0] hover:text-[#171b3c]'
         }`
       }
     >
       {({ isActive }) => (
         <>
           <span className="flex items-center gap-2.5 min-w-0">
-            <span className={isActive ? 'text-[#E4F222]' : 'text-[#6D6C6B] group-hover:text-[#0C0A08]'}>
+            <span className={isActive ? 'text-[#c8c4f5]' : 'text-[#66708f] group-hover:text-[#7769d8] transition-colors'}>
               {item.icon}
             </span>
             <span className="truncate" title={item.label}>
@@ -234,7 +221,7 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
           {item.badge !== undefined && (
             <span
               className={`px-1.5 py-0.5 text-[11px] font-medium rounded-md tabular-nums ${
-                isActive ? 'bg-white/15 text-[#EEECE8]' : 'text-[#6D6C6B]'
+                isActive ? 'bg-white/15 text-[#eef0ff]' : 'text-[#66708f] bg-[#eef1ff]/75'
               }`}
             >
               {item.badge}
@@ -246,11 +233,11 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
   );
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-[#E5E2DF] w-[248px]">
+    <div className="flex flex-col h-full bg-white/70 backdrop-blur-2xl border-r border-white/90 shadow-[6px_0_30px_rgba(77,89,145,0.06)] w-[248px]">
       {/* Brand Header */}
       <div
         data-tour="workspace-brand"
-        className="h-14 px-4 flex items-center justify-between border-b border-[#E5E2DF] shrink-0"
+        className="h-14 px-4 flex items-center justify-between border-b border-[#e6e9f7] shrink-0"
       >
         <button
           type="button"
@@ -258,14 +245,14 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
             navigate('/app');
             onClose();
           }}
-          className="text-left cursor-pointer focus:outline-none"
+          className="text-left cursor-pointer focus:outline-none hover:opacity-90 transition-opacity"
         >
           <BrandLogo />
         </button>
         <button
           type="button"
           onClick={onClose}
-          className="lg:hidden p-1.5 rounded-lg text-[#6D6C6B] hover:bg-[#F4F2F0]"
+          className="lg:hidden p-1.5 rounded-lg text-[#66708f] hover:bg-white/80 hover:text-[#171b3c] cursor-pointer"
           aria-label={t('nav.closeNavigation')}
         >
           <X className="h-4 w-4" />
@@ -276,7 +263,7 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       <div className="px-3 pt-3.5 pb-2">
         <label
           htmlFor="active-brief-select"
-          className="block px-1 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]"
+          className="block px-1 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#66708f]"
         >
           {t('nav.activeProject')}
         </label>
@@ -286,7 +273,7 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
             value={activeBrief?.id ?? ''}
             onChange={(e) => setActiveBriefId(e.target.value)}
             disabled={briefs.length === 0}
-            className="w-full appearance-none bg-white hover:bg-white border border-[#D2CECB] rounded-lg pl-2.5 pr-7 py-1.5 text-[12.5px] font-medium text-[#0C0A08] focus:outline-none focus:border-[#1A1919] cursor-pointer truncate disabled:opacity-60 transition-colors"
+            className="br-glass-btn w-full appearance-none bg-white/85 hover:bg-white border border-[#d5daf0] hover:border-[#8e82e9] rounded-xl pl-2.5 pr-7 py-1.5 text-[12.5px] font-medium text-[#171b3c] focus:outline-none focus:border-[#7769d8] cursor-pointer truncate disabled:opacity-60"
           >
             {briefs.length === 0 ? (
               <option value="">{t('nav.noProjectsYet')}</option>
@@ -298,11 +285,11 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
               ))
             )}
           </select>
-          <ChevronDown className="h-3.5 w-3.5 text-[#6D6C6B] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <ChevronDown className="h-3.5 w-3.5 text-[#66708f] absolute right-2 top-1/2 -translate-y-1/2 pointer-events-none" />
         </div>
-        <div className="flex items-center justify-between px-1 mt-1 text-[11px] text-[#6D6C6B]">
+        <div className="flex items-center justify-between px-1 mt-1 text-[11px] text-[#66708f]">
           <span className="truncate">{activeBrief?.clientName ?? t('nav.createProjectToStart')}</span>
-          <span className="shrink-0 tabular-nums font-medium text-[#0C0A08]">
+          <span className="shrink-0 tabular-nums font-medium text-[#5148a9]">
             {activeScores ? t('nav.percentReady', { value: activeScores.readinessScore }) : '—'}
           </span>
         </div>
@@ -311,27 +298,27 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       {/* Scrollable Navigation */}
       <nav className="flex-1 overflow-y-auto px-2.5 py-2 space-y-4" aria-label={t('nav.primaryNavigation')}>
         <div>
-          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#66708f]">
             {t('nav.sectionWorkspace')}
           </div>
           <div className="space-y-0.5">{workspaceItems.map(renderNavLink)}</div>
         </div>
 
         <div>
-          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#66708f]">
             {t('nav.sectionProjectClarity')}
           </div>
           <div className="space-y-0.5">{intelligenceItems.map(renderNavLink)}</div>
         </div>
 
         <div>
-          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+          <div className="px-2.5 mb-1 text-[10.5px] font-semibold uppercase tracking-wider text-[#66708f]">
             {t('nav.sectionClientSharing')}
           </div>
           <div className="space-y-0.5">{collaborationItems.map(renderNavLink)}</div>
         </div>
 
-        <div className="pt-1 border-t border-[#E5E2DF] space-y-0.5">
+        <div className="pt-1 border-t border-[#e6e9f7] space-y-0.5">
           {renderNavLink({
             to: '/app/settings',
             label: t('nav.settings'),
@@ -342,22 +329,22 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       </nav>
 
       {/* Helpful Navigation & Tour Footer */}
-      <div className="px-3 py-2.5 border-t border-[#E5E2DF] shrink-0 flex items-center justify-between gap-2 text-[11.5px] text-[#6D6C6B]">
+      <div className="px-3 py-2.5 border-t border-[#e6e9f7] shrink-0 flex items-center justify-between gap-2 text-[11.5px] text-[#66708f]">
         <button
           type="button"
           onClick={() => {
             onClose();
             onReplayTour?.();
           }}
-          className="inline-flex items-center gap-1.5 font-medium text-[#0C0A08] hover:text-[#0C0A08] transition-colors cursor-pointer"
+          className="br-glass-btn inline-flex items-center gap-1.5 px-2 py-1 rounded-lg font-medium text-[#171b3c] hover:bg-white/80 hover:text-[#5148a9] cursor-pointer"
         >
-          <Compass className="h-3.5 w-3.5" />
+          <Compass className="h-3.5 w-3.5 text-[#7769d8]" />
           <span>{t('nav.productTour')}</span>
         </button>
         <Link
           to="/"
           onClick={onClose}
-          className="inline-flex items-center gap-1 font-medium text-[#6D6C6B] hover:text-[#0C0A08] transition-colors"
+          className="br-glass-btn inline-flex items-center gap-1 px-2 py-1 rounded-lg font-medium text-[#66708f] hover:bg-white/80 hover:text-[#5148a9]"
         >
           <Globe className="h-3.5 w-3.5" />
           <span>{t('nav.landingPage')}</span>
@@ -373,7 +360,7 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden flex">
           <div
-            className="fixed inset-0 bg-[#1A1919]/35 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-[#171b3c]/35 backdrop-blur-[4px]"
             onClick={onClose}
             aria-hidden="true"
           />

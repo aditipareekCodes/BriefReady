@@ -220,14 +220,14 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       {/* Header */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#0C0A08]">
-            <Sparkles className="h-3.5 w-3.5 text-[#0C0A08]" />
+          <div className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-wider text-[#171b3c]">
+            <Sparkles className="h-3.5 w-3.5 text-[#171b3c]" />
             <span>{t('clarity.eyebrow')}</span>
           </div>
-          <h1 className="text-[25px] font-semibold text-[#0C0A08] mt-1">
+          <h1 className="text-[25px] font-semibold text-[#171b3c] mt-1">
             {activeBrief.name}
           </h1>
-          <p className="text-[13.5px] text-[#6D6C6B] mt-0.5 max-w-2xl">
+          <p className="text-[13.5px] text-[#66708f] mt-0.5 max-w-2xl">
             {t('clarity.subtitle')}
           </p>
         </div>
@@ -271,17 +271,17 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       {sum && (
         <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           <Card padding="md">
-            <div className="text-[11.5px] text-[#6D6C6B]">{t('clarity.kpiTotal')}</div>
-            <div className="text-[22px] font-semibold text-[#0C0A08] mt-1 tabular-nums">
+            <div className="text-[11.5px] text-[#66708f]">{t('clarity.kpiTotal')}</div>
+            <div className="text-[22px] font-semibold text-[#171b3c] mt-1 tabular-nums">
               {sum.totalRequirements}
             </div>
           </Card>
           <Card padding="md">
-            <div className="text-[11.5px] text-[#6D6C6B]">{t('clarity.kpiResolved')}</div>
+            <div className="text-[11.5px] text-[#66708f]">{t('clarity.kpiResolved')}</div>
             <div className="text-[22px] font-semibold text-[#18A957] mt-1 tabular-nums">
               {sum.resolvedRequirements}
             </div>
-            <div className="text-[11px] text-[#6D6C6B]">
+            <div className="text-[11px] text-[#66708f]">
               {t('clarity.kpiResolvedBreakdown', {
                 confirmed: sum.confirmedCount,
                 clarified: sum.clarifiedCount,
@@ -289,26 +289,26 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             </div>
           </Card>
           <Card padding="md">
-            <div className="text-[11.5px] text-[#6D6C6B]">{t('clarity.status_partially_clarified')}</div>
+            <div className="text-[11.5px] text-[#66708f]">{t('clarity.status_partially_clarified')}</div>
             <div className="text-[22px] font-semibold text-[#B45309] mt-1 tabular-nums">
               {sum.partiallyClarifiedCount}
             </div>
           </Card>
           <Card padding="md">
-            <div className="text-[11.5px] text-[#6D6C6B]">{t('clarity.status_still_unclear')}</div>
-            <div className="text-[22px] font-semibold text-[#0C0A08] mt-1 tabular-nums">
+            <div className="text-[11.5px] text-[#66708f]">{t('clarity.status_still_unclear')}</div>
+            <div className="text-[22px] font-semibold text-[#171b3c] mt-1 tabular-nums">
               {sum.stillUnclearCount}
             </div>
           </Card>
           <Card padding="md">
-            <div className="text-[11.5px] text-[#6D6C6B]">{t('clarity.status_conflicting')}</div>
+            <div className="text-[11.5px] text-[#66708f]">{t('clarity.status_conflicting')}</div>
             <div className="text-[22px] font-semibold text-[#A83834] mt-1 tabular-nums">
               {sum.conflictingCount}
             </div>
           </Card>
           <Card padding="md">
-            <div className="text-[11.5px] text-[#6D6C6B]">{t('clarity.status_awaiting_response')}</div>
-            <div className="text-[22px] font-semibold text-[#0C0A08] mt-1 tabular-nums">
+            <div className="text-[11.5px] text-[#66708f]">{t('clarity.status_awaiting_response')}</div>
+            <div className="text-[22px] font-semibold text-[#171b3c] mt-1 tabular-nums">
               {sum.awaitingResponseCount}
             </div>
           </Card>
@@ -350,8 +350,8 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               onClick={() => setFilter(pill.id)}
               className={`br-glass-btn px-3 py-1.5 rounded-lg text-[12px] font-medium cursor-pointer ${
                 filter === pill.id
-                  ? 'bg-[#1A1919] text-white'
-                  : 'bg-white border border-[#E5E2DF] text-[#4B4947] hover:bg-white hover:text-[#0C0A08]'
+                  ? 'bg-[#20254b] text-white'
+                  : 'bg-white border border-[#e6e9f7] text-[#303653] hover:bg-white hover:text-[#171b3c]'
               }`}
             >
               {pill.label}
@@ -364,13 +364,13 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('clarity.searchPlaceholder')}
-          className="w-full md:w-72 h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
+          className="w-full md:w-72 h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
         />
       </div>
 
       {loading ? (
-        <Card padding="lg" className="py-12 flex items-center justify-center gap-2 text-[#6D6C6B]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+        <Card padding="lg" className="py-12 flex items-center justify-center gap-2 text-[#66708f]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#171b3c]" />
           <span>{t('clarity.loading')}</span>
         </Card>
       ) : filteredItems.length === 0 ? (
@@ -394,7 +394,11 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left Pane: Requirement List */}
-          <Card padding="none" className="lg:col-span-5 divide-y divide-[#E5E2DF] overflow-hidden">
+          <div className="lg:col-span-5 space-y-2">
+            <p className="text-[12px] font-normal text-[#66708f] text-left">
+              Click on any requirement below to view further details.
+            </p>
+            <Card padding="none" className="divide-y divide-[#e6e9f7] overflow-hidden">
             {filteredItems.map((item) => {
               const meta = STATUS_META[item.currentStatus];
               const isSelected = selected?.id === item.id;
@@ -404,11 +408,11 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                   type="button"
                   onClick={() => setSelectedId(item.id)}
                   className={`w-full text-left p-4 transition-colors cursor-pointer ${
-                    isSelected ? 'bg-[#F4F2F0] border-l-4 border-l-[#1A1919]' : 'hover:bg-[#F4F2F0]'
+                    isSelected ? 'bg-[#eef1ff]/75 border-l-4 border-l-[#20254b]' : 'hover:bg-[#eef1ff]/75'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="text-[14px] font-semibold text-[#0C0A08] leading-snug">
+                    <div className="text-[14px] font-semibold text-[#171b3c] leading-snug">
                       {item.requirementTitle}
                     </div>
                     <Badge tone={meta.tone} dot>
@@ -416,11 +420,11 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                     </Badge>
                   </div>
 
-                  <p className="text-[12.5px] text-[#6D6C6B] mt-1 line-clamp-2">
+                  <p className="text-[12.5px] text-[#66708f] mt-1 line-clamp-2">
                     {item.resolutionExplanation}
                   </p>
 
-                  <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-[#6D6C6B]">
+                  <div className="flex flex-wrap items-center gap-2 mt-2 text-[11px] text-[#66708f]">
                     {item.manualReviewFlagged && (
                       <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[#FBEEED] text-[#A83834] font-semibold">
                         <AlertTriangle className="h-3 w-3" />
@@ -428,7 +432,7 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       </span>
                     )}
                     {item.freelancerReviewStatus !== 'pending' && (
-                      <span className="px-1.5 py-0.5 rounded bg-[#F4F2F0] text-[#0C0A08] font-medium">
+                      <span className="px-1.5 py-0.5 rounded bg-[#eef1ff]/75 text-[#171b3c] font-medium">
                         {reviewLabel(item.freelancerReviewStatus)}
                       </span>
                     )}
@@ -437,12 +441,13 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                 </button>
               );
             })}
-          </Card>
+            </Card>
+          </div>
 
           {/* Right Pane: Requirement Detail View */}
           {selected && (
             <Card padding="lg" className="lg:col-span-7 space-y-5">
-              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#E5E2DF]">
+              <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#e6e9f7]">
                 <div>
                   <div className="flex flex-wrap items-center gap-2">
                     <Badge tone={STATUS_META[selected.currentStatus].tone} dot>
@@ -452,14 +457,14 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       {t('clarity.reviewStatus', { status: reviewLabel(selected.freelancerReviewStatus) })}
                     </Badge>
                   </div>
-                  <h2 className="text-[19px] font-semibold text-[#0C0A08] mt-2">
+                  <h2 className="text-[19px] font-semibold text-[#171b3c] mt-2">
                     {selected.requirementTitle}
                   </h2>
-                  <p className="text-[12.5px] text-[#6D6C6B] mt-0.5">
+                  <p className="text-[12.5px] text-[#66708f] mt-0.5">
                     {t(STATUS_META[selected.currentStatus].hintKey)}
                   </p>
                 </div>
-                <span className="text-[11.5px] text-[#6D6C6B]">
+                <span className="text-[11.5px] text-[#66708f]">
                   {t('common.updatedAt', { date: formatDate(selected.updatedAt) })}
                 </span>
               </div>
@@ -484,42 +489,42 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
 
               {/* Original Statement & Source (Immutable) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5 space-y-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5 space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#66708f]">
                     {t('clarity.originalRequirement')}
                   </div>
-                  <p className="text-[13px] text-[#0C0A08] leading-relaxed">
+                  <p className="text-[13px] text-[#171b3c] leading-relaxed">
                     {selected.originalRequirementText}
                   </p>
-                  <div className="text-[11.5px] text-[#6D6C6B] pt-1 border-t border-[#E5E2DF]">
+                  <div className="text-[11.5px] text-[#66708f] pt-1 border-t border-[#e6e9f7]">
                     {t('clarity.source', { source: selected.originalSource })}
                   </div>
                 </div>
 
-                <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5 space-y-1">
-                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3.5 space-y-1">
+                  <div className="text-[11px] font-semibold uppercase tracking-wider text-[#66708f]">
                     {t('clarity.clientQuestionResponse')}
                   </div>
-                  <div className="text-[12.5px] font-medium text-[#0C0A08]">
+                  <div className="text-[12.5px] font-medium text-[#171b3c]">
                     {selected.clientQuestion || t('clarity.noLinkedQuestion')}
                   </div>
-                  <div className="text-[13px] text-[#4B4947] pt-1 border-t border-[#E5E2DF]">
+                  <div className="text-[13px] text-[#303653] pt-1 border-t border-[#e6e9f7]">
                     {selected.clientAnswer ? (
                       <span>&ldquo;{selected.clientAnswer}&rdquo;</span>
                     ) : (
-                      <span className="text-[#8E8C8A] italic">{t('clarity.noClientAnswer')}</span>
+                      <span className="text-[#727b99] italic">{t('clarity.noClientAnswer')}</span>
                     )}
                   </div>
                 </div>
               </div>
 
               {/* Why Status Assigned + Remaining Info */}
-              <div className="rounded-lg border border-[#D2CECB] bg-white p-4 space-y-2.5">
-                <div className="flex items-center gap-2 text-[13px] font-semibold text-[#0C0A08]">
-                  <ShieldAlert className="h-4 w-4 text-[#0C0A08]" />
+              <div className="rounded-lg border border-[#d5daf0] bg-white p-4 space-y-2.5">
+                <div className="flex items-center gap-2 text-[13px] font-semibold text-[#171b3c]">
+                  <ShieldAlert className="h-4 w-4 text-[#171b3c]" />
                   <span>{t('clarity.whyStatus')}</span>
                 </div>
-                <p className="text-[13px] text-[#4B4947] leading-relaxed">
+                <p className="text-[13px] text-[#303653] leading-relaxed">
                   {selected.resolutionExplanation}
                 </p>
                 {selected.remainingInformationNeeded && (
@@ -532,11 +537,11 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
 
               {/* Evidence Sources */}
               <div className="space-y-2">
-                <div className="text-[12px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                <div className="text-[12px] font-semibold uppercase tracking-wider text-[#66708f]">
                   {t('clarity.evidenceSources', { count: selected.supportingEvidence.length })}
                 </div>
                 {selected.supportingEvidence.length === 0 ? (
-                  <p className="text-[12.5px] text-[#6D6C6B]">
+                  <p className="text-[12.5px] text-[#66708f]">
                     {t('clarity.noEvidence')}
                   </p>
                 ) : (
@@ -544,7 +549,7 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                     {selected.supportingEvidence.map((ev, idx) => (
                       <div
                         key={`${ev.sourceType}-${idx}`}
-                        className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] px-3.5 py-2.5 flex items-start justify-between gap-3 text-[12.5px]"
+                        className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] px-3.5 py-2.5 flex items-start justify-between gap-3 text-[12.5px]"
                       >
                         <div className="space-y-1">
                           <div className="flex items-center gap-1.5">
@@ -567,8 +572,8 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                               {ev.verified ? t('clarity.verified') : t('clarity.unverified')}
                             </Badge>
                           </div>
-                          <div className="text-[#0C0A08]">&ldquo;{ev.quote}&rdquo;</div>
-                          {ev.note && <div className="text-[11.5px] text-[#6D6C6B]">{ev.note}</div>}
+                          <div className="text-[#171b3c]">&ldquo;{ev.quote}&rdquo;</div>
+                          {ev.note && <div className="text-[11.5px] text-[#66708f]">{ev.note}</div>}
                         </div>
                       </div>
                     ))}
@@ -580,23 +585,23 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               {selected.followUpQuestion && (
                 <div className="rounded-xl br-glass-dark text-white p-4 space-y-2.5">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#E4F222]">
+                    <span className="text-[11px] font-semibold uppercase tracking-wider text-[#c8c4f5]">
                       {t('clarity.nextFollowUp')}
                     </span>
-                    <span className="text-[11px] text-[#A8A4A0]">
+                    <span className="text-[11px] text-[#b4bce0]">
                       {t('clarity.askedHistory', { count: selected.askedQuestionsHistory.length })}
                     </span>
                   </div>
                   <p className="text-[13.5px] font-medium">{selected.followUpQuestion}</p>
                   {selected.followUpWhy && (
-                    <p className="text-[12px] text-[#A8A4A0]">{selected.followUpWhy}</p>
+                    <p className="text-[12px] text-[#b4bce0]">{selected.followUpWhy}</p>
                   )}
                   {selected.followUpChoices.length > 0 && (
                     <div className="flex flex-wrap gap-1.5 pt-1">
                       {selected.followUpChoices.map((ch) => (
                         <span
                           key={ch}
-                          className="px-2 py-0.5 rounded-lg bg-white/10 border border-white/15 text-[11.5px] text-[#D2CECB]"
+                          className="px-2 py-0.5 rounded-lg bg-white/10 border border-white/15 text-[11.5px] text-[#d5daf0]"
                         >
                           {ch}
                         </span>
@@ -607,14 +612,14 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               )}
 
               {/* Freelancer Review Actions */}
-              <div className="rounded-lg border border-[#D2CECB] bg-[#F4F2F0] p-4 space-y-3">
-                <div className="text-[13px] font-semibold text-[#0C0A08]">
+              <div className="rounded-lg border border-[#d5daf0] bg-[#eef1ff]/75 p-4 space-y-3">
+                <div className="text-[13px] font-semibold text-[#171b3c]">
                   {t('clarity.reviewSectionTitle')}
                 </div>
 
                 <div className="grid grid-cols-1 gap-2.5">
                   <div>
-                    <label className="block text-[11.5px] font-medium text-[#6D6C6B] mb-1">
+                    <label className="block text-[11.5px] font-medium text-[#66708f] mb-1">
                       {t('clarity.reviewNoteLabel')}
                     </label>
                     <textarea
@@ -622,12 +627,12 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       value={reviewNote}
                       onChange={(e) => setReviewNote(e.target.value)}
                       placeholder={t('clarity.reviewNotePlaceholder')}
-                      className="w-full p-2.5 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                      className="w-full p-2.5 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-[11.5px] font-medium text-[#6D6C6B] mb-1">
+                    <label className="block text-[11.5px] font-medium text-[#66708f] mb-1">
                       {t('clarity.followUpLabel')}
                     </label>
                     <input
@@ -635,7 +640,7 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       value={followUpPrompt}
                       onChange={(e) => setFollowUpPrompt(e.target.value)}
                       placeholder={t('clarity.followUpPlaceholder')}
-                      className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
+                      className="w-full h-9 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                     />
                   </div>
                 </div>
@@ -663,7 +668,7 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                     variant="primary"
                     size="sm"
                     disabled={actionBusy}
-                    leftIcon={<Clock className="h-3.5 w-3.5 text-[#E4F222]" />}
+                    leftIcon={<Clock className="h-3.5 w-3.5 text-[#c8c4f5]" />}
                     onClick={() => void handleReviewAction('mark_resolved')}
                   >
                     {t('clarity.markResolved')}
@@ -672,9 +677,9 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               </div>
 
               {/* Clarification Audit History */}
-              <div className="space-y-2.5 pt-2 border-t border-[#E5E2DF]">
-                <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#0C0A08]">
-                  <History className="h-4 w-4 text-[#0C0A08]" />
+              <div className="space-y-2.5 pt-2 border-t border-[#e6e9f7]">
+                <div className="flex items-center gap-2 text-[12.5px] font-semibold text-[#171b3c]">
+                  <History className="h-4 w-4 text-[#171b3c]" />
                   <span>{t('clarity.auditHistory', { count: selected.revisions.length })}</span>
                 </div>
 
@@ -682,22 +687,22 @@ function ClarityLoopInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                   {selected.revisions.map((rev) => (
                     <div
                       key={rev.id}
-                      className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 text-[12px] space-y-1"
+                      className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 text-[12px] space-y-1"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex items-center gap-1.5 font-semibold text-[#0C0A08]">
+                        <div className="flex items-center gap-1.5 font-semibold text-[#171b3c]">
                           <span>{tx(`clarity.actor_${rev.actor}`, rev.actor.replace('_', ' '))}</span>
-                          <span className="text-[#6D6C6B]">·</span>
+                          <span className="text-[#66708f]">·</span>
                           <span>{tx(`clarity.action_${rev.action}`, rev.action.replace('_', ' '))}</span>
                         </div>
-                        <span className="text-[#6D6C6B]">{formatDate(rev.createdAt)}</span>
+                        <span className="text-[#66708f]">{formatDate(rev.createdAt)}</span>
                       </div>
-                      <div className="text-[11.5px] text-[#4B4947]">
+                      <div className="text-[11.5px] text-[#303653]">
                         {t('clarity.statusLabel')}{' '}
                         {rev.fromStatus ? `${statusLabel(rev.fromStatus)} → ` : ''}
                         <strong>{statusLabel(rev.toStatus)}</strong>
                       </div>
-                      <p className="text-[#4B4947]">{rev.explanation}</p>
+                      <p className="text-[#303653]">{rev.explanation}</p>
                     </div>
                   ))}
                 </div>

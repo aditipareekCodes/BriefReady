@@ -105,8 +105,8 @@ export function ScopeIntakeForm({ briefId, baselineRequirements, onCreated, onEr
     <Card padding="lg">
       <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
         <div>
-          <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('scopeCreep.formTitle')}</h2>
-          <p className="mt-0.5 text-[13px] text-[#6D6C6B]">{t('scopeCreep.formHint')}</p>
+          <h2 className="text-[16px] font-semibold text-[#171b3c]">{t('scopeCreep.formTitle')}</h2>
+          <p className="mt-0.5 text-[13px] text-[#66708f]">{t('scopeCreep.formHint')}</p>
         </div>
         <div className="grid gap-3 md:grid-cols-2">
           <div>
@@ -219,7 +219,7 @@ export function ScopeIntakeForm({ briefId, baselineRequirements, onCreated, onEr
               ))}
             </select>
             {baselineRequirements.length === 0 && (
-              <p className="mt-1 text-[12px] text-[#6D6C6B]">{t('scopeCreep.formRelatedEmpty')}</p>
+              <p className="mt-1 text-[12px] text-[#66708f]">{t('scopeCreep.formRelatedEmpty')}</p>
             )}
           </div>
           <div>
@@ -235,13 +235,13 @@ export function ScopeIntakeForm({ briefId, baselineRequirements, onCreated, onEr
               />
               <label
                 htmlFor="sg-file"
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#D2CECB] bg-white px-3 text-[13px] font-medium text-[#0C0A08] hover:bg-[#EEECE8]"
+                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-md border border-[#d5daf0] bg-white px-3 text-[13px] font-medium text-[#171b3c] hover:bg-[#e5e9ff]"
               >
                 <Paperclip className="h-3.5 w-3.5" aria-hidden="true" />
                 {t('scopeCreep.formAttachmentChoose')}
               </label>
               {file && (
-                <span className="inline-flex items-center gap-1 rounded-md bg-[#F4F2F0] px-2 py-1 text-[12px] text-[#0C0A08]">
+                <span className="inline-flex items-center gap-1 rounded-md bg-[#eef1ff]/75 px-2 py-1 text-[12px] text-[#171b3c]">
                   {file.name}
                   <button
                     type="button"
@@ -250,14 +250,14 @@ export function ScopeIntakeForm({ briefId, baselineRequirements, onCreated, onEr
                       if (fileRef.current) fileRef.current.value = '';
                     }}
                     aria-label={t('scopeCreep.formAttachmentRemove')}
-                    className="rounded p-0.5 hover:bg-[#E5E2DF]"
+                    className="rounded p-0.5 hover:bg-[#e6e9f7]"
                   >
                     <X className="h-3 w-3" aria-hidden="true" />
                   </button>
                 </span>
               )}
             </div>
-            <p className="mt-1 text-[12px] text-[#6D6C6B]">{t('scopeCreep.formAttachmentHint')}</p>
+            <p className="mt-1 text-[12px] text-[#66708f]">{t('scopeCreep.formAttachmentHint')}</p>
             {errors.attachment && <p role="alert" className="mt-1 text-[12px] text-[#A83834]">{errors.attachment}</p>}
           </div>
         </div>
@@ -271,7 +271,7 @@ export function ScopeIntakeForm({ briefId, baselineRequirements, onCreated, onEr
           >
             {busy ? t('scopeCreep.analyzing') : t('scopeCreep.analyze')}
           </Button>
-          <p className="text-[12px] text-[#6D6C6B]">{t('scopeCreep.formNeverRequirement')}</p>
+          <p className="text-[12px] text-[#66708f]">{t('scopeCreep.formNeverRequirement')}</p>
         </div>
       </form>
     </Card>

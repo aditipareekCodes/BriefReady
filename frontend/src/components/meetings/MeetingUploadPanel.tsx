@@ -141,10 +141,10 @@ export function MeetingUploadPanel({ briefId, meetingId, capabilities, onUploade
   ];
 
   return (
-    <div className="rounded-xl bg-white border border-[#D2CECB] p-4 space-y-4">
+    <div className="rounded-xl bg-white border border-[#d5daf0] p-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="text-[15px] font-semibold text-[#0C0A08]">{t('meetings.wsUploadTitle')}</h3>
-        <div className="inline-flex rounded-lg border border-[#D2CECB] bg-[#F4F2F0] p-0.5" role="tablist">
+        <h3 className="text-[15px] font-semibold text-[#171b3c]">{t('meetings.wsUploadTitle')}</h3>
+        <div className="inline-flex rounded-lg border border-[#d5daf0] bg-[#eef1ff]/75 p-0.5" role="tablist">
           {tabs.map((tab) => (
             <button
               key={tab.id}
@@ -154,7 +154,7 @@ export function MeetingUploadPanel({ briefId, meetingId, capabilities, onUploade
               disabled={busy}
               onClick={() => switchMode(tab.id)}
               className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors ${
-                mode === tab.id ? 'bg-[#1A1919] text-white' : 'text-[#4B4947] hover:text-[#0C0A08]'
+                mode === tab.id ? 'bg-[#20254b] text-white' : 'text-[#303653] hover:text-[#171b3c]'
               }`}
             >
               {tab.icon}
@@ -189,11 +189,11 @@ export function MeetingUploadPanel({ briefId, meetingId, capabilities, onUploade
           value={pasted}
           onChange={(e) => setPasted(e.target.value)}
           placeholder={t('meetings.wsPastePlaceholder')}
-          className="w-full rounded-lg bg-white border border-[#D2CECB] p-3 text-[13px] text-[#0C0A08] font-mono focus:outline-none focus:border-[#1A1919]"
+          className="w-full rounded-lg bg-white border border-[#d5daf0] p-3 text-[13px] text-[#171b3c] font-mono focus:outline-none focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
           disabled={busy}
         />
       ) : (
-        <div className="rounded-lg border border-dashed border-[#B9B4B0] bg-[#F4F2F0] p-4 flex flex-wrap items-center gap-3">
+        <div className="rounded-lg border border-dashed border-[#b9c1e6] bg-[#eef1ff]/75 p-4 flex flex-wrap items-center gap-3">
           <input
             ref={inputRef}
             type="file"
@@ -215,10 +215,10 @@ export function MeetingUploadPanel({ briefId, meetingId, capabilities, onUploade
             {t('meetings.wsChooseFile')}
           </Button>
           <div className="min-w-0">
-            <div className="text-[13px] text-[#0C0A08] truncate">
+            <div className="text-[13px] text-[#171b3c] truncate">
               {file ? `${file.name} · ${formatBytes(file.size)}` : t('meetings.wsNoFile')}
             </div>
-            <div className="text-[12px] text-[#6D6C6B]">
+            <div className="text-[12px] text-[#66708f]">
               {mode === 'audio'
                 ? t('meetings.wsAudioHint', { size: formatBytes(audioLimit) })
                 : t('meetings.wsFileHint', { size: formatBytes(transcriptLimit) })}
@@ -229,14 +229,14 @@ export function MeetingUploadPanel({ briefId, meetingId, capabilities, onUploade
 
       <div className="flex flex-wrap items-end gap-3">
         <div>
-          <label htmlFor={`lang-${meetingId}`} className="block text-[12px] font-semibold text-[#0C0A08] mb-1">
+          <label htmlFor={`lang-${meetingId}`} className="block text-[12px] font-semibold text-[#171b3c] mb-1">
             {t('meetings.wsLanguage')}
           </label>
           <select
             id={`lang-${meetingId}`}
             value={language}
             onChange={(e) => setLanguage(e.target.value as TranscriptLanguage)}
-            className="h-9 px-2.5 rounded-lg bg-white border border-[#D2CECB] text-[13px]"
+            className="h-9 px-2.5 rounded-lg bg-white border border-[#d5daf0] text-[13px]"
             disabled={busy}
           >
             {(Object.keys(LANGUAGE_KEYS) as TranscriptLanguage[]).map((lang) => (
@@ -248,27 +248,27 @@ export function MeetingUploadPanel({ briefId, meetingId, capabilities, onUploade
         </div>
       </div>
 
-      <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 space-y-2">
-        <p className="text-[12.5px] text-[#4B4947] flex items-start gap-2">
-          <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#0C0A08]" />
+      <div className="rounded-lg bg-[#eef1ff]/75 border border-[#e6e9f7] p-3 space-y-2">
+        <p className="text-[12.5px] text-[#303653] flex items-start gap-2">
+          <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#171b3c]" />
           <span>{t('meetings.wsConfidentialityNotice')}</span>
         </p>
-        <label className="flex items-start gap-2 text-[13px] text-[#0C0A08] cursor-pointer">
+        <label className="flex items-start gap-2 text-[13px] text-[#171b3c] cursor-pointer">
           <input
             type="checkbox"
             checked={consent}
             onChange={(e) => setConsent(e.target.checked)}
-            className="mt-0.5 accent-[#1A1919]"
+            className="mt-0.5 accent-[#7769d8]"
             disabled={busy}
           />
           <span>{t('meetings.wsConsentLabel')}</span>
         </label>
-        <label className="flex items-start gap-2 text-[13px] text-[#0C0A08] cursor-pointer">
+        <label className="flex items-start gap-2 text-[13px] text-[#171b3c] cursor-pointer">
           <input
             type="checkbox"
             checked={ack}
             onChange={(e) => setAck(e.target.checked)}
-            className="mt-0.5 accent-[#1A1919]"
+            className="mt-0.5 accent-[#7769d8]"
             disabled={busy}
           />
           <span>{t('meetings.wsConfidentialityAck')}</span>
@@ -285,10 +285,10 @@ export function MeetingUploadPanel({ briefId, meetingId, capabilities, onUploade
       <div className="flex flex-wrap items-center justify-end gap-2">
         {busy && progress !== null && (
           <>
-            <div className="flex-1 min-w-[160px] h-2 rounded-full bg-[#EEECE8] overflow-hidden" aria-hidden="true">
-              <div className="h-full bg-[#1A1919] transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
+            <div className="flex-1 min-w-[160px] h-2 rounded-full bg-[#eef1ff] overflow-hidden" aria-hidden="true">
+              <div className="h-full bg-[#20254b] transition-all" style={{ width: `${Math.round(progress * 100)}%` }} />
             </div>
-            <span className="text-[12px] text-[#4B4947] tabular-nums">
+            <span className="text-[12px] text-[#303653] tabular-nums">
               {t('meetings.wsUploading', { percent: Math.round(progress * 100) })}
             </span>
             <Button

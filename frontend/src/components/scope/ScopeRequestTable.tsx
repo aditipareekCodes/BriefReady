@@ -16,7 +16,7 @@ interface Props {
 }
 
 const selectClass =
-  'rounded-lg border border-[#D2CECB] bg-white px-2.5 py-1.5 text-[13px] text-[#0C0A08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919]/40';
+  'rounded-lg border border-[#d5daf0] bg-white px-2.5 py-1.5 text-[13px] text-[#171b3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8]/40';
 
 export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
   const { t, tx, formatDate } = useI18n();
@@ -80,7 +80,7 @@ export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
         <button
           type="button"
           onClick={() => setSort((s) => ({ key, dir: s.key === key ? ((s.dir * -1) as 1 | -1) : 1 }))}
-          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#4B4947] hover:text-[#0C0A08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919]/40 rounded"
+          className="inline-flex items-center gap-1 text-[12px] font-semibold text-[#303653] hover:text-[#171b3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8]/40 rounded"
         >
           {label}
           <Icon className="h-3 w-3" aria-hidden="true" />
@@ -91,16 +91,16 @@ export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
 
   return (
     <Card padding="none" className="overflow-hidden">
-      <div className="flex flex-wrap items-center gap-2 border-b border-[#E5E2DF] p-4">
+      <div className="flex flex-wrap items-center gap-2 border-b border-[#e6e9f7] p-4">
         <div className="relative min-w-[200px] flex-1">
-          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6D6C6B]" aria-hidden="true" />
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#66708f]" aria-hidden="true" />
           <input
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={t('scopeCreep.searchPlaceholder')}
             aria-label={t('scopeCreep.searchPlaceholder')}
-            className="w-full rounded-lg border border-[#D2CECB] bg-white py-1.5 pl-8 pr-3 text-[13px] text-[#0C0A08] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919]/40"
+            className="w-full rounded-lg border border-[#d5daf0] bg-white py-1.5 pl-8 pr-3 text-[13px] text-[#171b3c] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8]/40"
           />
         </div>
         <select aria-label={t('scopeCreep.filterClassification')} value={cls} onChange={(e) => setCls(e.target.value as typeof cls)} className={selectClass}>
@@ -137,14 +137,14 @@ export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
         </select>
       </div>
       {rows.length === 0 ? (
-        <p className="px-4 py-8 text-center text-[13px] text-[#6D6C6B]">
+        <p className="px-4 py-8 text-center text-[13px] text-[#66708f]">
           {items.length === 0 ? t('scopeCreep.emptyDesc') : t('scopeCreep.emptyFiltered')}
         </p>
       ) : (
         <div className="overflow-x-auto">
           <table className="w-full min-w-[760px] border-collapse">
             <caption className="sr-only">{t('scopeCreep.tableCaption')}</caption>
-            <thead className="bg-[#FAF9F7]">
+            <thead className="bg-[#f4f6ff]/80">
               <tr>
                 {header('title', t('scopeCreep.colRequest'))}
                 {header('submittedBy', t('scopeCreep.colSubmittedBy'))}
@@ -162,7 +162,7 @@ export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
                   <tr
                     key={c.id}
                     onClick={() => onSelect(c.id)}
-                    className={`cursor-pointer border-t border-[#E5E2DF] text-[13px] ${selected ? 'bg-[#F4F2F0]' : 'hover:bg-[#FAF9F7]'}`}
+                    className={`cursor-pointer border-t border-[#e6e9f7] text-[13px] ${selected ? 'bg-[#eef1ff]/75' : 'hover:bg-[#f4f6ff]/80'}`}
                   >
                     <td className="max-w-[260px] px-3 py-2.5">
                       <button
@@ -172,16 +172,16 @@ export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
                           onSelect(c.id);
                         }}
                         aria-current={selected ? 'true' : undefined}
-                        className="block w-full truncate text-left font-medium text-[#0C0A08] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1A1919]/40 rounded"
+                        className="block w-full truncate text-left font-medium text-[#171b3c] hover:underline focus:outline-none focus-visible:ring-2 focus-visible:ring-[#7769d8]/40 rounded"
                         title={c.title}
                       >
                         {c.title}
                       </button>
-                      <span className="block text-[12px] text-[#6D6C6B]">
+                      <span className="block text-[12px] text-[#66708f]">
                         {tx(`scopeCreep.source_${c.source}`, c.source)} · {tx(`scopeCreep.priority_${c.priority}`, c.priority)}
                       </span>
                     </td>
-                    <td className="px-3 py-2.5 text-[#4B4947]">
+                    <td className="px-3 py-2.5 text-[#303653]">
                       {c.submittedByName || tx(`scopeCreep.actor_${c.submittedByRole}`, c.submittedByRole)}
                     </td>
                     <td className="px-3 py-2.5">
@@ -189,16 +189,16 @@ export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
                         {tx(`scopeCreep.class_${c.classification}`, c.classification)}
                       </Badge>
                     </td>
-                    <td className="px-3 py-2.5 font-medium text-[#0C0A08]">
+                    <td className="px-3 py-2.5 font-medium text-[#171b3c]">
                       {c.relatedRequirementCodes.length ? c.relatedRequirementCodes.slice(0, 2).join(', ') : '—'}
                     </td>
-                    <td className="px-3 py-2.5 text-[#4B4947]">
+                    <td className="px-3 py-2.5 text-[#303653]">
                       {c.referenceVersionNumber ? t('scopeCreep.versionShort', { version: c.referenceVersionNumber }) : t('scopeCreep.noBaselineShort')}
                     </td>
                     <td className="px-3 py-2.5">
                       <Badge tone={STATE_TONE[c.workflowState]}>{tx(`scopeCreep.state_${c.workflowState}`, c.workflowState)}</Badge>
                     </td>
-                    <td className="whitespace-nowrap px-3 py-2.5 text-[12px] text-[#6D6C6B]">
+                    <td className="whitespace-nowrap px-3 py-2.5 text-[12px] text-[#66708f]">
                       <time dateTime={c.createdAt}>{formatDate(c.createdAt, { day: 'numeric', month: 'short', year: 'numeric' })}</time>
                     </td>
                   </tr>
@@ -208,7 +208,7 @@ export function ScopeRequestTable({ items, selectedId, onSelect }: Props) {
           </table>
         </div>
       )}
-      <p className="border-t border-[#E5E2DF] px-4 py-2 text-[12px] text-[#6D6C6B]">
+      <p className="border-t border-[#e6e9f7] px-4 py-2 text-[12px] text-[#66708f]">
         {t('scopeCreep.tableCount', { shown: rows.length, total: items.length })}
       </p>
     </Card>
