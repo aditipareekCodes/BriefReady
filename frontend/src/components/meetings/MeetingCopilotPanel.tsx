@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Loader2, Plus, Radio, RefreshCw, RotateCcw, ShieldCheck, Upload } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Loader2, Plus, Radio, RefreshCw, RotateCcw, ShieldCheck, Upload } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { useBriefStore } from '../../hooks/briefContext';
@@ -44,6 +44,29 @@ interface MeetingCopilotPanelProps {
 
 const POLL_MS = 2500;
 const isActive = (s: TranscriptStatus | null) => !!s && ACTIVE_PROCESSING_STATES.includes(s.processingStatus);
+
+const PIPELINE_STEPS: Array<{ key: TranslationKey; activeAt: string[]; doneAt: string[] }> = [
+  {
+    key: 'meetings.wsStageProcessing',
+    activeAt: ['uploaded', 'queued'],
+    doneAt: ['transcribing', 'transcribed', 'analyzing', 'ready_for_review'],
+  },
+  {
+    key: 'meetings.wsStageTranscribing',
+    activeAt: ['transcribing'],
+    doneAt: ['transcribed', 'analyzing', 'ready_for_review'],
+  },
+  {
+    key: 'meetings.wsStageAnalyzing',
+    activeAt: ['transcribed', 'analyzing'],
+    doneAt: ['ready_for_review'],
+  },
+  {
+    key: 'meetings.wsStageReady',
+    activeAt: [],
+    doneAt: ['ready_for_review'],
+  },
+];
 
 /** Intelligence feed filter: everything, one category, or every item with an explicit date. */
 type FeedFilter = 'all' | MeetingItemCategory | 'deadlines';
@@ -127,8 +150,9 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
   }, [loadAll]);
 
   // Poll the processing status while the selected transcript is still being processed.
+  const pollingActive = isActive(status);
   useEffect(() => {
-    if (!selectedId || !isActive(status)) return;
+    if (!selectedId || !pollingActive) return;
     let cancelled = false;
     const handle = window.setInterval(async () => {
       try {
@@ -148,7 +172,7 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
       cancelled = true;
       window.clearInterval(handle);
     };
-  }, [briefId, meetingId, selectedId, status, loadDetail, onChanged]);
+  }, [briefId, meetingId, selectedId, pollingActive, loadDetail, onChanged]);
 
   const selectTranscript = async (tr: TranscriptStatus) => {
     if (tr.processingStatus === 'live' && detail?.id === tr.id) {
@@ -401,8 +425,9 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
           briefId={briefId}
           meetingId={meetingId}
           capabilities={capabilities}
+          initialMode="audio"
           onUploaded={handleUploaded}
-          onError={() => undefined}
+          onError={(msg) => showToast(msg, 'error')}
         />
       )}
 
@@ -444,7 +469,38 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
               </span>
             )}
           </div>
-          {isActive(status) && <p className="text-[12.5px] text-[#303653]">{t('meetings.wsProcessingHint')}</p>}
+          {isActive(status) && (
+            <div className="space-y-2.5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
+                {PIPELINE_STEPS.map((step) => {
+                  const done = step.doneAt.includes(status.processingStatus);
+                  const current = step.activeAt.includes(status.processingStatus);
+                  return (
+                    <div
+                      key={step.key}
+                      className={`flex items-center gap-2 rounded-lg border px-2.5 py-2 text-[12px] ${
+                        done
+                          ? 'bg-[#EAF7F0] border-[#BBE5CE] text-[#117A40]'
+                          : current
+                          ? 'bg-[#EEF1FF] border-[#7769d8] text-[#171b3c] font-semibold'
+                          : 'bg-[#F8FAFC] border-[#E2E8F0] text-[#66708f]'
+                      }`}
+                    >
+                      {done ? (
+                        <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#117A40]" />
+                      ) : current ? (
+                        <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin text-[#7769d8]" />
+                      ) : (
+                        <span className="h-2 w-2 rounded-full bg-[#CBD5E1] shrink-0 mx-0.5" />
+                      )}
+                      <span className="truncate">{t(step.key)}</span>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="text-[12.5px] text-[#303653]">{t('meetings.wsProcessingHint')}</p>
+            </div>
+          )}
           {status.processingStatus === 'failed' && (
             <>
               <p className="text-[13px] text-[#A83834] flex items-start gap-2">
@@ -528,9 +584,11 @@ export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCo
                 pending: detail.pendingReviewCount,
               })}
             </p>
-            {detail.analysisProvider === 'gemini' && detail.summary && (
+            {detail.summary && (
               <p className="text-[13px] text-[#171b3c]">
-                <span className="font-semibold">{t('meetings.wsAiSummary')}: </span>
+                <span className="font-semibold">
+                  {detail.analysisProvider === 'gemini' ? t('meetings.wsAiSummary') : t('meetings.wsSummaryGeneral')}:{' '}
+                </span>
                 {detail.summary}
               </p>
             )}

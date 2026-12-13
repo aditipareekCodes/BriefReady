@@ -133,7 +133,8 @@ export default defineMessages(
     transcript_unsupported_encoding: 'The transcript must be saved as UTF-8 text.',
     transcript_too_large: 'The transcript file is larger than the upload limit.',
     transcript_empty: 'The transcript is empty or too short to analyze.',
-    transcription_not_configured: 'Audio transcription is not configured on this server. Upload or paste a text transcript instead.',
+    transcription_not_configured: 'Audio transcription requires GEMINI_API_KEY or OPENAI_API_KEY in backend/.env. Upload or paste a text transcript instead.',
+    duplicate_audio_upload: 'This audio recording has already been uploaded to this meeting.',
     meeting_retry_requires_file: 'Recordings are never stored. Attach the same audio file again to retry.',
     meeting_retry_not_allowed: 'Only failed transcripts can be retried.',
     meeting_processing_in_progress: 'This transcript is still being processed.',
@@ -391,7 +392,8 @@ export default defineMessages(
       transcription_auth_failed: 'ट्रांसक्रिप्शन सेवा ने सर्वर की API कुंजी अस्वीकार कर दी। BriefReady व्यवस्थापक से संपर्क करें।',
       transcription_rate_limited: 'ट्रांसक्रिप्शन सेवा को बहुत अधिक अनुरोध मिल रहे हैं। कृपया थोड़ी देर बाद फिर से कोशिश करें।',
       transcription_provider_error: 'ट्रांसक्रिप्शन सेवा विफल हो गई। कृपया फिर से कोशिश करें।',
-      transcription_rejected: 'ट्रांसक्रिप्शन सेवा इस रिकॉर्डिंग को प्रोसेस नहीं कर सकी।',
+      transcription_rejected: 'ट्रान्सक्रिप्शन सेवा इस रिकॉर्डिंग को प्रोसेस नहीं कर सकी।',
+      duplicate_audio_upload: 'यह ऑडियो रिकॉर्डिंग इस मीटिंग में पहले ही अपलोड हो चुकी है।',
     },
     mr: {
       network_error: 'BriefReady सर्व्हरशी संपर्क होऊ शकला नाही. तुमचे कनेक्शन तपासा आणि पुन्हा प्रयत्न करा.',
@@ -579,6 +581,7 @@ export default defineMessages(
       transcription_rate_limited: 'ट्रान्सक्रिप्शन सेवेला खूप जास्त विनंत्या येत आहेत. कृपया थोड्या वेळाने पुन्हा प्रयत्न करा.',
       transcription_provider_error: 'ट्रान्सक्रिप्शन सेवा अयशस्वी झाली. कृपया पुन्हा प्रयत्न करा.',
       transcription_rejected: 'ट्रान्सक्रिप्शन सेवा या रेकॉर्डिंगवर प्रक्रिया करू शकली नाही.',
+      duplicate_audio_upload: 'ही ऑडिओ रेकॉर्डिंग या मीटिंगमध्ये आधीच अपलोड केलेली आहे.',
     },
   }
 );

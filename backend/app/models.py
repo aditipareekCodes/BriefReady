@@ -1107,6 +1107,7 @@ class ApprovedBriefVersionRecord(Base):
     freelancer_approved_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
     client_approved_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
     change_summary: Mapped[str] = mapped_column(Text, nullable=False, default="Initial agreement snapshot")
+    last_verified_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
 
     approvals: Mapped[list["ApprovalRecord"]] = relationship(
@@ -1301,6 +1302,7 @@ class MeetingTranscriptRecord(Base):
     original_filename: Mapped[str | None] = mapped_column(String(240), nullable=True)
     file_mime: Mapped[str | None] = mapped_column(String(80), nullable=True)
     file_size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    content_sha256: Mapped[str | None] = mapped_column(String(64), index=True, nullable=True)
     transcription_provider: Mapped[str | None] = mapped_column(String(40), nullable=True)
     analysis_provider: Mapped[str | None] = mapped_column(String(40), nullable=True)
     has_timestamps: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)

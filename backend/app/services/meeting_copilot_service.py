@@ -81,14 +81,23 @@ from .transcript_parsing import (
     seconds_to_label,
     segments_from_provider,
 )
-from .voice_service import sniff_audio_container, validate_audio_bytes
+from .audio_transcription_service import (
+    ACCEPTED_MEETING_AUDIO_EXTENSIONS,
+    MAX_MEETING_AUDIO_BYTES,
+    MAX_MEETING_AUDIO_SECONDS,
+    MEETING_AUDIO_CONTAINERS,
+    TranscriptionError,
+    classify_gemini_transcription_error,
+    compute_audio_digest,
+    resolve_audio_provider,
+    sniff_audio_container,
+    transcribe_with_whisper,
+    validate_audio_bytes,
+    wav_duration_seconds,
+)
 
 # ─────────────────────────────── constants ───────────────────────────────
 
-MAX_MEETING_AUDIO_BYTES = 20 * 1024 * 1024  # under Whisper's 25 MB limit and Gemini's inline-data limit
-MAX_MEETING_AUDIO_SECONDS = 2 * 60 * 60
-MEETING_AUDIO_CONTAINERS = {"mp3", "wav", "mp4", "webm", "ogg"}  # mp4 container == .m4a
-ACCEPTED_MEETING_AUDIO_EXTENSIONS = [".mp3", ".wav", ".m4a", ".webm", ".ogg"]
 STALE_PROCESSING_AFTER = timedelta(minutes=15)
 ACTIVE_STATES = {"uploaded", "queued", "transcribing", "transcribed", "analyzing"}
 AUDIO_SOURCE_TYPES = {"audio_upload", "whisper_audio", "gemini_audio"}
@@ -146,13 +155,6 @@ def _settings():
 # ─────────────────────────────── transcription ───────────────────────────────
 
 
-class TranscriptionError(Exception):
-    def __init__(self, code: str, message: str):
-        super().__init__(message)
-        self.code = code
-        self.message = message
-
-
 @dataclass
 class TranscriptionResult:
     raw_text: str
@@ -160,98 +162,36 @@ class TranscriptionResult:
 
 
 def transcription_provider() -> str:
-    settings = _settings()
-    if (settings.openai_api_key or "").strip():
-        return "whisper"
-    if settings.is_gemini_configured:
-        return "gemini"
-    return "none"
-
-
-_WHISPER_FILENAMES = {
-    "audio/mp3": "meeting.mp3",
-    "audio/wav": "meeting.wav",
-    "audio/webm": "meeting.webm",
-    "audio/ogg": "meeting.ogg",
-    "audio/mp4": "meeting.m4a",
-}
+    return resolve_audio_provider(_settings(), prefer="whisper")
 
 
 def _transcribe_whisper(audio: bytes, mime: str, language: Optional[str]) -> TranscriptionResult:
     settings = _settings()
-    data: dict[str, str] = {"model": "whisper-1", "response_format": "verbose_json"}
-    if language in {"en", "hi", "mr"}:
-        data["language"] = language
-    try:
-        with httpx.Client(timeout=httpx.Timeout(180.0, connect=15.0)) as client:
-            resp = client.post(
-                "https://api.openai.com/v1/audio/transcriptions",
-                headers={"Authorization": f"Bearer {settings.openai_api_key.strip()}"},
-                files={"file": (_WHISPER_FILENAMES.get(mime, "meeting.webm"), audio, mime)},
-                data=data,
-            )
-    except httpx.TimeoutException as exc:
-        raise TranscriptionError(
-            "transcription_timeout", "The transcription service timed out. Retry with the same recording."
-        ) from exc
-    except httpx.HTTPError as exc:
-        raise TranscriptionError(
-            "transcription_provider_unreachable", "The transcription service could not be reached. Please retry."
-        ) from exc
-    if resp.status_code in (401, 403):
-        raise TranscriptionError(
-            "transcription_auth_failed", "The transcription service rejected the configured API key (OPENAI_API_KEY)."
-        )
-    if resp.status_code == 429:
-        raise TranscriptionError(
-            "transcription_rate_limited", "The transcription service is rate limiting requests. Please retry shortly."
-        )
-    if resp.status_code >= 500:
-        raise TranscriptionError(
-            "transcription_provider_error",
-            f"The transcription service failed (HTTP {resp.status_code}). Please retry.",
-        )
-    if resp.status_code >= 400:
-        raise TranscriptionError(
-            "transcription_rejected",
-            f"The transcription service could not process this recording (HTTP {resp.status_code}).",
-        )
-    try:
-        body = resp.json()
-    except ValueError as exc:
-        raise TranscriptionError("transcription_provider_error", "The transcription service returned an invalid response.") from exc
-    raw_text = str(body.get("text") or "").strip()
-    if len(raw_text) < 2:
-        raise TranscriptionError("transcription_empty", "No speech was detected in the recording.")
-    timed: list[tuple[Optional[float], str]] = []
-    for seg in body.get("segments") or []:
-        if not isinstance(seg, dict):
-            continue
-        start = seg.get("start")
-        timed.append((float(start) if isinstance(start, (int, float)) else None, str(seg.get("text") or "")))
-    parsed = segments_from_provider(timed) if timed else parse_transcript(raw_text)
+    wres = transcribe_with_whisper(
+        audio=audio,
+        mime=mime,
+        language=language,
+        api_key=settings.openai_api_key,
+        client_cls=httpx.Client,
+    )
+    parsed = segments_from_provider(wres.timed_segments) if wres.timed_segments else parse_transcript(wres.raw_text)
     if not parsed.segments:
-        parsed = parse_transcript(raw_text)
-    return TranscriptionResult(raw_text=raw_text, parsed=parsed)
+        parsed = parse_transcript(wres.raw_text)
+    return TranscriptionResult(raw_text=wres.raw_text, parsed=parsed)
 
 
 def _transcribe_gemini(audio: bytes, mime: str, language: Optional[str]) -> TranscriptionResult:
     try:
-        out = GeminiService(settings=_settings()).analyze_freelancer_voice(
-            project_name="Meeting recording",
-            project_summary="Authorized meeting recording. Transcribe faithfully; do not add words that were not spoken.",
+        out = GeminiService(settings=_settings()).transcribe_meeting_audio(
             audio_bytes=audio,
             mime_type=mime,
-            preferred_language=language if language in {"en", "hi", "mr"} else "auto",
+            language=language or "other",
         )
-    except GeminiUnavailableError as exc:
-        raise TranscriptionError("transcription_not_configured", "GEMINI_API_KEY is not configured.") from exc
-    except GeminiAPIError as exc:
-        low = str(exc).lower()
-        if "timeout" in low or "deadline" in low:
-            raise TranscriptionError("transcription_timeout", "The transcription service timed out. Please retry.") from exc
-        raise TranscriptionError("transcription_provider_error", "The transcription service failed. Please retry.") from exc
-    raw_text = (out.original_transcript or "").strip()
+    except (GeminiUnavailableError, GeminiAPIError) as exc:
+        raise classify_gemini_transcription_error(exc) from exc
+    if not out.has_speech:
+        raise TranscriptionError("transcription_empty", "No intelligible speech was detected in the recording.")
+    raw_text = (out.transcript or "").strip()
     if len(raw_text) < 2:
         raise TranscriptionError("transcription_empty", "No intelligible speech was detected in the recording.")
     # Gemini returns plain text: timestamps exist only if the provider itself wrote them into the transcript.
@@ -270,19 +210,10 @@ def transcribe_audio(audio: bytes, mime: str, language: Optional[str], provider:
     )
 
 
-def wav_duration_seconds(data: bytes) -> Optional[float]:
-    try:
-        with wave.open(io.BytesIO(data)) as wf:
-            rate = wf.getframerate()
-            return wf.getnframes() / float(rate) if rate else None
-    except Exception:  # noqa: BLE001 - not a parseable PCM WAV; duration simply unknown
-        return None
-
-
 def validate_meeting_audio(
     data: Optional[bytes], *, mime_type: Optional[str], filename: Optional[str], client_duration: Optional[float]
 ) -> tuple[bytes, str, Optional[float]]:
-    """Magic-byte + size + duration validation (reuses voice_service), restricted to meeting audio containers."""
+    """Magic-byte + size + duration validation (shared audio service), restricted to meeting audio containers."""
     duration = None
     if data and sniff_audio_container(data) == "wav":
         duration = wav_duration_seconds(data)
@@ -297,7 +228,7 @@ def validate_meeting_audio(
     )
     if sniff_audio_container(audio) not in MEETING_AUDIO_CONTAINERS:
         raise BriefReadyError(
-            "Unsupported meeting recording format. Use MP3, WAV, M4A, WebM or OGG audio.",
+            "Unsupported meeting recording format. Use MP3, WAV, M4A, WebM, OGG, FLAC or AAC audio.",
             status_code=415,
             code="audio_unsupported_type",
         )
@@ -1333,19 +1264,36 @@ class MeetingCopilotService:
     def create_audio_transcript(
         db: Session, *, brief: BriefRecord, meeting: MeetingRecord, freelancer_id: str, consent: bool,
         consent_note: str, language: str, filename: Optional[str], mime: str, size: int,
+        content_sha256: Optional[str] = None,
     ) -> MeetingTranscriptRecord:
         if not consent:
             raise _consent_error()
+        if content_sha256:
+            existing = db.scalars(
+                select(MeetingTranscriptRecord).where(
+                    MeetingTranscriptRecord.meeting_id == meeting.id,
+                    MeetingTranscriptRecord.content_sha256 == content_sha256,
+                    MeetingTranscriptRecord.processing_status != "failed",
+                )
+            ).first()
+            if existing is not None:
+                MeetingCopilotService.mark_stale(db, existing)
+                if existing.processing_status != "failed":
+                    raise ConflictError(
+                        "This audio recording has already been uploaded to this meeting. Select the existing transcript or retry if needed.",
+                        code="duplicate_audio_upload",
+                    )
         provider = transcription_provider()
         tr = MeetingCopilotService._new_transcript(
             brief=brief, meeting=meeting, freelancer_id=freelancer_id, source_type="audio_upload",
             consent_note=consent_note, raw_transcript="", language=language, filename=filename, mime=mime,
             size=size, status="queued" if provider != "none" else "failed", transcription_provider_name=provider,
         )
+        tr.content_sha256 = content_sha256
         if provider == "none":
             tr.error_code = "transcription_not_configured"
             tr.error_message = (
-                "Audio transcription is not configured on this server (OPENAI_API_KEY for Whisper or GEMINI_API_KEY). "
+                "Audio transcription is not configured on this server (set GEMINI_API_KEY or OPENAI_API_KEY in backend/.env). "
                 "The recording was discarded. Upload or paste a text transcript instead."
             )
         db.add(tr)

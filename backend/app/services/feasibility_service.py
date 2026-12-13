@@ -35,11 +35,11 @@ def _now_iso() -> str:
 
 
 _BUDGET_PATTERNS = [
-    (re.compile(r"(?:₹|rs\.?|inr)\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|lakhs)?", re.IGNORECASE), "INR"),
-    (re.compile(r"(?:\$|usd)\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), "USD"),
-    (re.compile(r"(?:€|eur)\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), "EUR"),
-    (re.compile(r"(?:£|gbp)\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), "GBP"),
-    (re.compile(r"budget[:\s]*(?:is\s*)?(?:₹|rs\.?|inr)?\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), None),
+    (re.compile(r"(?:₹|\brs\.?|\binr\b)\s*([\d,]+(?:\.\d+)?)\s*(k|lakh|lakhs)?", re.IGNORECASE), "INR"),
+    (re.compile(r"(?:\$|\busd\b)\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), "USD"),
+    (re.compile(r"(?:€|\beur\b)\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), "EUR"),
+    (re.compile(r"(?:£|\bgbp\b)\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), "GBP"),
+    (re.compile(r"budget[:\s]*(?:is\s*)?(?:₹|\brs\.?|\binr\b)?\s*([\d,]+(?:\.\d+)?)\s*(k)?", re.IGNORECASE), None),
 ]
 
 _DEADLINE_PATTERNS = [
@@ -53,7 +53,10 @@ def _extract_budget(text: str, default_currency: str) -> tuple[Optional[float], 
     for pattern, curr in _BUDGET_PATTERNS:
         m = pattern.search(text or "")
         if m:
-            raw_num = float(m.group(1).replace(",", ""))
+            cleaned = m.group(1).replace(",", "").strip()
+            if not cleaned:
+                continue
+            raw_num = float(cleaned)
             mult = (m.group(2) or "").lower()
             if mult == "k":
                 raw_num *= 1000.0

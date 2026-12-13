@@ -488,9 +488,11 @@ export function ClientPortalPage() {
       transcriptConfidence: 'clear' | 'unclear';
       confidenceReason?: string | null;
       extractedRequirement?: string | null;
-      matchedOptions: string[];
+      extractedSummary?: string | null;
+      matchedOptions?: string[];
     },
-    edited: boolean
+    edited: boolean,
+    mode: 'replace' | 'append' = 'replace'
   ) => {
     setVoiceReasons((prev) => ({ ...prev, [qId]: res.confidenceReason ?? null }));
     setResponses((prev) => {
@@ -500,22 +502,37 @@ export function ClientPortalPage() {
         otherText: '',
         textAnswer: '',
       };
-      const mergedOpts = res.matchedOptions.length > 0
-        ? Array.from(new Set([...curr.selectedOptions, ...res.matchedOptions]))
+      const incomingMatched = res.matchedOptions ?? [];
+      const mergedOpts = incomingMatched.length > 0
+        ? Array.from(new Set([...curr.selectedOptions, ...incomingMatched]))
         : curr.selectedOptions;
+      const existingOrig = (curr.originalTranscript || curr.textAnswer || '').trim();
+      const existingEng = (curr.englishTranslation || curr.textAnswer || '').trim();
+      const nextOrig =
+        mode === 'append' && existingOrig
+          ? [existingOrig, res.originalTranscript.trim()].filter(Boolean).join('\n')
+          : res.originalTranscript;
+      const nextEng =
+        mode === 'append' && existingEng
+          ? [existingEng, (res.englishTranslation || res.originalTranscript).trim()].filter(Boolean).join('\n')
+          : res.englishTranslation || res.originalTranscript;
+      const extracted = res.extractedRequirement ?? res.extractedSummary ?? null;
       return {
         ...prev,
         [qId]: {
           ...curr,
           selectedOptions: mergedOpts,
-          textAnswer: res.englishTranslation || res.originalTranscript,
+          textAnswer: nextOrig || nextEng,
           inputMode: curr.selectedOptions.length > 0 || mergedOpts.length > 0 ? 'mixed' : 'voice',
           detectedLanguage: res.detectedLanguage,
           preferredLanguage: language,
-          originalTranscript: res.originalTranscript,
-          englishTranslation: res.englishTranslation,
+          originalTranscript: nextOrig,
+          englishTranslation: nextEng,
           transcriptConfidence: res.transcriptConfidence,
-          voiceExtractedRequirement: res.extractedRequirement ?? null,
+          voiceExtractedRequirement:
+            mode === 'append' && curr.voiceExtractedRequirement && extracted && curr.voiceExtractedRequirement !== extracted
+              ? `${curr.voiceExtractedRequirement}; ${extracted}`
+              : extracted ?? curr.voiceExtractedRequirement ?? null,
           userEditedTranscript: edited,
         },
       };
@@ -1070,12 +1087,21 @@ export function ClientPortalPage() {
                               <input
                                 type="text"
                                 value={ans.otherText ?? ''}
-                                onChange={(e) =>
-                                  setResponses((prev) => ({
-                                    ...prev,
-                                    [q.id]: { ...ans, otherText: e.target.value },
-                                  }))
-                                }
+                                onChange={(e) => {
+                                  const nextVal = e.target.value;
+                                  setResponses((prev) => {
+                                    const curr = prev[q.id] ?? {
+                                      questionId: q.id,
+                                      selectedOptions: [],
+                                      otherText: '',
+                                      textAnswer: '',
+                                    };
+                                    return {
+                                      ...prev,
+                                      [q.id]: { ...curr, otherText: nextVal },
+                                    };
+                                  });
+                                }}
                                 placeholder={t('portal.otherPlaceholder')}
                                 className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                               />
@@ -1092,7 +1118,7 @@ export function ClientPortalPage() {
                           confidenceReason={voiceReasons[q.id]}
                           extractedSummary={ans.voiceExtractedRequirement}
                           placeholder={t('portal.optionalAnswerHint')}
-                          onTranscribeAudio={async ({ audioBase64, mimeType, durationSeconds }) => {
+                          onTranscribeAudio={async ({ audioBase64, mimeType, durationSeconds, spokenLanguage }) => {
                             const res = await transcribeClientVoiceAnswerApi(token, {
                               accessCode: accessCode.trim().toUpperCase(),
                               otpCode: otpCode.trim() || undefined,
@@ -1102,9 +1128,8 @@ export function ClientPortalPage() {
                               audioBase64,
                               mimeType,
                               durationSeconds,
-                              preferredLanguage: language,
+                              preferredLanguage: spokenLanguage ?? language,
                             });
-                            handleVoiceResultForQuestion(q.id, res, false);
                             return {
                               originalTranscript: res.originalTranscript,
                               englishTranslation: res.englishTranslation,
@@ -1117,7 +1142,7 @@ export function ClientPortalPage() {
                             };
                           }}
                           readAloudText={q.prompt}
-                          onUploadAudioFile={async (file, { durationSeconds }, { onProgress, signal }) => {
+                          onUploadAudioFile={async (file, { durationSeconds, spokenLanguage }, { onProgress, signal }) => {
                             const res = await uploadClientVoiceAnswerApi(
                               token,
                               {
@@ -1127,12 +1152,11 @@ export function ClientPortalPage() {
                                 otpCode: otpCode.trim() || undefined,
                                 questionId: q.id,
                                 questionText: q.prompt,
-                                preferredLanguage: language,
+                                preferredLanguage: spokenLanguage ?? language,
                                 durationSeconds,
                               },
                               { onProgress, signal }
                             );
-                            handleVoiceResultForQuestion(q.id, res, false);
                             return {
                               originalTranscript: res.originalTranscript,
                               englishTranslation: res.englishTranslation,
@@ -1143,6 +1167,9 @@ export function ClientPortalPage() {
                               matchedOptions: res.matchedOptions,
                               userEditedTranscript: false,
                             };
+                          }}
+                          onApplyVoiceResult={(res, mode) => {
+                            handleVoiceResultForQuestion(q.id, res, false, mode);
                           }}
                           onAnalyzeText={async (transcriptOverride, englishTranslationOverride) => {
                             const res = await transcribeClientVoiceAnswerApi(token, {
@@ -1155,7 +1182,7 @@ export function ClientPortalPage() {
                               englishTranslationOverride,
                               preferredLanguage: language,
                             });
-                            handleVoiceResultForQuestion(q.id, res, true);
+                            handleVoiceResultForQuestion(q.id, res, true, 'replace');
                             return {
                               originalTranscript: res.originalTranscript,
                               englishTranslation: res.englishTranslation,
@@ -1168,17 +1195,25 @@ export function ClientPortalPage() {
                             };
                           }}
                           onChangeTranscript={({ originalTranscript, englishTranslation, userEditedTranscript }) => {
-                            setResponses((prev) => ({
-                              ...prev,
-                              [q.id]: {
-                                ...ans,
-                                textAnswer: englishTranslation || originalTranscript,
-                                originalTranscript,
-                                englishTranslation,
-                                inputMode: ans.selectedOptions.length > 0 ? 'mixed' : ans.inputMode ?? 'text',
-                                userEditedTranscript,
-                              },
-                            }));
+                            setResponses((prev) => {
+                              const curr = prev[q.id] ?? {
+                                questionId: q.id,
+                                selectedOptions: [],
+                                otherText: '',
+                                textAnswer: '',
+                              };
+                              return {
+                                ...prev,
+                                [q.id]: {
+                                  ...curr,
+                                  textAnswer: originalTranscript || englishTranslation,
+                                  originalTranscript,
+                                  englishTranslation,
+                                  inputMode: curr.selectedOptions.length > 0 ? 'mixed' : curr.inputMode ?? 'text',
+                                  userEditedTranscript,
+                                },
+                              };
+                            });
                           }}
                         />
 
@@ -1310,12 +1345,21 @@ export function ClientPortalPage() {
                             <input
                               type="text"
                               value={ans.otherText ?? ''}
-                              onChange={(e) =>
-                                setResponses((prev) => ({
-                                  ...prev,
-                                  [q.id]: { ...ans, otherText: e.target.value },
-                                }))
-                              }
+                              onChange={(e) => {
+                                const nextVal = e.target.value;
+                                setResponses((prev) => {
+                                  const curr = prev[q.id] ?? {
+                                    questionId: q.id,
+                                    selectedOptions: [],
+                                    otherText: '',
+                                    textAnswer: '',
+                                  };
+                                  return {
+                                    ...prev,
+                                    [q.id]: { ...curr, otherText: nextVal },
+                                  };
+                                });
+                              }}
                               placeholder={t('portal.otherPlaceholder')}
                               className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8] focus:shadow-[0_0_0_3px_rgba(119,105,216,0.14)]"
                             />
@@ -1333,7 +1377,7 @@ export function ClientPortalPage() {
                         confidenceReason={voiceReasons[q.id]}
                         extractedSummary={ans.voiceExtractedRequirement}
                         placeholder={t('portal.optionalAnswerHint')}
-                        onTranscribeAudio={async ({ audioBase64, mimeType, durationSeconds }) => {
+                        onTranscribeAudio={async ({ audioBase64, mimeType, durationSeconds, spokenLanguage }) => {
                           const res = await transcribeClientVoiceAnswerApi(token, {
                             accessCode: accessCode.trim().toUpperCase(),
                             otpCode: otpCode.trim() || undefined,
@@ -1343,9 +1387,8 @@ export function ClientPortalPage() {
                             audioBase64,
                             mimeType,
                             durationSeconds,
-                            preferredLanguage: language,
+                            preferredLanguage: spokenLanguage ?? language,
                           });
-                          handleVoiceResultForQuestion(q.id, res, false);
                           return {
                             originalTranscript: res.originalTranscript,
                             englishTranslation: res.englishTranslation,
@@ -1358,7 +1401,7 @@ export function ClientPortalPage() {
                           };
                         }}
                         readAloudText={q.prompt}
-                        onUploadAudioFile={async (file, { durationSeconds }, { onProgress, signal }) => {
+                        onUploadAudioFile={async (file, { durationSeconds, spokenLanguage }, { onProgress, signal }) => {
                           const res = await uploadClientVoiceAnswerApi(
                             token,
                             {
@@ -1368,12 +1411,11 @@ export function ClientPortalPage() {
                               otpCode: otpCode.trim() || undefined,
                               questionId: q.id,
                               questionText: q.prompt,
-                              preferredLanguage: language,
+                              preferredLanguage: spokenLanguage ?? language,
                               durationSeconds,
                             },
                             { onProgress, signal }
                           );
-                          handleVoiceResultForQuestion(q.id, res, false);
                           return {
                             originalTranscript: res.originalTranscript,
                             englishTranslation: res.englishTranslation,
@@ -1384,6 +1426,9 @@ export function ClientPortalPage() {
                             matchedOptions: res.matchedOptions,
                             userEditedTranscript: false,
                           };
+                        }}
+                        onApplyVoiceResult={(res, mode) => {
+                          handleVoiceResultForQuestion(q.id, res, false, mode);
                         }}
                         onAnalyzeText={async (transcriptOverride, englishTranslationOverride) => {
                           const res = await transcribeClientVoiceAnswerApi(token, {
@@ -1396,7 +1441,7 @@ export function ClientPortalPage() {
                             englishTranslationOverride,
                             preferredLanguage: language,
                           });
-                          handleVoiceResultForQuestion(q.id, res, true);
+                          handleVoiceResultForQuestion(q.id, res, true, 'replace');
                           return {
                             originalTranscript: res.originalTranscript,
                             englishTranslation: res.englishTranslation,
@@ -1409,17 +1454,25 @@ export function ClientPortalPage() {
                           };
                         }}
                         onChangeTranscript={({ originalTranscript, englishTranslation, userEditedTranscript }) => {
-                          setResponses((prev) => ({
-                            ...prev,
-                            [q.id]: {
-                              ...ans,
-                              textAnswer: englishTranslation || originalTranscript,
-                              originalTranscript,
-                              englishTranslation,
-                              inputMode: ans.selectedOptions.length > 0 ? 'mixed' : ans.inputMode ?? 'text',
-                              userEditedTranscript,
-                            },
-                          }));
+                          setResponses((prev) => {
+                            const curr = prev[q.id] ?? {
+                              questionId: q.id,
+                              selectedOptions: [],
+                              otherText: '',
+                              textAnswer: '',
+                            };
+                            return {
+                              ...prev,
+                              [q.id]: {
+                                ...curr,
+                                textAnswer: originalTranscript || englishTranslation,
+                                originalTranscript,
+                                englishTranslation,
+                                inputMode: curr.selectedOptions.length > 0 ? 'mixed' : curr.inputMode ?? 'text',
+                                userEditedTranscript,
+                              },
+                            };
+                          });
                         }}
                       />
                     </Card>

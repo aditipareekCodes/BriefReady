@@ -27,6 +27,8 @@ from ..schemas import (
     CreateAgreementVersionRequest,
     ScopeIntegrationScanResponse,
     DecideChangeRequestInput,
+    TestIntegrityRequest,
+    TestIntegrityResponse,
 )
 from ..schemas_scope import (
     AnalysisBaselineSchema,
@@ -142,14 +144,63 @@ def freelancer_approve_agreement(
 def verify_agreement_hash(
     brief_id: str,
     version_id: str,
+    request: Request,
     current_freelancer: FreelancerRecord = Depends(get_current_freelancer),
     db: Session = Depends(get_db),
 ) -> AgreementVerifyResponse:
+    brief = get_owned_brief_or_404(db, brief_id, current_freelancer.id)
+    ver_rec = db.get(ApprovedBriefVersionRecord, version_id)
+    if ver_rec is None or ver_rec.brief_id != brief_id:
+        raise EntityNotFoundError("ApprovedBriefVersion", version_id)
+    res = AgreementService.verify_version_integrity(ver_rec, db=db, brief=brief)
+    log_security_event(
+        db,
+        event_type="agreement_integrity_verified" if res.integrity_valid else "agreement_integrity_mismatch",
+        actor_type="freelancer",
+        freelancer_id=current_freelancer.id,
+        resource_type="agreement_version",
+        resource_id=ver_rec.id,
+        detail=f"Integrity check for agreement v{res.version_number}: valid={res.integrity_valid}.",
+        ip_address=get_client_ip(request),
+        commit=True,
+    )
+    return res
+
+
+@router.post("/briefs/{brief_id}/agreements/{version_id}/verify", response_model=AgreementVerifyResponse)
+def scan_verify_agreement_hash(
+    brief_id: str,
+    version_id: str,
+    request: Request,
+    current_freelancer: FreelancerRecord = Depends(get_current_freelancer),
+    db: Session = Depends(get_db),
+) -> AgreementVerifyResponse:
+    return verify_agreement_hash(
+        brief_id=brief_id,
+        version_id=version_id,
+        request=request,
+        current_freelancer=current_freelancer,
+        db=db,
+    )
+
+
+@router.post("/briefs/{brief_id}/agreements/{version_id}/test-integrity", response_model=TestIntegrityResponse)
+def test_agreement_integrity_demo(
+    brief_id: str,
+    version_id: str,
+    payload: TestIntegrityRequest,
+    current_freelancer: FreelancerRecord = Depends(get_current_freelancer),
+    db: Session = Depends(get_db),
+) -> TestIntegrityResponse:
+    """
+    Non-mutating integrity demonstration: computes a SHA-256 fingerprint for a temporary modified copy
+    of the agreement snapshot without touching any stored agreement data.
+    """
     get_owned_brief_or_404(db, brief_id, current_freelancer.id)
     ver_rec = db.get(ApprovedBriefVersionRecord, version_id)
     if ver_rec is None or ver_rec.brief_id != brief_id:
         raise EntityNotFoundError("ApprovedBriefVersion", version_id)
-    return AgreementService.verify_version_integrity(ver_rec)
+    return AgreementService.test_version_integrity(ver_rec, payload)
 
 
 @router.get("/briefs/{brief_id}/acceptance-tests", response_model=list[AcceptanceTestSchema])

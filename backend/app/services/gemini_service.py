@@ -1,3 +1,4 @@
+import io
 import json
 from typing import Optional, TypeVar
 from google import genai
@@ -18,6 +19,7 @@ from ..schemas import (
     GeminiFeasibilityOutput,
     GeminiFreelancerVoiceOutput,
     GeminiMeetingCopilotOutput,
+    GeminiMeetingTranscriptionOutput,
     GeminiQuestionnaireOutput,
     GeminiReanalysisOutput,
     GeminiScopeComparisonOutput,
@@ -406,6 +408,75 @@ class GeminiService:
         except Exception as exc:
             raise GeminiAPIError(f"Gemini voice questions call failed: {exc}") from exc
 
+    def transcribe_meeting_audio(
+        self,
+        *,
+        audio_bytes: bytes,
+        mime_type: str,
+        language: str = "other",
+    ) -> GeminiMeetingTranscriptionOutput:
+        client = self._get_client()
+        lang_hint = {
+            "en": "English",
+            "hi": "Hindi",
+            "mr": "Marathi",
+            "other": "English, Hindi, Marathi, or mixed code-switched speech",
+        }.get(language, "English, Hindi, Marathi, or mixed code-switched speech")
+        system_prompt = (
+            "You are BriefReady's Meeting Transcription Engine.\n"
+            "Transcribe the authorized meeting audio recording verbatim and accurately.\n"
+            "STRICT RULES:\n"
+            "1. Preserve the original spoken language(s) and meaning (English, Hindi, Marathi, or mixed Hinglish / Marathi-English). "
+            "Do NOT translate Hindi, Marathi, or mixed speech into English.\n"
+            "2. NEVER invent words, requirements, speaker names, or timestamps that were not spoken in the audio.\n"
+            "3. Only prefix speaker labels (e.g. 'Speaker 1:', 'Speaker 2:' or spoken names) when distinct speakers are clearly audible; "
+            "otherwise output clean punctuated transcript paragraphs/sentences.\n"
+            "4. If the audio contains only silence, background noise, or no intelligible human speech, set has_speech=false and transcript=''.\n"
+            "5. Set detected_language to 'en', 'hi', 'mr', 'hi-en', 'mr-en', or 'mixed'."
+        )
+        prompt_text = (
+            f"Expected spoken language hint: {lang_hint}.\n"
+            "Transcribe the attached meeting recording faithfully."
+        )
+        uploaded_file = None
+        try:
+            if len(audio_bytes) > 12 * 1024 * 1024:
+                uploaded_file = client.files.upload(
+                    file=io.BytesIO(audio_bytes),
+                    config=types.UploadFileConfig(mime_type=mime_type),
+                )
+                audio_part = uploaded_file
+            else:
+                audio_part = types.Part.from_bytes(data=audio_bytes, mime_type=mime_type)
+
+            response = client.models.generate_content(
+                model=self.settings.gemini_model,
+                contents=[audio_part, prompt_text],
+                config=types.GenerateContentConfig(
+                    system_instruction=system_prompt,
+                    response_mime_type="application/json",
+                    response_schema=GeminiMeetingTranscriptionOutput,
+                    temperature=0.0,
+                    http_options=types.HttpOptions(timeout=180_000),
+                ),
+            )
+            text = (response.text or "").strip()
+            if not text:
+                raise GeminiAPIError("Gemini returned an empty meeting transcription response.")
+            return GeminiMeetingTranscriptionOutput.model_validate_json(text)
+        except (GeminiUnavailableError, GeminiAPIError):
+            raise
+        except (ValidationError, json.JSONDecodeError) as exc:
+            raise GeminiAPIError(f"Gemini meeting transcription JSON error: {exc}") from exc
+        except Exception as exc:
+            raise GeminiAPIError(f"Gemini meeting transcription call failed: {exc}") from exc
+        finally:
+            if uploaded_file is not None and getattr(uploaded_file, "name", None):
+                try:
+                    client.files.delete(name=uploaded_file.name)
+                except Exception:  # noqa: BLE001 - best-effort remote file cleanup
+                    pass
+
     def transcribe_and_extract_client_voice(
         self,
         *,
@@ -421,10 +492,11 @@ class GeminiService:
             "You are BriefReady's Multilingual Client Voice Assistant. "
             "Clients may speak in English, Hindi, Marathi, or mixed Hinglish / Marathi-English.\n"
             "STRICT RULES:\n"
-            "1. Transcribe faithfully into original_transcript preserving exact client wording.\n"
-            "2. Translate accurately into english_translation without inventing extra features or commitments.\n"
+            "1. Transcribe faithfully into original_transcript preserving exact spoken words and mixed-language content "
+            "(for example, keep Hinglish or Marathi-English words as spoken without translating them inside original_transcript).\n"
+            "2. Set english_translation to clear English (identical to original_transcript if already English) without inventing extra features or commitments.\n"
             "3. Set detected_language to 'en', 'hi', 'mr', 'hi-en', 'mr-en', or 'unknown'.\n"
-            "4. If speech is inaudible, fragmented, uncertain, or ambiguous, set transcript_confidence='unclear' and explain briefly in confidence_reason; NEVER invent or assume details.\n"
+            "4. If speech is silent, inaudible, fragmented, uncertain, or ambiguous, set transcript_confidence='unclear' and explain briefly in confidence_reason; NEVER invent or assume details.\n"
             "5. Summarize only explicitly stated concrete requirements into extracted_requirement.\n"
             "6. Only add items from QUESTION_OPTIONS into matched_options if the client clearly selected/endorsed them."
         )
@@ -690,7 +762,7 @@ class GeminiService:
     ) -> GeminiMeetingCopilotOutput:
         system_prompt = (
             "You are BriefReady's Live Meeting Copilot.\n"
-            "Analyze the authorized meeting transcript and extract items in exactly five categories (suggestion_type):\n"
+            "Analyze the authorized meeting transcript and extract items in seven categories (suggestion_type):\n"
             "- new_requirement: a capability or quality the client needs (requirement_category functional|non_functional).\n"
             "- decision: a choice made or proposed. confirmation_status: 'confirmed' only for explicit agreement "
             "(\"we agreed\", \"let's go with\", \"confirmed\", \"final\"); 'proposed' for recommendations; "
@@ -700,6 +772,8 @@ class GeminiService:
             "- scope_change: a change to features, deliverables, integrations, timeline, budget, architecture or "
             "acceptance criteria.\n"
             "- action_item: a task someone committed to.\n"
+            "- risk: an explicitly stated technical, schedule, budget, or delivery risk.\n"
+            "- dependency: work or delivery that explicitly waits on an external person, API, approval, or asset.\n"
             "STRICT RULES:\n"
             "1. transcript_quote MUST be copied verbatim (exact characters) from ONE transcript line. NEVER paraphrase or "
             "fabricate quotes; items whose quote is not found verbatim are discarded.\n"
