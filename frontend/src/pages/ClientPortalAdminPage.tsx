@@ -16,17 +16,18 @@ import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ScoreBar } from '../components/ui/ScoreBar';
 import { useBriefStore } from '../hooks/briefContext';
+import { useI18n } from '../i18n';
 import {
   listAllInvitationsApi,
   regenerateInvitationApi,
   revokeInvitationApi,
 } from '../services/api';
 import type { ClientInvitationSummary, CreateInvitationResponse } from '../types/brief';
-import { formatShortDate } from '../utils/scoring';
 
 export function ClientPortalAdminPage() {
   const navigate = useNavigate();
   const { briefs, activeBrief, setActiveBriefId, showToast } = useBriefStore();
+  const { t, tx, formatDate } = useI18n();
 
   const [invitations, setInvitations] = useState<ClientInvitationSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,11 +45,11 @@ export function ClientPortalAdminPage() {
       const data = await listAllInvitationsApi();
       setInvitations(data);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to load invitations.');
+      setErrorMsg(err instanceof Error ? err.message : t('portalAdmin.errorLoad'));
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [t]);
 
   useEffect(() => {
     void loadAll();
@@ -59,9 +60,9 @@ export function ClientPortalAdminPage() {
     try {
       await revokeInvitationApi(inv.briefId, inv.id);
       await loadAll();
-      showToast('Invitation revoked.', 'info');
+      showToast(t('questionnaireModal.toastRevoked'), 'info');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to revoke.', 'error');
+      showToast(err instanceof Error ? err.message : t('portalAdmin.errorRevoke'), 'error');
     } finally {
       setBusyId(null);
     }
@@ -73,9 +74,9 @@ export function ClientPortalAdminPage() {
       const res = await regenerateInvitationApi(inv.briefId, inv.id);
       setRegeneratedBanner(res);
       await loadAll();
-      showToast('New secure invitation link & access code generated.', 'success');
+      showToast(t('portalAdmin.toastRegenerated'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to regenerate.', 'error');
+      showToast(err instanceof Error ? err.message : t('portalAdmin.errorRegenerate'), 'error');
     } finally {
       setBusyId(null);
     }
@@ -85,11 +86,11 @@ export function ClientPortalAdminPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-[24px] font-semibold text-[#171b3c] tracking-tight">
-            Client Invitations
+          <h1 className="text-[24px] font-semibold text-[#0C0A08] tracking-tight">
+            {t('portalAdmin.title')}
           </h1>
-          <p className="text-[13.5px] text-[#66708f] mt-0.5">
-            Create, monitor, resend, or cancel private questionnaire links for your clients.
+          <p className="text-[13.5px] text-[#6D6C6B] mt-0.5">
+            {t('portalAdmin.subtitle')}
           </p>
         </div>
 
@@ -99,22 +100,24 @@ export function ClientPortalAdminPage() {
           disabled={!activeBrief}
           onClick={() => setShowModal(true)}
         >
-          {activeBrief ? `Invite Client (${activeBrief.name})` : 'Create a Project First'}
+          {activeBrief
+            ? t('portalAdmin.inviteClientFor', { project: activeBrief.name })
+            : t('portalAdmin.createProjectFirst')}
         </Button>
       </div>
 
       {regeneratedBanner && (
         <Card dark padding="md" className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#c5beff]">
-              Regenerated Invitation Credentials
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#E4F222]">
+              {t('portalAdmin.regeneratedTitle')}
             </span>
-            <code className="px-2 py-0.5 rounded-lg bg-[#7769d8] text-white font-mono font-bold text-[13px]">
-              Code: {regeneratedBanner.accessCode}
+            <code className="px-2 py-0.5 rounded-lg bg-[#1A1919] text-white font-mono font-bold text-[13px]">
+              {t('portalAdmin.codeValue', { code: regeneratedBanner.accessCode })}
             </code>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <code className="flex-1 rounded-xl bg-white/8 border border-white/15 px-3 py-1.5 text-[12px] text-white break-all">
+            <code className="flex-1 rounded-lg bg-white/8 border border-white/15 px-3 py-1.5 text-[12px] text-white break-all">
               {`${window.location.origin}${regeneratedBanner.portalPath}`}
             </code>
             <Button
@@ -122,41 +125,44 @@ export function ClientPortalAdminPage() {
               variant="secondary"
               onClick={async () => {
                 await navigator.clipboard.writeText(
-                  `Link: ${window.location.origin}${regeneratedBanner.portalPath}\nAccess Code: ${regeneratedBanner.accessCode}`
+                  t('portalAdmin.clipboardText', {
+                    link: `${window.location.origin}${regeneratedBanner.portalPath}`,
+                    code: regeneratedBanner.accessCode,
+                  })
                 );
-                showToast('Copied regenerated link and access code.', 'success');
+                showToast(t('portalAdmin.toastCopied'), 'success');
               }}
             >
-              Copy Link & Code
+              {t('portalAdmin.copyLinkAndCode')}
             </Button>
           </div>
         </Card>
       )}
 
       {errorMsg && (
-        <div className="rounded-xl bg-[#FBEEED] border border-[#F2C6C4] p-3.5 text-[13px] text-[#A83834] flex items-center gap-2">
+        <div className="rounded-lg bg-[#FBEEED] border border-[#F2C6C4] p-3.5 text-[13px] text-[#A83834] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Loading invitations...</span>
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+          <span>{t('portalAdmin.loading')}</span>
         </Card>
       ) : invitations.length === 0 ? (
         <EmptyState
           icon={<Send className="h-5 w-5" />}
-          title="No client invitations created yet"
-          description="Select an analyzed project and invite the client to clarify requirements, feature priorities, and budget preferences."
+          title={t('portalAdmin.emptyTitle')}
+          description={t('portalAdmin.emptyDescription')}
           action={
             <Button
               variant="lime"
               leftIcon={<Send className="h-4 w-4" />}
               onClick={() => setShowModal(true)}
             >
-              Invite Client to Clarify Requirements
+              {t('questionnaireModal.title')}
             </Button>
           }
         />
@@ -165,28 +171,28 @@ export function ClientPortalAdminPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-[#e6e9f7] bg-[#f4f6ff]/70 text-[11.5px] font-semibold uppercase tracking-wider text-[#66708f]">
-                  <th className="py-3 px-5">Project</th>
-                  <th className="py-3 px-4">Token Prefix</th>
-                  <th className="py-3 px-4">Invitation Status</th>
-                  <th className="py-3 px-4">Created</th>
-                  <th className="py-3 px-4">Expiry</th>
-                  <th className="py-3 px-4">Response Status</th>
-                  <th className="py-3 px-4 w-36">Completion</th>
-                  <th className="py-3 px-5 text-right">Actions</th>
+                <tr className="border-b border-[#E5E2DF] bg-[#F4F2F0] text-[11.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                  <th className="py-3 px-5">{t('portalAdmin.colProject')}</th>
+                  <th className="py-3 px-4">{t('portalAdmin.colTokenPrefix')}</th>
+                  <th className="py-3 px-4">{t('portalAdmin.colInvitationStatus')}</th>
+                  <th className="py-3 px-4">{t('portalAdmin.colCreated')}</th>
+                  <th className="py-3 px-4">{t('portalAdmin.colExpiry')}</th>
+                  <th className="py-3 px-4">{t('portalAdmin.colResponseStatus')}</th>
+                  <th className="py-3 px-4 w-36">{t('portalAdmin.colCompletion')}</th>
+                  <th className="py-3 px-5 text-right">{t('portalAdmin.colActions')}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#e6e9f7] text-[13px]">
+              <tbody className="divide-y divide-[#E5E2DF] text-[13px]">
                 {invitations.map((inv) => {
                   const isBusy = busyId === inv.id;
                   const projectName = briefNameById.get(inv.briefId) ?? inv.briefId;
                   return (
-                    <tr key={inv.id} className="hover:bg-white/55 transition-colors">
+                    <tr key={inv.id} className="hover:bg-[#F4F2F0] transition-colors">
                       <td className="py-3.5 px-5">
-                        <div className="font-semibold text-[#171b3c]">{projectName}</div>
-                        <div className="text-[12px] text-[#66708f]">{inv.clientName}</div>
+                        <div className="font-semibold text-[#0C0A08]">{projectName}</div>
+                        <div className="text-[12px] text-[#6D6C6B]">{inv.clientName}</div>
                       </td>
-                      <td className="py-3.5 px-4 font-mono text-[12px] text-[#66708f]">
+                      <td className="py-3.5 px-4 font-mono text-[12px] text-[#6D6C6B]">
                         {inv.tokenPrefix}…
                       </td>
                       <td className="py-3.5 px-4">
@@ -202,14 +208,17 @@ export function ClientPortalAdminPage() {
                           }
                           dot
                         >
-                          {inv.status.charAt(0).toUpperCase() + inv.status.slice(1)}
+                          {tx(
+                            `portalAdmin.inviteStatus_${inv.status}`,
+                            inv.status.charAt(0).toUpperCase() + inv.status.slice(1)
+                          )}
                         </Badge>
                       </td>
-                      <td className="py-3.5 px-4 text-[#66708f] whitespace-nowrap">
-                        {formatShortDate(inv.createdAt)}
+                      <td className="py-3.5 px-4 text-[#6D6C6B] whitespace-nowrap">
+                        {formatDate(inv.createdAt)}
                       </td>
-                      <td className="py-3.5 px-4 text-[#66708f] whitespace-nowrap">
-                        {formatShortDate(inv.expiresAt)}
+                      <td className="py-3.5 px-4 text-[#6D6C6B] whitespace-nowrap">
+                        {formatDate(inv.expiresAt)}
                       </td>
                       <td className="py-3.5 px-4">
                         <Badge
@@ -222,8 +231,11 @@ export function ClientPortalAdminPage() {
                           }
                         >
                           {inv.status === 'used'
-                            ? inv.developerReviewStatus.replace('_', ' ')
-                            : 'Waiting for Client'}
+                            ? tx(
+                                `portalAdmin.reviewStatus_${inv.developerReviewStatus}`,
+                                inv.developerReviewStatus.replace('_', ' ')
+                              )
+                            : t('portalAdmin.waitingForClient')}
                         </Badge>
                       </td>
                       <td className="py-3.5 px-4">
@@ -240,7 +252,7 @@ export function ClientPortalAdminPage() {
                               navigate('/app/client-responses');
                             }}
                           >
-                            Responses
+                            {t('portalAdmin.viewResponses')}
                           </Button>
                           {inv.status !== 'used' && (
                             <Button
@@ -250,7 +262,7 @@ export function ClientPortalAdminPage() {
                               leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
                               onClick={() => void handleRegenerate(inv)}
                             >
-                              Regenerate
+                              {t('portalAdmin.regenerate')}
                             </Button>
                           )}
                           {inv.status === 'pending' && (
@@ -261,7 +273,7 @@ export function ClientPortalAdminPage() {
                               leftIcon={<XCircle className="h-3.5 w-3.5" />}
                               onClick={() => void handleRevoke(inv)}
                             >
-                              Revoke
+                              {t('portalAdmin.revoke')}
                             </Button>
                           )}
                         </div>

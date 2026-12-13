@@ -1,245 +1,286 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { Check, Loader2, Radar, Sparkles, X } from 'lucide-react';
-import { Badge } from '../components/ui/Badge';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CircleSlash,
+  Clock,
+  FileSearch,
+  GitBranch,
+  HelpCircle,
+  Inbox,
+  Loader2,
+  Plus,
+  Radar,
+  RotateCcw,
+  ShieldCheck,
+  XCircle,
+} from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { HelpTip } from '../components/ui/HelpTip';
+import { MetricCard } from '../components/ui/MetricCard';
+import { ScopeIntakeForm } from '../components/scope/ScopeIntakeForm';
+import { ScopeRequestDetail } from '../components/scope/ScopeRequestDetail';
+import { ScopeRequestTable } from '../components/scope/ScopeRequestTable';
+import { ScopeVersionsPanel } from '../components/scope/ScopeVersionsPanel';
+import { formatMoney, sectionTitleClass } from '../components/scope/scopeUi';
 import { useBriefStore } from '../hooks/briefContext';
-import {
-  analyzeScopeCreepApi,
-  decideChangeRequestApi,
-  listChangeRequestsApi,
-} from '../services/api';
-import type { ChangeRequestItem } from '../types/brief';
+import { useI18n } from '../i18n';
+import type { TranslationKey } from '../i18n';
+import { fetchScopeDashboardApi, listScopeRequestsApi, scanScopeIntegrationsV3Api } from '../services/scopeApi';
+import type { ScopeDashboard, ScopeRequest } from '../types/scope';
 
-const CLASS_META = {
-  IN_SCOPE: { label: 'In Original Scope', tone: 'success' as const },
-  OUT_OF_SCOPE: { label: 'Out of Scope (Change Request)', tone: 'error' as const },
-  AMBIGUOUS: { label: 'Ambiguous Boundary', tone: 'warning' as const },
-};
-
+/**
+ * Scope governance dashboard: approved baseline, counts, intake, filterable request table and the
+ * evidence / proposal / workflow detail of the selected request. Every number comes from the backend.
+ */
 export function ScopeCreepRadarPage() {
   const { activeBrief, refreshBriefs, showToast } = useBriefStore();
-  const [items, setItems] = useState<ChangeRequestItem[]>([]);
-  const [title, setTitle] = useState('');
-  const [requestText, setRequestText] = useState('');
+  const { t, tx, formatNumber } = useI18n();
+  const [items, setItems] = useState<ScopeRequest[]>([]);
+  const [dash, setDash] = useState<ScopeDashboard | null>(null);
   const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
-
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [showVersions, setShowVersions] = useState(false);
+  const [versionsKey, setVersionsKey] = useState(0);
+  const [scanning, setScanning] = useState(false);
+  const detailRef = useRef<HTMLDivElement>(null);
   const briefId = activeBrief?.id;
 
-  const loadItems = useCallback(async () => {
+  const errMsg = useCallback(
+    (err: unknown, fallback: TranslationKey) => (err instanceof Error && err.message ? err.message : t(fallback)),
+    [t]
+  );
+
+  const loadAll = useCallback(async () => {
     if (!briefId) return;
     setLoading(true);
+    setLoadError(null);
     try {
-      const list = await listChangeRequestsApi(briefId);
+      const [list, summary] = await Promise.all([listScopeRequestsApi(briefId), fetchScopeDashboardApi(briefId)]);
       setItems(list);
+      setDash(summary);
+      setShowForm((v) => v || list.length === 0);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to load Scope Creep Radar.', 'error');
+      setLoadError(errMsg(err, 'scopeCreep.loadFailed'));
     } finally {
       setLoading(false);
     }
-  }, [briefId, showToast]);
+  }, [briefId, errMsg]);
 
-  useEffect(() => {
-    void loadItems();
-  }, [loadItems]);
-
-  const handleAnalyze = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!briefId || !requestText.trim()) return;
-    setSubmitting(true);
-    try {
-      const created = await analyzeScopeCreepApi(briefId, {
-        title: title.trim() || 'New Client Message',
-        requestText: requestText.trim(),
-        mode: 'auto',
-      });
-      setItems((prev) => [created, ...prev]);
-      setTitle('');
-      setRequestText('');
-      showToast(`Classified request as ${created.classification.replace('_', ' ')}.`, 'info');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Scope creep check failed.', 'error');
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  const handleDecide = async (changeId: string, decision: 'approved' | 'rejected') => {
+  const refreshDash = useCallback(async () => {
     if (!briefId) return;
     try {
-      const updated = await decideChangeRequestApi(briefId, changeId, {
-        decision,
-        actorRole: 'freelancer',
-      });
-      setItems((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
-      if (decision === 'approved') {
-        await refreshBriefs();
-      }
-      showToast(
-        decision === 'approved'
-          ? 'Change request approved and added as a new scope version.'
-          : 'Change request rejected; approved scope remains unchanged.',
-        decision === 'approved' ? 'success' : 'info'
-      );
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to update change request.', 'error');
+      setDash(await fetchScopeDashboardApi(briefId));
+    } catch {
+      /* the list stays usable; counts refresh on the next load */
+    }
+  }, [briefId]);
+
+  useEffect(() => {
+    // Request ids are globally unique, so a selection from another project simply resolves to nothing.
+    void loadAll();
+  }, [loadAll]);
+
+  const select = (id: string) => {
+    setSelectedId(id);
+    window.requestAnimationFrame(() => detailRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  };
+
+  const onUpdated = (updated: ScopeRequest) => {
+    const wasApproved = items.find((i) => i.id === updated.id)?.status !== 'approved' && updated.status === 'approved';
+    setItems((prev) => prev.map((c) => (c.id === updated.id ? updated : c)));
+    void refreshDash();
+    if (wasApproved) {
+      setVersionsKey((k) => k + 1);
+      void refreshBriefs();
     }
   };
 
+  const handleScan = async () => {
+    if (!briefId) return;
+    setScanning(true);
+    try {
+      const res = await scanScopeIntegrationsV3Api(briefId);
+      if (res.scanned === 0) {
+        showToast(!res.githubConnected && !res.jiraConnected ? t('scopeCreep.scanNotConnected') : t('scopeCreep.scanNothing'), 'info');
+      } else {
+        showToast(t('scopeCreep.scanResult', { scanned: res.scanned, created: res.created.length, skipped: res.skippedDuplicates }), 'success');
+      }
+      await loadAll();
+    } catch (err) {
+      showToast(errMsg(err, 'scopeCreep.actionFailed'), 'error');
+    } finally {
+      setScanning(false);
+    }
+  };
+
+  const selected = useMemo(() => items.find((i) => i.id === selectedId) ?? null, [items, selectedId]);
+
   if (!activeBrief) {
-    return (
-      <EmptyState
-        icon={<Radar className="h-6 w-6" />}
-        title="No active project selected"
-        description="Select a project to monitor incoming client requests against the approved brief."
-      />
-    );
+    return <EmptyState icon={<Radar className="h-6 w-6" />} title={t('scopeCreep.noProjectTitle')} description={t('scopeCreep.noProjectDesc')} />;
   }
+
+  const ref = dash?.reference;
+  const noBaseline = ref?.basis !== 'approved_agreement';
 
   return (
     <div className="space-y-6">
-      <div>
-        <div className="flex items-center gap-2">
-          <h1 className="text-[26px] font-semibold text-[#171b3c]">Scope Creep Radar</h1>
-          <HelpTip
-            term="Scope Guardrail"
-            explanation="Compares new client messages, WhatsApp asks, or unlinked tasks against the approved brief without inventing clauses—and creates versioned change requests before extra work begins."
-          />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div className="flex items-center gap-2">
+            <h1 className="text-[24px] font-semibold text-[#0C0A08]">{t('scopeCreep.title')}</h1>
+            <HelpTip term={t('scopeCreep.helpTerm')} explanation={t('scopeCreep.helpText')} />
+          </div>
+          <p className="mt-1 text-[14px] text-[#6D6C6B]">{t('scopeCreep.subtitle', { name: activeBrief.name })}</p>
         </div>
-        <p className="text-[14px] text-[#66708f] mt-1">
-          Check new requests against the approved agreement for{' '}
-          <strong className="text-[#171b3c]">{activeBrief.name}</strong>.
-        </p>
+        <Button variant="primary" size="md" leftIcon={<Plus className="h-4 w-4" />} onClick={() => setShowForm((v) => !v)} aria-expanded={showForm}>
+          {showForm ? t('scopeCreep.hideForm') : t('scopeCreep.newRequest')}
+        </Button>
       </div>
 
-      <Card padding="lg">
-        <form onSubmit={(e) => void handleAnalyze(e)} className="space-y-3">
-          <h2 className="text-[15px] font-semibold text-[#171b3c]">
-            Analyze Incoming Request or Message
-          </h2>
-          <input
-            type="text"
-            placeholder="Short title (e.g., Live Chat Support Request)"
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
-          />
-          <textarea
-            rows={3}
-            required
-            placeholder='Paste new client request (e.g., "Can you also add a live chat feature?")'
-            value={requestText}
-            onChange={(e) => setRequestText(e.target.value)}
-            className="w-full px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
-          />
-          <Button
-            type="submit"
-            variant="lime"
-            size="sm"
-            disabled={submitting}
-            leftIcon={<Sparkles className="h-3.5 w-3.5" />}
-          >
-            {submitting ? 'Checking Against Agreement...' : 'Check Against Approved Scope'}
+      {loadError && (
+        <Card padding="md" className="flex flex-wrap items-center justify-between gap-3 border-[#F2C6C4] bg-[#FBEEED]">
+          <p role="alert" className="text-[13px] text-[#A83834]">{loadError}</p>
+          <Button size="sm" variant="secondary" onClick={() => void loadAll()} leftIcon={<RotateCcw className="h-3.5 w-3.5" />}>
+            {t('common.retry')}
           </Button>
-        </form>
-      </Card>
-
-      {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Loading change requests...</span>
         </Card>
-      ) : items.length === 0 ? (
-        <Card padding="lg" className="text-center text-[13px] text-[#66708f] py-8">
-          No new requests checked yet. Paste any client message above to classify In Scope vs Out of Scope.
+      )}
+
+      {loading && !dash ? (
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" aria-hidden="true" />
+          <span role="status" className="text-[13px]">{t('scopeCreep.loading')}</span>
         </Card>
       ) : (
-        <div className="space-y-4">
-          {items.map((cr) => {
-            const cls = CLASS_META[cr.classification];
-            return (
-              <Card key={cr.id} padding="lg" className="space-y-3">
-                <div className="flex flex-wrap items-start justify-between gap-3">
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <Badge tone={cls.tone}>{cls.label}</Badge>
-                      {cr.matchedRequirementCode && (
-                        <span className="px-2 py-0.5 rounded-md bg-[#eef0fc] text-[#5148a9] text-[11px] font-semibold">
-                          Matched: {cr.matchedRequirementCode}
-                        </span>
-                      )}
-                      <Badge
-                        tone={
-                          cr.status === 'approved'
-                            ? 'success'
-                            : cr.status === 'rejected'
-                              ? 'neutral'
-                              : 'warning'
-                        }
-                      >
-                        {cr.status.toUpperCase()}
-                      </Badge>
-                    </div>
-                    <h3 className="text-[16px] font-semibold text-[#171b3c] mt-2">{cr.title}</h3>
-                  </div>
-
-                  {cr.status === 'proposed' && (
-                    <div className="flex items-center gap-2">
-                      <Button
-                        size="sm"
-                        variant="secondary"
-                        leftIcon={<X className="h-3.5 w-3.5" />}
-                        onClick={() => void handleDecide(cr.id, 'rejected')}
-                      >
-                        Reject
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        leftIcon={<Check className="h-3.5 w-3.5" />}
-                        onClick={() => void handleDecide(cr.id, 'approved')}
-                      >
-                        Approve Change Version
-                      </Button>
-                    </div>
-                  )}
+        dash &&
+        ref && (
+          <>
+            <div className="grid gap-4 lg:grid-cols-3">
+              <Card padding="lg" className="space-y-3 lg:col-span-2">
+                <div className="flex items-center gap-2">
+                  <FileSearch className="h-4 w-4 text-[#0C0A08]" aria-hidden="true" />
+                  <p className={sectionTitleClass}>{t('scopeCreep.referenceTitle')}</p>
                 </div>
-
-                <p className="text-[13px] text-[#3c4568]">“{cr.requestText}”</p>
-                <p className="text-[12.5px] text-[#4c5577]">{cr.explanation}</p>
-                {cr.agreementEvidence && (
-                  <div className="rounded-lg bg-[#f4f6fc] border border-[#e2e6f5] px-3 py-2 text-[12px] text-[#4c5577]">
-                    <strong>Agreement check:</strong> {cr.agreementEvidence}
-                  </div>
-                )}
-
-                <div className="flex flex-wrap gap-4 text-[12px] text-[#66708f]">
-                  <span>
-                    <strong>Est. Additional Effort (Illustrative):</strong>{' '}
-                    {cr.estimatedAdditionalHours} hrs
-                  </span>
-                  <span>
-                    <strong>Est. Cost Exposure:</strong> {cr.currencyCode}{' '}
-                    {cr.estimatedAdditionalCost.toLocaleString()}
-                  </span>
-                  <span>
-                    <strong>Deadline Impact:</strong> {cr.deadlineImpact}
-                  </span>
-                </div>
-
-                {cr.resultingVersionNumber && (
-                  <p className="text-[12px] font-medium text-[#2c7a4b]">
-                    Approved cleanly into Agreement Version v{cr.resultingVersionNumber}.
+                <p className="text-[16px] font-semibold text-[#0C0A08]">
+                  {tx(`scopeCreep.basis_${ref.basis}`, ref.basis, { version: ref.versionNumber ?? '' })}
+                </p>
+                {noBaseline ? (
+                  <p className="flex items-start gap-2 rounded-lg border border-[#F4D9AC] bg-[#FDF5E8] px-3 py-2 text-[13px] text-[#9E6814]">
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                    {t('scopeCreep.basisWarnNone')}
+                  </p>
+                ) : (
+                  <p className="flex items-center gap-1.5 break-all text-[12px] text-[#6D6C6B]">
+                    <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#18A957]" aria-hidden="true" />
+                    {t('scopeCreep.baselineHashShort', { hash: (dash.baselineVersionHash ?? '').slice(0, 16) })}
                   </p>
                 )}
+                <ul className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-[#4B4947]">
+                  <li>{t('scopeCreep.refRequirements', { count: ref.confirmedRequirementCount })}</li>
+                  <li>{t('scopeCreep.refAcceptance', { count: ref.acceptanceCriteriaCount })}</li>
+                  <li>{t('scopeCreep.refExclusions', { count: ref.outOfScopeCount })}</li>
+                  <li>{t('scopeCreep.refApprovedChanges', { count: ref.approvedChangeCount })}</li>
+                </ul>
+                <p className="text-[12px] text-[#6D6C6B]">
+                  {dash.pricingAvailable
+                    ? t('scopeCreep.rateNote', { rate: formatMoney(formatNumber, dash.hourlyRate, dash.currencyCode) })
+                    : t('scopeCreep.rateMissing')}
+                </p>
+                <div>
+                  <Button size="sm" variant="secondary" onClick={() => setShowVersions((v) => !v)} aria-expanded={showVersions}>
+                    {showVersions ? t('scopeCreep.versionsHide') : t('scopeCreep.versionsShow')}
+                  </Button>
+                </div>
+                {showVersions && briefId && <ScopeVersionsPanel briefId={briefId} refreshKey={versionsKey} onOpenRequest={select} />}
               </Card>
-            );
-          })}
-        </div>
+
+              <Card padding="lg" className="space-y-3">
+                <div className="flex items-center gap-2">
+                  <GitBranch className="h-4 w-4 text-[#0C0A08]" aria-hidden="true" />
+                  <p className={sectionTitleClass}>{t('scopeCreep.integrationsTitle')}</p>
+                </div>
+                {!dash.integrations.githubRepo && !dash.integrations.jiraProject ? (
+                  <p className="text-[13px] text-[#6D6C6B]">{t('scopeCreep.integrationsNone')}</p>
+                ) : (
+                  <ul className="space-y-1 text-[13px] text-[#4B4947]">
+                    {dash.integrations.githubRepo && (
+                      <li>{t('scopeCreep.integrationGithub', { repo: dash.integrations.githubRepo, count: dash.integrations.githubUnlinkedEvents })}</li>
+                    )}
+                    {dash.integrations.jiraProject && (
+                      <li>{t('scopeCreep.integrationJira', { project: dash.integrations.jiraProject, count: dash.integrations.jiraUnlinkedEvents })}</li>
+                    )}
+                    {dash.integrations.unanalysedItems > 0 && (
+                      <li className="font-medium text-[#9E6814]">{t('scopeCreep.integrationUnanalysed', { count: dash.integrations.unanalysedItems })}</li>
+                    )}
+                  </ul>
+                )}
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onClick={() => void handleScan()}
+                  disabled={scanning}
+                  leftIcon={scanning ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Radar className="h-3.5 w-3.5" />}
+                >
+                  {scanning ? t('scopeCreep.scanning') : t('scopeCreep.scanButton')}
+                </Button>
+              </Card>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              <MetricCard label={t('scopeCreep.statTotal')} value={formatNumber(dash.total)} subtitle={t('scopeCreep.statTotalSub', { withdrawn: dash.withdrawn })} icon={<Inbox className="h-4 w-4" />} />
+              <MetricCard label={t('scopeCreep.statInScope')} value={formatNumber(dash.inScope)} subtitle={t('scopeCreep.statInScopeSub')} icon={<CheckCircle2 className="h-4 w-4" />} accent="success" />
+              <MetricCard label={t('scopeCreep.statOutOfScope')} value={formatNumber(dash.outOfScope)} subtitle={t('scopeCreep.statOutOfScopeSub')} icon={<XCircle className="h-4 w-4" />} accent="error" />
+              <MetricCard label={t('scopeCreep.statAmbiguous')} value={formatNumber(dash.ambiguous)} subtitle={t('scopeCreep.statAmbiguousSub')} icon={<HelpCircle className="h-4 w-4" />} accent="warning" />
+              <MetricCard label={t('scopeCreep.statPendingClarification')} value={formatNumber(dash.pendingClarification)} subtitle={t('scopeCreep.statPendingClarificationSub')} icon={<HelpCircle className="h-4 w-4" />} accent="warning" />
+              <MetricCard label={t('scopeCreep.statPendingApproval')} value={formatNumber(dash.pendingApproval)} subtitle={t('scopeCreep.statPendingApprovalSub')} icon={<Clock className="h-4 w-4" />} accent="lime" />
+              <MetricCard label={t('scopeCreep.statApproved')} value={formatNumber(dash.approved)} subtitle={t('scopeCreep.statApprovedSub')} icon={<CheckCircle2 className="h-4 w-4" />} accent="success" />
+              <MetricCard label={t('scopeCreep.statRejected')} value={formatNumber(dash.rejected)} subtitle={t('scopeCreep.statRejectedSub')} icon={<CircleSlash className="h-4 w-4" />} />
+            </div>
+          </>
+        )
       )}
+
+      {showForm && briefId && (
+        <ScopeIntakeForm
+          briefId={briefId}
+          baselineRequirements={dash?.baselineRequirements ?? []}
+          onError={(m) => showToast(m, 'error')}
+          onCreated={(created) => {
+            setItems((prev) => [created, ...prev.filter((p) => p.id !== created.id)]);
+            showToast(tx(`scopeCreep.analyzed_${created.classification}`, t('scopeCreep.toastDone')), created.classification === 'IN_SCOPE' ? 'success' : 'info');
+            void refreshDash();
+            select(created.id);
+          }}
+        />
+      )}
+
+      {!loading || items.length > 0 ? (
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+          <ScopeRequestTable items={items} selectedId={selectedId} onSelect={select} />
+          <div ref={detailRef} className="scroll-mt-4">
+            {selected && briefId ? (
+              <ScopeRequestDetail
+                key={selected.id}
+                briefId={briefId}
+                request={selected}
+                baselineRequirements={dash?.baselineRequirements ?? []}
+                onUpdated={onUpdated}
+                showToast={showToast}
+              />
+            ) : (
+              <Card padding="lg" className="py-10 text-center">
+                <p className="text-[14px] font-semibold text-[#0C0A08]">{items.length ? t('scopeCreep.selectTitle') : t('scopeCreep.emptyTitle')}</p>
+                <p className="mt-1 text-[13px] text-[#6D6C6B]">{items.length ? t('scopeCreep.selectDesc') : t('scopeCreep.emptyDesc')}</p>
+              </Card>
+            )}
+          </div>
+        </div>
+      ) : null}
     </div>
   );
 }

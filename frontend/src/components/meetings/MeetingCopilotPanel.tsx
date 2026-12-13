@@ -1,358 +1,630 @@
-import { useCallback, useEffect, useState } from 'react';
-import {
-  Check,
-  CheckCircle2,
-  Edit3,
-  FileText,
-  Loader2,
-  MessageSquare,
-  ShieldCheck,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AlertTriangle, Loader2, Plus, Radio, RefreshCw, RotateCcw, ShieldCheck, Upload } from 'lucide-react';
 import { Badge } from '../ui/Badge';
 import { Button } from '../ui/Button';
 import { useBriefStore } from '../../hooks/briefContext';
+import { useI18n, type TranslationKey } from '../../i18n';
 import {
-  analyzeMeetingCopilotApi,
-  getMeetingCopilotApi,
-  reviewMeetingSuggestionApi,
-} from '../../services/api';
-import type { MeetingSuggestionItem, MeetingTranscriptItem } from '../../types/brief';
+  actOnMeetingItemApi,
+  getCopilotCapabilitiesApi,
+  getTranscriptDetailApi,
+  getTranscriptStatusApi,
+  listTranscriptsApi,
+  reanalyzeTranscriptApi,
+  retryTranscriptApi,
+} from '../../services/meetingsApi';
+import {
+  ACTIVE_PROCESSING_STATES,
+  type CopilotCapabilities,
+  type MeetingIntelItem,
+  type MeetingItemAction,
+  type MeetingItemCategory,
+  type TranscriptDetail,
+  type TranscriptStatus,
+} from '../../types/meetings';
+import { LiveCapturePanel } from './LiveCapturePanel';
+import { MeetingItemCard } from './MeetingItemCard';
+import { MeetingUploadPanel } from './MeetingUploadPanel';
+import { TranscriptViewer } from './TranscriptViewer';
+import {
+  CATEGORY_COUNT_KEY,
+  CATEGORY_LABEL,
+  CATEGORY_ORDER,
+  PROVIDER_LABEL,
+  SOURCE_LABEL,
+  STATUS_LABEL,
+  statusTone,
+} from './meetingLabels';
 
 interface MeetingCopilotPanelProps {
   briefId: string;
   meetingId: string;
+  onChanged?: () => void;
 }
 
-const CLASS_BADGE: Record<string, { label: string; tone: 'success' | 'dark' | 'warning' | 'neutral' }> = {
-  agreed: { label: 'Agreed', tone: 'success' },
-  discussed: { label: 'Discussed', tone: 'dark' },
-  suggested: { label: 'Suggested', tone: 'warning' },
-  mentioned: { label: 'Mentioned', tone: 'neutral' },
-  unclear: { label: 'Unclear', tone: 'warning' },
-};
+const POLL_MS = 2500;
+const isActive = (s: TranscriptStatus | null) => !!s && ACTIVE_PROCESSING_STATES.includes(s.processingStatus);
 
-export function MeetingCopilotPanel({ briefId, meetingId }: MeetingCopilotPanelProps) {
-  const { refreshBriefs, showToast } = useBriefStore();
-  const [transcript, setTranscript] = useState<MeetingTranscriptItem | null>(null);
+/** Intelligence feed filter: everything, one category, or every item with an explicit date. */
+type FeedFilter = 'all' | MeetingItemCategory | 'deadlines';
+type ReviewFilter = 'all' | 'pending' | 'needs_clarification' | 'accepted' | 'sent_to_scope' | 'rejected';
+const REVIEW_FILTERS: Array<{ value: ReviewFilter; key: TranslationKey }> = [
+  { value: 'all', key: 'meetings.wsReviewFilterAll' },
+  { value: 'pending', key: 'meetings.wsReviewPending' },
+  { value: 'needs_clarification', key: 'meetings.wsReviewNeedsClarification' },
+  { value: 'accepted', key: 'meetings.wsReviewAccepted' },
+  { value: 'sent_to_scope', key: 'meetings.wsReviewSentToScope' },
+  { value: 'rejected', key: 'meetings.wsReviewRejected' },
+];
+
+function matchesReview(item: MeetingIntelItem, filter: ReviewFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'accepted') return item.reviewStatus === 'accepted' || item.reviewStatus === 'approved' || item.reviewStatus === 'reviewed';
+  return item.reviewStatus === filter;
+}
+
+/** Meeting intelligence workspace for one meeting: upload → processing → transcript + extracted items → review. */
+export function MeetingCopilotPanel({ briefId, meetingId, onChanged }: MeetingCopilotPanelProps) {
+  const { activeBrief, refreshBriefs, showToast } = useBriefStore();
+  const { t, tx, formatDate } = useI18n();
+  const [capabilities, setCapabilities] = useState<CopilotCapabilities | null>(null);
+  const [transcripts, setTranscripts] = useState<TranscriptStatus[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [status, setStatus] = useState<TranscriptStatus | null>(null);
+  const [detail, setDetail] = useState<TranscriptDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [analyzing, setAnalyzing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [showUpload, setShowUpload] = useState(false);
+  const [showLiveSetup, setShowLiveSetup] = useState(false);
+  const [category, setCategory] = useState<FeedFilter>('all');
+  const [reviewFilter, setReviewFilter] = useState<ReviewFilter>('all');
+  const [interim, setInterim] = useState('');
+  const [focus, setFocus] = useState<{ segmentId: string | null; quote: string | null; nonce: number }>({
+    segmentId: null,
+    quote: null,
+    nonce: 0,
+  });
+  const [retryFile, setRetryFile] = useState<File | null>(null);
+  const [retryConsent, setRetryConsent] = useState(false);
+  const [retrying, setRetrying] = useState(false);
+  const retryInputRef = useRef<HTMLInputElement | null>(null);
 
-  const [consentObtained, setConsentObtained] = useState(false);
-  const [sourceType, setSourceType] = useState<
-    'uploaded_transcript' | 'imported_transcript' | 'whisper_audio' | 'gemini_audio'
-  >('uploaded_transcript');
-  const [transcriptInput, setTranscriptInput] = useState('');
-  const [audioBase64, setAudioBase64] = useState<string | null>(null);
-  const [audioMimeType, setAudioMimeType] = useState<string | undefined>(undefined);
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editDraft, setEditDraft] = useState('');
+  const loadDetail = useCallback(
+    async (transcriptId: string) => {
+      const d = await getTranscriptDetailApi(briefId, meetingId, transcriptId);
+      setDetail(d);
+      setStatus(d);
+      setTranscripts((prev) => prev.map((x) => (x.id === d.id ? { ...x, ...d } : x)));
+    },
+    [briefId, meetingId]
+  );
 
-  const loadCopilot = useCallback(async () => {
-    setLoading(true);
+  const loadAll = useCallback(async () => {
     try {
-      const res = await getMeetingCopilotApi(briefId, meetingId);
-      setTranscript(res);
-    } catch {
-      setTranscript(null);
+      const [caps, list] = await Promise.all([
+        getCopilotCapabilitiesApi(briefId).catch(() => null),
+        listTranscriptsApi(briefId, meetingId),
+      ]);
+      setCapabilities(caps);
+      setTranscripts(list);
+      // An open live session (e.g. after a page reload) is shown first so capture can be resumed or finished.
+      const first = list.find((x) => x.processingStatus === 'live') ?? list[0] ?? null;
+      setSelectedId(first?.id ?? null);
+      setStatus(first);
+      setShowUpload(list.length === 0);
+      setLoadError(null);
+      if (first && !isActive(first)) await loadDetail(first.id);
+      else setDetail(null);
+    } catch (err) {
+      setLoadError(err instanceof Error ? err.message : t('meetings.wsLoadError'));
     } finally {
       setLoading(false);
     }
-  }, [briefId, meetingId]);
+  }, [briefId, meetingId, loadDetail, t]);
 
   useEffect(() => {
-    void loadCopilot();
-  }, [loadCopilot]);
+    void loadAll();
+  }, [loadAll]);
 
-  const handleFileUpload = (file: File | undefined) => {
-    if (!file) return;
-    if (file.type.startsWith('text/') || file.name.endsWith('.txt') || file.name.endsWith('.vtt')) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        setTranscriptInput(String(reader.result || ''));
-        setAudioBase64(null);
-        setSourceType('uploaded_transcript');
-      };
-      reader.readAsText(file);
-    } else if (file.type.startsWith('audio/')) {
-      const reader = new FileReader();
-      reader.onload = () => {
-        const result = String(reader.result || '');
-        const b64 = result.includes(',') ? result.split(',')[1] : result;
-        setAudioBase64(b64);
-        setAudioMimeType(file.type);
-        setSourceType('gemini_audio');
-      };
-      reader.readAsDataURL(file);
-    } else {
-      showToast('Upload a .txt/.vtt transcript or authorized audio file.', 'warning');
-    }
-  };
+  // Poll the processing status while the selected transcript is still being processed.
+  useEffect(() => {
+    if (!selectedId || !isActive(status)) return;
+    let cancelled = false;
+    const handle = window.setInterval(async () => {
+      try {
+        const next = await getTranscriptStatusApi(briefId, meetingId, selectedId);
+        if (cancelled) return;
+        setStatus(next);
+        setTranscripts((prev) => prev.map((x) => (x.id === next.id ? next : x)));
+        if (!isActive(next)) {
+          if (next.processingStatus === 'ready_for_review') await loadDetail(next.id);
+          onChanged?.();
+        }
+      } catch {
+        // transient polling failure: keep polling
+      }
+    }, POLL_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(handle);
+    };
+  }, [briefId, meetingId, selectedId, status, loadDetail, onChanged]);
 
-  const handleAnalyze = async () => {
-    if (!consentObtained) {
-      showToast('Confirm participant consent before processing meeting content.', 'warning');
+  const selectTranscript = async (tr: TranscriptStatus) => {
+    if (tr.processingStatus === 'live' && detail?.id === tr.id) {
+      // Already showing this live session: reloading it would remount the capture panel and stop the microphone.
+      setShowUpload(false);
+      setShowLiveSetup(false);
       return;
     }
-    setAnalyzing(true);
-    try {
-      const res = await analyzeMeetingCopilotApi(briefId, meetingId, {
-        consentObtained: true,
-        sourceType,
-        transcriptText: transcriptInput.trim() || undefined,
-        audioBase64: audioBase64 || undefined,
-        mimeType: audioMimeType,
-        mode: 'auto',
-      });
-      setTranscript(res);
-      setAudioBase64(null);
-      showToast(`Meeting Copilot extracted ${res.suggestions.length} reviewable insight(s).`, 'success');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Meeting Copilot analysis failed.', 'error');
-    } finally {
-      setAnalyzing(false);
+    setSelectedId(tr.id);
+    setStatus(tr);
+    setDetail(null);
+    setShowUpload(false);
+    setShowLiveSetup(false);
+    setRetryFile(null);
+    if (!isActive(tr)) {
+      try {
+        await loadDetail(tr.id);
+      } catch (err) {
+        showToast(err instanceof Error ? err.message : t('meetings.wsLoadError'), 'error');
+      }
     }
   };
 
-  const handleReview = async (
-    sug: MeetingSuggestionItem,
-    action: 'approve' | 'reject' | 'edit_and_approve'
-  ) => {
+  const handleUploaded = (st: TranscriptStatus) => {
+    setTranscripts((prev) => [st, ...prev]);
+    setSelectedId(st.id);
+    setStatus(st);
+    setDetail(null);
+    setShowUpload(false);
+    // e.g. a recording sent while no transcription provider is configured is stored as failed right away.
+    if (st.processingStatus === 'failed') showToast(t('meetings.wsStatusFailed'), 'error');
+    else showToast(t('meetings.wsUploadStarted'), 'success');
+    if (!isActive(st) && st.processingStatus === 'ready_for_review') void loadDetail(st.id);
+    onChanged?.();
+  };
+
+  const handleLiveStarted = (d: TranscriptDetail) => {
+    setTranscripts((prev) => [d, ...prev.filter((x) => x.id !== d.id)]);
+    setSelectedId(d.id);
+    setStatus(d);
+    setDetail(d);
+    setShowLiveSetup(false);
+    setShowUpload(false);
+    onChanged?.();
+  };
+
+  const handleLiveUpdated = useCallback((d: TranscriptDetail) => {
+    setDetail((prev) => (prev && prev.id !== d.id ? prev : d));
+    setStatus((prev) => (prev && prev.id !== d.id ? prev : d));
+    setTranscripts((prev) => prev.map((x) => (x.id === d.id ? { ...x, ...d } : x)));
+  }, []);
+
+  const handleLiveClosed = useCallback(() => {
+    setInterim('');
+    // Show whichever session the reload finds open (the start form would otherwise hide its transcript).
+    setShowLiveSetup(false);
+    void loadAll();
+  }, [loadAll]);
+
+  const handleLiveFinished = (st: TranscriptStatus) => {
+    setInterim('');
+    setTranscripts((prev) => prev.map((x) => (x.id === st.id ? st : x)));
+    setStatus(st);
+    setDetail(null);
+    showToast(st.processingStatus === 'failed' ? t('meetings.wsStatusFailed') : t('meetings.liveFinished'), st.processingStatus === 'failed' ? 'error' : 'success');
+    onChanged?.();
+  };
+
+  const handleGoLive = () => {
+    const open = transcripts.find((x) => x.processingStatus === 'live');
+    if (open) {
+      void selectTranscript(open);
+      return;
+    }
+    setShowUpload(false);
+    setShowLiveSetup((v) => !v);
+  };
+
+  const handleRetry = async () => {
+    if (!status) return;
+    setRetrying(true);
     try {
-      const updated = await reviewMeetingSuggestionApi(briefId, meetingId, sug.id, {
-        action,
-        editedDetail: action === 'edit_and_approve' ? editDraft : undefined,
+      const next = await retryTranscriptApi(briefId, meetingId, status.id, retryFile, retryConsent);
+      setStatus(next);
+      setTranscripts((prev) => prev.map((x) => (x.id === next.id ? next : x)));
+      setRetryFile(null);
+      if (retryInputRef.current) retryInputRef.current.value = '';
+      // Without a transcription provider the server answers "failed" again immediately instead of queueing.
+      if (next.processingStatus === 'failed') showToast(t('meetings.wsStatusFailed'), 'error');
+      else showToast(t('meetings.wsRetryStarted'), 'info');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : t('meetings.wsRetryError'), 'error');
+    } finally {
+      setRetrying(false);
+    }
+  };
+
+  const handleReanalyze = async () => {
+    if (!status) return;
+    try {
+      const next = await reanalyzeTranscriptApi(briefId, meetingId, status.id);
+      setStatus(next);
+      showToast(t('meetings.wsReanalyzeStarted'), 'info');
+    } catch (err) {
+      showToast(err instanceof Error ? err.message : t('meetings.wsActionError'), 'error');
+    }
+  };
+
+  const handleAction = async (
+    item: MeetingIntelItem,
+    payload: { action: MeetingItemAction; editedText?: string; note?: string; requirementId?: string }
+  ): Promise<boolean> => {
+    try {
+      const res = await actOnMeetingItemApi(briefId, meetingId, item.id, {
+        ...payload,
+        expectedVersion: item.version,
       });
-      setTranscript((prev) =>
+      setDetail((prev) =>
         prev
           ? {
               ...prev,
-              suggestions: prev.suggestions.map((s) => (s.id === updated.id ? updated : s)),
+              items: prev.items.map((x) => (x.id === res.item.id ? res.item : x)),
+              pendingReviewCount: prev.items
+                .map((x) => (x.id === res.item.id ? res.item : x))
+                .filter((x) => x.reviewStatus === 'pending').length,
             }
           : prev
       );
-      setEditingId(null);
-      if (action !== 'reject') {
+      if (['accept', 'request_clarification', 'create_proposed_requirement', 'link_requirement'].includes(payload.action)) {
         await refreshBriefs();
       }
-      showToast(
-        action === 'reject'
-          ? 'Suggestion dismissed.'
-          : 'Approved suggestion added to Evidence Ledger / Scope proposals.',
-        action === 'reject' ? 'info' : 'success'
-      );
+      showToast(payload.action === 'accept' ? t('meetings.wsEvidenceCreated') : t('meetings.wsActionDone'), 'success');
+      onChanged?.();
+      return true;
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to review suggestion.', 'error');
+      showToast(err instanceof Error ? err.message : t('meetings.wsActionError'), 'error');
+      const code = (err as { code?: string }).code;
+      if (code === 'meeting_item_version_conflict' && detail) await loadDetail(detail.id);
+      return false;
     }
   };
 
+  const showEvidence = (item: MeetingIntelItem) => {
+    setFocus((prev) => ({ segmentId: item.segmentId ?? null, quote: item.transcriptQuote, nonce: prev.nonce + 1 }));
+  };
+
+  const itemsInCategory = useMemo(() => {
+    if (!detail) return [];
+    const filtered = detail.items.filter(
+      (i) =>
+        (category === 'all' || (category === 'deadlines' ? !!i.dueDateText : i.category === category)) &&
+        matchesReview(i, reviewFilter)
+    );
+    // While live, the newest statements are on top so new items are seen as they appear.
+    return detail.processingStatus === 'live'
+      ? [...filtered].sort((a, b) => (b.segmentPosition ?? -1) - (a.segmentPosition ?? -1))
+      : filtered;
+  }, [detail, category, reviewFilter]);
+  const deadlineCount = detail ? detail.items.filter((i) => !!i.dueDateText).length : 0;
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-2 text-[13px] text-[#6D6C6B] py-4">
+        <Loader2 className="h-4 w-4 animate-spin" />
+        {t('meetings.wsLoading')}
+      </div>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <div className="rounded-lg bg-[#FBEEED] border border-[#F2C6C4] px-4 py-3 text-[13px] text-[#A83834] flex items-center gap-2">
+        <AlertTriangle className="h-4 w-4 shrink-0" />
+        <span>{loadError}</span>
+        <Button
+          size="sm"
+          variant="ghost"
+          onClick={() => {
+            setLoading(true);
+            setLoadError(null);
+            void loadAll();
+          }}
+        >
+          {t('meetings.wsRetry')}
+        </Button>
+      </div>
+    );
+  }
+
+  const providerName = (p?: string | null) => (p ? (PROVIDER_LABEL[p] ? t(PROVIDER_LABEL[p]) : p) : '');
+  const liveDetail = detail && detail.processingStatus === 'live' ? detail : null;
+  const showLivePanel = !showUpload && (showLiveSetup || liveDetail !== null);
+
   return (
-    <div className="mt-3 pt-3 border-t border-[#e6e9f7] space-y-4">
-      <div className="rounded-xl bg-[#f7f8fd] border border-[#dde2f5] p-3.5 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <h4 className="text-[13.5px] font-semibold text-[#171b3c] flex items-center gap-1.5">
-            <MessageSquare className="h-4 w-4 text-[#7769d8]" />
-            Live Meeting Copilot (Authorized Transcript Analysis)
-          </h4>
-          <Badge tone="neutral">Google Meet does not record automatically</Badge>
+    <div className="mt-2 rounded-xl bg-[#F4F2F0] border border-[#D2CECB] p-4 space-y-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-[16px] font-semibold text-[#0C0A08]">{t('meetings.wsTitle')}</h3>
+          <p className="text-[13px] text-[#4B4947] mt-0.5">{t('meetings.wsSubtitle')}</p>
         </div>
-
-        <label className="flex items-start gap-2 text-[12px] text-[#3c4568] cursor-pointer">
-          <input
-            type="checkbox"
-            checked={consentObtained}
-            onChange={(e) => setConsentObtained(e.target.checked)}
-            className="mt-0.5 rounded border-[#c7cde8]"
-          />
-          <span>
-            <ShieldCheck className="h-3.5 w-3.5 inline mr-1 text-[#2c7a4b]" />
-            I confirm all meeting participants explicitly consented to uploading or transcribing this discussion. Raw audio bytes are discarded immediately after transcription.
-          </span>
-        </label>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <select
-            value={sourceType}
-            onChange={(e) =>
-              setSourceType(
-                e.target.value as
-                  | 'uploaded_transcript'
-                  | 'imported_transcript'
-                  | 'whisper_audio'
-                  | 'gemini_audio'
-              )
-            }
-            className="px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white text-[12.5px] text-[#171b3c]"
-          >
-            <option value="uploaded_transcript">Authorized Transcript Upload / Paste</option>
-            <option value="imported_transcript">Google Workspace / External Transcript Import</option>
-            <option value="gemini_audio">Authorized Audio Upload (Gemini Transcription)</option>
-            <option value="whisper_audio">Authorized Audio Upload (Whisper API)</option>
-          </select>
-
-          <label className="inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl border border-dashed border-[#c7cde8] bg-white text-[12px] text-[#5148a9] cursor-pointer hover:bg-[#f9f9ff]">
-            <FileText className="h-3.5 w-3.5" />
-            <span>{audioBase64 ? 'Audio attached (ready)' : 'Upload .txt / .vtt / audio file'}</span>
-            <input
-              type="file"
-              accept=".txt,.vtt,text/plain,audio/*"
-              onChange={(e) => handleFileUpload(e.target.files?.[0])}
-              className="hidden"
-            />
-          </label>
-        </div>
-
-        <textarea
-          rows={3}
-          placeholder='Paste timestamped transcript (e.g. "[12:40] Client: We only need Android for now.")'
-          value={transcriptInput}
-          onChange={(e) => setTranscriptInput(e.target.value)}
-          className="w-full px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white text-[12.5px] text-[#171b3c]"
-        />
-
-        <div className="flex justify-end">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             size="sm"
-            variant="lime"
-            disabled={analyzing}
-            leftIcon={<Sparkles className="h-3.5 w-3.5" />}
-            onClick={() => void handleAnalyze()}
+            variant={showLivePanel ? 'primary' : 'secondary'}
+            leftIcon={<Radio className="h-3.5 w-3.5" />}
+            onClick={handleGoLive}
           >
-            {analyzing ? 'Analyzing Transcript...' : 'Analyze with Meeting Copilot'}
+            {t('meetings.wsGoLive')}
+          </Button>
+          <Button
+            size="sm"
+            variant={showUpload ? 'primary' : 'secondary'}
+            leftIcon={<Plus className="h-3.5 w-3.5" />}
+            onClick={() => {
+              setShowLiveSetup(false);
+              setShowUpload((v) => !v);
+            }}
+          >
+            {t('meetings.wsNewUpload')}
           </Button>
         </div>
       </div>
 
-      {loading ? (
-        <div className="flex items-center gap-2 text-[12px] text-[#66708f]">
-          <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading saved transcript insights...
+      {transcripts.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[12px] font-semibold text-[#0C0A08]">{t('meetings.wsTranscripts')}</span>
+          {transcripts.map((tr) => (
+            <button
+              key={tr.id}
+              type="button"
+              onClick={() => void selectTranscript(tr)}
+              className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1 text-[12px] cursor-pointer transition-colors ${
+                tr.id === selectedId ? 'bg-white border-[#1A1919] text-[#0C0A08]' : 'bg-white/60 border-[#D2CECB] text-[#4B4947]'
+              }`}
+            >
+              <span className="truncate max-w-[180px]">{tr.originalFilename || formatDate(tr.createdAt, { dateStyle: 'medium', timeStyle: 'short' })}</span>
+              <span className="text-[#6D6C6B]">
+                {SOURCE_LABEL[tr.sourceType] ? t(SOURCE_LABEL[tr.sourceType]) : tr.sourceType}
+                {' · '}
+                {t('meetings.wsHistoryCounts', { segments: tr.segmentCount, items: tr.itemCount })}
+              </span>
+              <Badge tone={statusTone(tr.processingStatus)}>{t(STATUS_LABEL[tr.processingStatus])}</Badge>
+            </button>
+          ))}
         </div>
-      ) : transcript ? (
-        <div className="space-y-3">
-          <div className="rounded-xl bg-white/85 border border-[#e6e9f7] p-3.5 space-y-1.5">
-            <p className="text-[12.5px] font-semibold text-[#171b3c]">Meeting Summary</p>
-            <p className="text-[12.5px] text-[#4c5577]">{transcript.summary}</p>
-            <div className="flex flex-wrap gap-3 text-[11.5px] text-[#66708f] pt-1">
-              <span>
-                <strong>Questions Answered:</strong> {transcript.clarifiedQuestionIds.length}
+      )}
+
+      {showUpload && (
+        <MeetingUploadPanel
+          briefId={briefId}
+          meetingId={meetingId}
+          capabilities={capabilities}
+          onUploaded={handleUploaded}
+          onError={() => undefined}
+        />
+      )}
+
+      {showLivePanel && (
+        <LiveCapturePanel
+          briefId={briefId}
+          meetingId={meetingId}
+          session={liveDetail}
+          onStarted={handleLiveStarted}
+          onUpdated={handleLiveUpdated}
+          onFinished={handleLiveFinished}
+          onClosed={handleLiveClosed}
+          onInterim={setInterim}
+        />
+      )}
+
+      {!showUpload && !showLivePanel && transcripts.length === 0 && (
+        <p className="text-[13px] text-[#6D6C6B]">{t('meetings.wsNoTranscripts')}</p>
+      )}
+
+      {/* Processing status */}
+      {status && !showUpload && !showLiveSetup && status.processingStatus !== 'ready_for_review' && status.processingStatus !== 'live' && (
+        <div
+          className={`rounded-xl border p-4 space-y-3 ${
+            status.processingStatus === 'failed' ? 'bg-[#FBEEED] border-[#F2C6C4]' : 'bg-white border-[#D2CECB]'
+          }`}
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {isActive(status) && <Loader2 className="h-4 w-4 animate-spin text-[#9E6814]" />}
+            <Badge tone={statusTone(status.processingStatus)} dot>
+              {t(STATUS_LABEL[status.processingStatus])}
+            </Badge>
+            {status.attemptCount > 0 && (
+              <span className="text-[12px] text-[#6D6C6B]">{t('meetings.wsAttempts', { count: status.attemptCount })}</span>
+            )}
+            {status.transcriptionProvider && (
+              <span className="text-[12px] text-[#6D6C6B]">
+                {t('meetings.wsProviderLabel', { provider: providerName(status.transcriptionProvider) })}
               </span>
-              <span>
-                <strong>Still Open:</strong> {transcript.unresolvedQuestionIds.length}
-              </span>
-              <span>
-                <strong>Action Items:</strong> {transcript.actionItems.length}
-              </span>
-            </div>
+            )}
           </div>
-
-          {transcript.suggestions.map((sg) => {
-            const cls = CLASS_BADGE[sg.classification] ?? CLASS_BADGE.discussed;
-            return (
-              <div
-                key={sg.id}
-                className="rounded-xl bg-white/85 border border-[#e6e9f7] p-3.5 space-y-2"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded-md bg-[#26264f] text-white text-[11px] font-mono">
-                      @{sg.timestampLabel}
-                    </span>
-                    <Badge tone={cls.tone}>{cls.label}</Badge>
-                    {sg.linkedRequirementCode && (
-                      <span className="px-2 py-0.5 rounded-md bg-[#eef0fc] text-[#5148a9] text-[11px] font-semibold">
-                        {sg.linkedRequirementCode}
-                      </span>
-                    )}
-                    <Badge
-                      tone={
-                        sg.reviewStatus === 'approved'
-                          ? 'success'
-                          : sg.reviewStatus === 'rejected'
-                            ? 'neutral'
-                            : 'warning'
-                      }
-                    >
-                      {sg.reviewStatus.toUpperCase()}
-                    </Badge>
-                  </div>
-
-                  {sg.reviewStatus === 'pending' && (
-                    <div className="flex items-center gap-1.5">
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => {
-                          setEditingId(sg.id);
-                          setEditDraft(sg.detail);
-                        }}
-                      >
-                        <Edit3 className="h-3.5 w-3.5" />
-                      </Button>
+          {isActive(status) && <p className="text-[12.5px] text-[#4B4947]">{t('meetings.wsProcessingHint')}</p>}
+          {status.processingStatus === 'failed' && (
+            <>
+              <p className="text-[13px] text-[#A83834] flex items-start gap-2">
+                <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>
+                  {status.errorCode
+                    ? tx(`errors.${status.errorCode}`, status.errorMessage ?? t('meetings.wsStatusFailed'))
+                    : status.errorMessage}
+                </span>
+              </p>
+              {status.canRetry && (
+                <div className="flex flex-wrap items-center gap-2">
+                  {status.retryRequiresFile && (
+                    <>
+                      <input
+                        ref={retryInputRef}
+                        type="file"
+                        accept={(capabilities?.acceptedAudioExtensions ?? []).join(',')}
+                        className="hidden"
+                        onChange={(e) => setRetryFile(e.target.files?.[0] ?? null)}
+                      />
                       <Button
                         size="sm"
                         variant="secondary"
-                        onClick={() => void handleReview(sg, 'reject')}
+                        leftIcon={<Upload className="h-3.5 w-3.5" />}
+                        onClick={() => retryInputRef.current?.click()}
                       >
-                        <X className="h-3.5 w-3.5" />
+                        {retryFile ? retryFile.name : t('meetings.wsChooseFile')}
                       </Button>
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        onClick={() => void handleReview(sg, 'approve')}
-                      >
-                        <Check className="h-3.5 w-3.5 mr-1" /> Approve
-                      </Button>
-                    </div>
+                      <label className="flex items-center gap-2 text-[12.5px] text-[#0C0A08] cursor-pointer">
+                        <input
+                          type="checkbox"
+                          checked={retryConsent}
+                          onChange={(e) => setRetryConsent(e.target.checked)}
+                          className="accent-[#1A1919]"
+                        />
+                        <span>{t('meetings.wsConsentLabel')}</span>
+                      </label>
+                      <span className="w-full text-[12px] text-[#6D6C6B]">{t('meetings.wsRetryNeedsFile')}</span>
+                    </>
                   )}
+                  <Button
+                    size="sm"
+                    variant="primary"
+                    disabled={retrying || (status.retryRequiresFile && (!retryFile || !retryConsent))}
+                    leftIcon={retrying ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5" />}
+                    onClick={() => void handleRetry()}
+                  >
+                    {retrying ? t('meetings.wsRetrying') : t('meetings.wsRetry')}
+                  </Button>
                 </div>
-
-                <p className="text-[13px] font-semibold text-[#171b3c]">{sg.title}</p>
-                {editingId === sg.id ? (
-                  <div className="flex gap-2">
-                    <input
-                      type="text"
-                      value={editDraft}
-                      onChange={(e) => setEditDraft(e.target.value)}
-                      className="flex-1 px-2.5 py-1.5 rounded-lg border border-[#cfd6f0] text-[12.5px]"
-                    />
-                    <Button
-                      size="sm"
-                      variant="primary"
-                      onClick={() => void handleReview(sg, 'edit_and_approve')}
-                    >
-                      Save &amp; Approve
-                    </Button>
-                  </div>
-                ) : (
-                  <p className="text-[12.5px] text-[#3c4568]">
-                    {sg.editedDetail || sg.detail}
-                  </p>
-                )}
-
-                {sg.transcriptQuote && (
-                  <p className="text-[11.5px] text-[#66708f] italic">
-                    {sg.speaker ? `${sg.speaker}: ` : ''}“{sg.transcriptQuote}”
-                  </p>
-                )}
-              </div>
-            );
-          })}
-
-          {transcript.actionItems.length > 0 && (
-            <div className="rounded-xl bg-[#edf8f1]/75 border border-[#b7e2c7] p-3 text-[12px] text-[#1f5e39] space-y-1">
-              <p className="font-semibold flex items-center gap-1">
-                <CheckCircle2 className="h-3.5 w-3.5" /> Action Items
-              </p>
-              <ul className="list-disc pl-5 space-y-0.5">
-                {transcript.actionItems.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
+              )}
+            </>
           )}
         </div>
-      ) : null}
+      )}
+
+      {/* Ready: summary + items + transcript */}
+      {detail && !showUpload && !showLiveSetup && (detail.processingStatus === 'ready_for_review' || detail.processingStatus === 'live') && (
+        <div className="space-y-4">
+          <div className="rounded-xl bg-white border border-[#D2CECB] p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-[15px] font-semibold text-[#0C0A08]">{t('meetings.wsSummaryTitle')}</h3>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-[12px] text-[#6D6C6B]">
+                  {t('meetings.wsProviderLabel', { provider: providerName(detail.transcriptionProvider) })}
+                  {' · '}
+                  {t('meetings.wsAnalysisLabel', { provider: providerName(detail.analysisProvider) })}
+                </span>
+                {detail.processingStatus !== 'live' && (
+                  <Button size="sm" variant="ghost" leftIcon={<RefreshCw className="h-3.5 w-3.5" />} onClick={() => void handleReanalyze()}>
+                    {t('meetings.wsReanalyze')}
+                  </Button>
+                )}
+              </div>
+            </div>
+            <p className="text-[13px] text-[#4B4947]">
+              {t('meetings.wsSummaryCounts', {
+                segments: detail.segments.length,
+                items: detail.items.length,
+                pending: detail.pendingReviewCount,
+              })}
+            </p>
+            {detail.analysisProvider === 'gemini' && detail.summary && (
+              <p className="text-[13px] text-[#0C0A08]">
+                <span className="font-semibold">{t('meetings.wsAiSummary')}: </span>
+                {detail.summary}
+              </p>
+            )}
+            <p className="text-[12px] text-[#6D6C6B] flex items-start gap-1.5">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#117A40]" />
+              <span>{t('meetings.wsSafetyNote')}</span>
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 items-start">
+            <div className="space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-[15px] font-semibold text-[#0C0A08]">{t('meetings.wsFeedTitle')}</h3>
+                <label className="flex items-center gap-2 text-[12px] text-[#4B4947]">
+                  {t('meetings.wsReviewFilterLabel')}
+                  <select
+                    value={reviewFilter}
+                    onChange={(e) => setReviewFilter(e.target.value as ReviewFilter)}
+                    className="h-8 px-2 rounded-lg bg-white border border-[#D2CECB] text-[12.5px] text-[#0C0A08]"
+                  >
+                    {REVIEW_FILTERS.map((f) => (
+                      <option key={f.value} value={f.value}>
+                        {t(f.key)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="flex flex-wrap gap-1.5" role="tablist">
+                {(['all', ...CATEGORY_ORDER, 'deadlines'] as FeedFilter[]).map((cat) => {
+                  const count =
+                    cat === 'all' ? detail.items.length : cat === 'deadlines' ? deadlineCount : detail.counts[CATEGORY_COUNT_KEY[cat]];
+                  const label =
+                    cat === 'all' ? t('meetings.wsCatAll') : cat === 'deadlines' ? t('meetings.wsCatDeadlines') : t(CATEGORY_LABEL[cat]);
+                  const active = cat === category;
+                  return (
+                    <button
+                      key={cat}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setCategory(cat)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-[12.5px] font-medium cursor-pointer transition-colors ${
+                        active ? 'bg-[#1A1919] border-[#1A1919] text-white' : 'bg-white border-[#D2CECB] text-[#4B4947] hover:text-[#0C0A08]'
+                      }`}
+                    >
+                      {label}
+                      <span
+                        className={`rounded-md px-1.5 text-[11px] tabular-nums ${
+                          active ? 'bg-[#E4F222] text-[#0C0A08]' : 'bg-[#EEECE8] text-[#0C0A08]'
+                        }`}
+                      >
+                        {count ?? 0}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+              {itemsInCategory.length === 0 ? (
+                <p className="rounded-xl bg-white border border-[#D2CECB] p-4 text-[13px] text-[#6D6C6B]">
+                  {detail.processingStatus === 'live' ? t('meetings.liveNoItemsYet') : t('meetings.wsEmptyCategory')}
+                </p>
+              ) : (
+                itemsInCategory.map((item) => (
+                  <MeetingItemCard
+                    key={`${item.id}-${item.version}`}
+                    briefId={briefId}
+                    meetingId={meetingId}
+                    item={item}
+                    requirements={activeBrief?.requirements ?? []}
+                    onAction={handleAction}
+                    onShowEvidence={showEvidence}
+                    showCategory={category === 'all' || category === 'deadlines'}
+                  />
+                ))
+              )}
+            </div>
+            <div className="xl:sticky xl:top-4">
+              <TranscriptViewer
+                segments={detail.segments}
+                rawTranscript={detail.rawTranscript}
+                // Every live phrase is timestamped; before the first one arrives there is nothing to warn about.
+                hasTimestamps={detail.hasTimestamps || detail.processingStatus === 'live'}
+                focusSegmentId={focus.segmentId}
+                focusQuote={focus.quote}
+                focusNonce={focus.nonce}
+                live={detail.processingStatus === 'live'}
+                interim={detail.processingStatus === 'live' ? interim : ''}
+                showGaps={detail.sourceType === 'live_capture'}
+              />
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

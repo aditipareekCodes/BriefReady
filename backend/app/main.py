@@ -12,6 +12,7 @@ from .routes.blueprint import router as blueprint_router
 from .routes.briefs import router as briefs_router
 from .routes.clarity_loop import router as clarity_loop_router
 from .routes.github_integration import router as github_router
+from .routes.google_meet import router as google_meet_router
 from .routes.health import router as health_router
 from .routes.intelligence import router as intelligence_router
 from .routes.jira_integration import router as jira_router
@@ -65,6 +66,7 @@ def create_app() -> FastAPI:
     app.include_router(voice_router)
     app.include_router(memory_router)
     app.include_router(meetings_router)
+    app.include_router(google_meet_router)
     app.include_router(intelligence_router)
     app.include_router(github_router)
     app.include_router(agreements_scope_router)

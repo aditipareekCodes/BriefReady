@@ -1,5 +1,6 @@
 import hmac
 import re
+import time
 import uuid
 from datetime import datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, Request, Response, status
@@ -11,12 +12,13 @@ from ..config import get_settings
 from ..database import get_db
 from ..exceptions import AuthenticationError, BriefReadyError, ConflictError
 from ..models import (
+    EmailOtpChallengeRecord,
     FreelancerProfileRecord,
     FreelancerRecord,
     PasswordResetRecord,
     SessionRecord,
 )
-from ..rate_limit import auth_limiter, get_client_ip, password_reset_limiter
+from ..rate_limit import auth_limiter, get_client_ip, otp_verify_limiter, password_reset_limiter
 from ..schemas import (
     AuthStateResponse,
     ChangePasswordRequest,
@@ -30,6 +32,8 @@ from ..schemas import (
     SessionSummarySchema,
     UpdateOnboardingStatusRequest,
     UpdateProfileRequest,
+    VerifyResetOtpRequest,
+    VerifyResetOtpResponse,
 )
 from ..security import (
     generate_secure_token,
@@ -40,6 +44,7 @@ from ..security import (
 )
 from ..services.audit_service import log_security_event
 from ..services.email_service import EmailService
+from ..services.otp_service import OTP_EXPIRY_MINUTES, PURPOSE_PASSWORD_RESET, OtpService
 
 router = APIRouter(prefix="/api", tags=["auth"])
 
@@ -206,7 +211,7 @@ def register_freelancer(
         select(FreelancerRecord).where(FreelancerRecord.email == email)
     ).first()
     if existing is not None:
-        raise ConflictError("An account with this email address already exists.")
+        raise ConflictError("An account with this email address already exists.", code="account_exists")
 
     now_iso = _iso(_now_dt())
     full_name = payload.full_name.strip()
@@ -270,10 +275,10 @@ def login_freelancer(
             ip_address=get_client_ip(request),
             commit=True,
         )
-        raise AuthenticationError("Invalid email or password.")
+        raise AuthenticationError("Invalid email or password.", code="invalid_credentials")
 
     if not freelancer.is_active:
-        raise AuthenticationError("This account has been deactivated.")
+        raise AuthenticationError("This account has been deactivated.", code="account_inactive")
 
     now_iso = _iso(_now_dt())
     freelancer.last_login_at = now_iso
@@ -360,20 +365,48 @@ def get_auth_me(
     )
 
 
+FORGOT_PASSWORD_GENERIC_MESSAGE = (
+    "If an account exists with this email, a 6-digit verification code has been sent. "
+    "It expires in 10 minutes."
+)
+RESET_TOKEN_TTL_MINUTES = 10
+
+
+def _pad_response_time(started: float) -> None:
+    """Keep forgot-password responses at a minimum duration to reduce timing-based enumeration."""
+    min_ms = max(0, int(get_settings().forgot_password_min_response_ms or 0))
+    remaining = (min_ms / 1000.0) - (time.monotonic() - started)
+    if remaining > 0:
+        time.sleep(remaining)
+
+
 @router.post("/auth/forgot-password", response_model=ForgotPasswordResponse)
 def forgot_password(
     payload: ForgotPasswordRequest,
     request: Request,
     db: Session = Depends(get_db),
 ) -> ForgotPasswordResponse:
+    """
+    Step 1 of password reset: email a 6-digit one-time code.
+
+    Account enumeration hardening: a challenge is created for EVERY syntactically valid email (keyed by a
+    hash of the address), but an email is only sent when an active account exists. The response body,
+    cooldown and verification behaviour are therefore identical for known and unknown addresses.
+    """
+    started = time.monotonic()
     ip = get_client_ip(request)
     email = payload.email.strip().lower()
     password_reset_limiter.check(f"forgot:ip:{ip}")
     password_reset_limiter.check(f"forgot:email:{hash_secret(email)[:16]}")
 
-    # Check server-wide SMTP readiness before user lookup so responses never enumerate accounts
+    if not EMAIL_RE.match(email):
+        raise BriefReadyError("Please enter a valid email address.", status_code=422, code="invalid_email")
+
+    settings = get_settings()
     email_service = EmailService()
-    if not email_service.settings.is_smtp_configured:
+    dev_preview_allowed = settings.dev_otp_preview_enabled and not email_service.settings.is_smtp_configured
+    # Check server-wide email readiness before any user lookup so this response never enumerates accounts.
+    if not email_service.settings.is_smtp_configured and not dev_preview_allowed:
         raise BriefReadyError(
             "Password reset email delivery is not configured on the server. "
             "Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM_EMAIL in backend/.env.",
@@ -381,74 +414,125 @@ def forgot_password(
             code="smtp_not_configured",
         )
 
-    freelancer = (
-        db.scalars(select(FreelancerRecord).where(FreelancerRecord.email == email)).first()
-        if EMAIL_RE.match(email)
-        else None
+    otp_service = OtpService()
+    subject_key = f"email:{hash_secret(email)}"
+    issued = otp_service.issue(db, purpose=PURPOSE_PASSWORD_RESET, subject_key=subject_key, ip_address=ip)
+    dev_preview: str | None = None
+
+    freelancer = db.scalars(select(FreelancerRecord).where(FreelancerRecord.email == email)).first()
+    if issued.code is not None and freelancer is not None and freelancer.is_active:
+        if dev_preview_allowed:
+            # Development-only path (never active in production): no SMTP, code returned for local testing.
+            dev_preview = issued.code
+            OtpService.mark_delivered(issued.challenge)
+        else:
+            try:
+                email_service.send_otp_email(
+                    purpose=PURPOSE_PASSWORD_RESET,
+                    recipient_email=freelancer.email,
+                    recipient_name=freelancer.full_name,
+                    code=issued.code,
+                    expires_minutes=OTP_EXPIRY_MINUTES,
+                )
+            except BriefReadyError as exc:
+                # Never leave a usable code behind or report success when delivery failed.
+                OtpService.invalidate(issued.challenge)
+                log_security_event(
+                    db,
+                    event_type="password_reset_delivery_failed",
+                    actor_type="freelancer",
+                    freelancer_id=freelancer.id,
+                    resource_type="auth",
+                    detail=f"Password reset OTP email delivery failed ({exc.code}).",
+                    ip_address=ip,
+                )
+                db.commit()
+                raise
+            OtpService.mark_delivered(issued.challenge)
+        log_security_event(
+            db,
+            event_type="password_reset_otp_sent",
+            actor_type="freelancer",
+            freelancer_id=freelancer.id,
+            resource_type="auth",
+            detail=f"Password reset OTP issued ({OTP_EXPIRY_MINUTES}m expiry, single use).",
+            ip_address=ip,
+        )
+    db.commit()
+    _pad_response_time(started)
+
+    return ForgotPasswordResponse(
+        accepted=True,
+        message=FORGOT_PASSWORD_GENERIC_MESSAGE,
+        resend_available_in_seconds=issued.resend_available_in,
+        otp_expires_in_seconds=OTP_EXPIRY_MINUTES * 60,
+        dev_otp_preview=dev_preview,
     )
 
-    if freelancer is not None and freelancer.is_active:
-        now = _now_dt()
-        now_iso = _iso(now)
-        raw_reset = generate_secure_token()
 
-        # Invalidate any prior unused reset tokens for this account
-        prior_tokens = db.scalars(
-            select(PasswordResetRecord).where(
-                PasswordResetRecord.freelancer_id == freelancer.id,
-                PasswordResetRecord.used_at.is_(None),
-            )
-        ).all()
-        for prev in prior_tokens:
-            prev.used_at = now_iso
+@router.post("/auth/forgot-password/verify-otp", response_model=VerifyResetOtpResponse)
+def verify_password_reset_otp(
+    payload: VerifyResetOtpRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> VerifyResetOtpResponse:
+    """
+    Step 2: verify the emailed code. On success the code is consumed and a short-lived, single-use reset
+    token is returned (stored hashed in password_reset_tokens, the same table used by reset links).
+    """
+    ip = get_client_ip(request)
+    email = payload.email.strip().lower()
+    otp_verify_limiter.check(f"otp-verify:ip:{ip}")
+    subject_key = f"email:{hash_secret(email)}"
 
-        reset_record = PasswordResetRecord(
+    challenge = OtpService().verify(
+        db, purpose=PURPOSE_PASSWORD_RESET, subject_key=subject_key, code=payload.otp
+    )
+    freelancer = db.scalars(select(FreelancerRecord).where(FreelancerRecord.email == email)).first()
+    if freelancer is None or not freelancer.is_active:
+        # Only reachable if the account disappeared after the code was sent.
+        db.rollback()
+        raise BriefReadyError(
+            "This verification code is invalid or has expired. Please request a new code.",
+            status_code=400,
+            code="otp_expired",
+        )
+
+    now = _now_dt()
+    now_iso = _iso(now)
+    for prev in db.scalars(
+        select(PasswordResetRecord).where(
+            PasswordResetRecord.freelancer_id == freelancer.id,
+            PasswordResetRecord.used_at.is_(None),
+        )
+    ).all():
+        prev.used_at = now_iso
+
+    raw_reset = generate_secure_token()
+    db.add(
+        PasswordResetRecord(
             id=_uid("rst"),
             freelancer_id=freelancer.id,
             token_hash=hash_secret(raw_reset),
             created_at=now_iso,
-            expires_at=_iso(now + timedelta(minutes=20)),
+            expires_at=_iso(now + timedelta(minutes=RESET_TOKEN_TTL_MINUTES)),
             used_at=None,
         )
-        db.add(reset_record)
-        db.commit()
-
-        try:
-            email_service.send_password_reset_email(
-                recipient_email=freelancer.email,
-                recipient_name=freelancer.full_name,
-                raw_token=raw_reset,
-                expires_minutes=20,
-            )
-        except BriefReadyError as exc:
-            # Never leave an active reset token or falsely report success if email delivery fails
-            reset_record.used_at = _iso(_now_dt())
-            log_security_event(
-                db,
-                event_type="password_reset_delivery_failed",
-                actor_type="freelancer",
-                freelancer_id=freelancer.id,
-                resource_type="auth",
-                detail=f"Password reset email delivery failed ({exc.code}).",
-                ip_address=ip,
-            )
-            db.commit()
-            raise
-
-        log_security_event(
-            db,
-            event_type="password_reset_requested",
-            actor_type="freelancer",
-            freelancer_id=freelancer.id,
-            resource_type="auth",
-            detail="Dispatched single-use password reset email (20m expiry).",
-            ip_address=ip,
-            commit=True,
-        )
-
-    return ForgotPasswordResponse(
-        accepted=True,
-        message="If an account exists with this email, password reset instructions have been sent.",
+    )
+    log_security_event(
+        db,
+        event_type="password_reset_otp_verified",
+        actor_type="freelancer",
+        freelancer_id=freelancer.id,
+        resource_type="auth",
+        detail=f"Password reset OTP {challenge.id} verified and consumed.",
+        ip_address=ip,
+    )
+    db.commit()
+    return VerifyResetOtpResponse(
+        verified=True,
+        reset_token=raw_reset,
+        expires_in_seconds=RESET_TOKEN_TTL_MINUTES * 60,
     )
 
 
@@ -458,6 +542,10 @@ def reset_password(
     request: Request,
     db: Session = Depends(get_db),
 ) -> dict[str, bool | str]:
+    """
+    Step 3: set the new password using the reset token from OTP verification. Tokens from previously
+    emailed reset links (/reset-password?token=...) are accepted too, for backwards compatibility.
+    """
     ip = get_client_ip(request)
     password_reset_limiter.check(f"reset:{ip}")
 
@@ -470,22 +558,30 @@ def reset_password(
         )
     ).first()
     if reset_rec is None or reset_rec.used_at is not None:
-        raise AuthenticationError("This password reset link is invalid or has already been used.")
+        raise AuthenticationError(
+            "This password reset session is invalid or has already been used.",
+            code="reset_token_invalid",
+        )
 
     now = _now_dt()
     if _parse_iso(reset_rec.expires_at) <= now:
-        raise AuthenticationError("This password reset link has expired. Please request a new one.")
+        reset_rec.used_at = _iso(now)
+        db.commit()
+        raise AuthenticationError(
+            "This password reset session has expired. Please request a new code.",
+            code="reset_token_expired",
+        )
 
     freelancer = db.get(FreelancerRecord, reset_rec.freelancer_id)
     if freelancer is None or not freelancer.is_active:
-        raise AuthenticationError("Account is unavailable.")
+        raise AuthenticationError("Account is unavailable.", code="account_inactive")
 
     now_iso = _iso(now)
     freelancer.password_hash = hash_password(payload.new_password)
     freelancer.updated_at = now_iso
     reset_rec.used_at = now_iso
 
-    # Revoke all existing sessions for security
+    # Revoke all existing sessions so a compromised session cannot outlive the password change.
     active_sessions = db.scalars(
         select(SessionRecord).where(
             SessionRecord.freelancer_id == freelancer.id,
@@ -495,13 +591,24 @@ def reset_password(
     for ses in active_sessions:
         ses.revoked_at = now_iso
 
+    # Any outstanding password-reset codes for this address are no longer needed.
+    for ch in db.scalars(
+        select(EmailOtpChallengeRecord).where(
+            EmailOtpChallengeRecord.purpose == PURPOSE_PASSWORD_RESET,
+            EmailOtpChallengeRecord.subject_key == f"email:{hash_secret(freelancer.email)}",
+            EmailOtpChallengeRecord.consumed_at.is_(None),
+            EmailOtpChallengeRecord.invalidated_at.is_(None),
+        )
+    ).all():
+        ch.invalidated_at = now_iso
+
     log_security_event(
         db,
         event_type="password_reset_completed",
         actor_type="freelancer",
         freelancer_id=freelancer.id,
         resource_type="auth",
-        detail="Password reset completed; active sessions revoked.",
+        detail=f"Password reset completed; {len(active_sessions)} active session(s) revoked.",
         ip_address=ip,
     )
     db.commit()
@@ -601,8 +708,10 @@ def change_password(
     freelancer: FreelancerRecord = Depends(get_current_freelancer),
     db: Session = Depends(get_db),
 ) -> dict[str, bool | str]:
+    # Bound current-password guessing from a stolen/unattended session (per account, like login per IP).
+    auth_limiter.check(f"chpw:{freelancer.id}")
     if not verify_password(payload.current_password, freelancer.password_hash):
-        raise AuthenticationError("Current password is incorrect.")
+        raise AuthenticationError("Current password is incorrect.", code="current_password_incorrect")
     if payload.new_password != payload.confirm_password:
         raise BriefReadyError("New passwords do not match.", status_code=422, code="password_mismatch")
 

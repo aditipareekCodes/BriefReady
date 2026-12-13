@@ -24,7 +24,7 @@ DecisionStatus = Literal["open", "answered", "deferred"]
 QuestionStatus = Literal["pending", "sent", "answered"]
 ScenarioStatus = Literal["proposed", "accepted", "rejected"]
 AnalysisMode = Literal["demo", "gemini"]
-EvidenceSource = Literal["original_request", "client_questionnaire", "manual"]
+EvidenceSource = Literal["original_request", "client_questionnaire", "manual", "meeting"]
 
 InvitationStatus = Literal["pending", "used", "revoked", "expired"]
 DeveloperReviewStatus = Literal["pending_review", "approved", "changes_requested"]
@@ -507,8 +507,12 @@ class VerifyAccessRequest(CamelModel):
 
 class RequestOtpResponse(CamelModel):
     sent: bool
-    delivery_mode: Literal["email", "simulated"]
+    delivery_mode: Literal["email", "simulated", "none"]
     message: str
+    masked_email: Optional[str] = None
+    resend_available_in_seconds: int = 0
+    otp_expires_in_seconds: int = 600
+    # DEVELOPMENT ONLY preview (APP_ENV=development + DEV_OTP_PREVIEW=true + SMTP not configured).
     simulated_otp_preview: Optional[str] = None
 
 
@@ -685,6 +689,23 @@ class ForgotPasswordRequest(CamelModel):
 class ForgotPasswordResponse(CamelModel):
     accepted: bool
     message: str
+    # Seconds until another code may be requested / how long a code stays valid (same for every email,
+    # whether or not an account exists, so the response cannot be used to enumerate accounts).
+    resend_available_in_seconds: int = 60
+    otp_expires_in_seconds: int = 600
+    # DEVELOPMENT ONLY (APP_ENV=development and DEV_OTP_PREVIEW=true and no SMTP). Never set in production.
+    dev_otp_preview: Optional[str] = None
+
+
+class VerifyResetOtpRequest(CamelModel):
+    email: str = Field(min_length=3, max_length=200)
+    otp: str = Field(min_length=6, max_length=12)
+
+
+class VerifyResetOtpResponse(CamelModel):
+    verified: bool
+    reset_token: str
+    expires_in_seconds: int
 
 
 class ResetPasswordRequest(CamelModel):
@@ -1369,6 +1390,8 @@ class GoogleIntegrationStatusSchema(CamelModel):
     status: Literal["unconfigured", "disconnected", "connected", "error"]
     redirect_uri: str
     message: str
+    # Opt-in Google Meet REST API read scope (transcript import); granted separately via incremental consent.
+    meet_transcripts_granted: bool = False
 
 
 class GoogleAuthUrlResponse(CamelModel):
@@ -1396,6 +1419,8 @@ class MeetingSchema(CamelModel):
     conference_request_id: Optional[str] = None
     conference_status: ConferenceStatus = "pending"
     status: MeetingStatus = "scheduled"
+    # calendar = scheduled via Google Calendar; upload = created only to hold an uploaded recording/transcript.
+    source_kind: Literal["calendar", "upload"] = "calendar"
     auto_approved_changes: bool = False
     created_at: str
     updated_at: str
@@ -1842,6 +1867,61 @@ class ClientAgreementApproveRequest(CamelModel):
     version_id: Optional[str] = None
 
 
+ChangeRequestStatus = Literal[
+    "in_scope",
+    "needs_clarification",
+    "proposed",
+    "under_review",
+    "awaiting_client",
+    "clarification_requested",
+    "approved",
+    "rejected",
+    "withdrawn",
+]
+
+
+class ScopeEvidenceItemSchema(CamelModel):
+    """A piece of the approved scope that supports a classification (never invented)."""
+
+    kind: Literal[
+        "requirement",
+        "unresolved_requirement",
+        "acceptance_criterion",
+        "deliverable",
+        "out_of_scope",
+        "constraint",
+        "approved_change",
+        "decision",
+        "no_match",
+    ]
+    reference: Optional[str] = None
+    title: str
+    quote: Optional[str] = None
+    overlap_terms: list[str] = Field(default_factory=list)
+    # Round 3: traceability back to the exact baseline item (verbatim excerpt lives in `quote`).
+    source_id: Optional[str] = None
+    source_label: Optional[str] = None
+    polarity: Optional[str] = None
+
+
+class ClarificationQuestionSchema(CamelModel):
+    code: str
+    text: str
+    params: dict[str, str] = Field(default_factory=dict)
+
+
+class ChangeRequestEventSchema(CamelModel):
+    id: str
+    revision: int
+    event_type: str
+    actor_role: str
+    actor_name: Optional[str] = None
+    from_status: Optional[str] = None
+    to_status: Optional[str] = None
+    note: Optional[str] = None
+    created_at: str
+
+
 class ChangeRequestSchema(CamelModel):
     id: str
     brief_id: str
@@ -1850,20 +1930,37 @@ class ChangeRequestSchema(CamelModel):
     classification: Literal["IN_SCOPE", "OUT_OF_SCOPE", "AMBIGUOUS"]
     matched_requirement_id: Optional[str] = None
     matched_requirement_code: Optional[str] = None
+    related_requirement_codes: list[str] = Field(default_factory=list)
     agreement_evidence: Optional[str] = None
+    evidence: list[ScopeEvidenceItemSchema] = Field(default_factory=list)
     explanation: str
+    analysis_mode: Literal["rules", "gemini", "legacy"] = "rules"
     confidence: Literal["high", "medium", "low"]
+    estimate_available: bool = False
+    estimate_category: Optional[str] = None
     estimated_additional_hours: float
     estimated_additional_cost: float
+    estimated_days_min: Optional[int] = None
+    estimated_days_max: Optional[int] = None
     currency_code: str
     deadline_impact: str
     dependencies: list[str] = Field(default_factory=list)
     risks: list[str] = Field(default_factory=list)
     assumptions: list[str] = Field(default_factory=list)
-    status: Literal["proposed", "approved", "rejected"]
+    clarification_questions: list[ClarificationQuestionSchema] = Field(default_factory=list)
+    status: ChangeRequestStatus
+    recommended_action: str
     freelancer_decision: str
     client_decision: str
+    freelancer_response: Optional[str] = None
+    client_response: Optional[str] = None
     resulting_version_number: Optional[int] = None
+    reference_basis: Optional[str] = None
+    reference_version_number: Optional[int] = None
+    source: str = "manual"
+    source_ref: Optional[str] = None
+    revision: int = 1
+    events: list[ChangeRequestEventSchema] = Field(default_factory=list)
     created_at: str
     updated_at: str
 
@@ -1874,11 +1971,138 @@ class AnalyzeChangeRequestInput(CamelModel):
     hourly_rate: Optional[float] = Field(default=None, ge=1, le=1_000_000)
     currency_code: Optional[str] = Field(default=None, max_length=12)
     mode: Literal["auto", "demo", "gemini"] = "auto"
+    source: Literal[
+        "manual", "client_message", "developer_task", "client_portal", "meeting", "github", "jira", "email", "call"
+    ] = "manual"
+    source_ref: Optional[str] = Field(default=None, max_length=240)
+    # Round 3 intake metadata (all optional; older clients omit them).
+    priority: Literal["low", "medium", "high", "critical"] = "medium"
+    category: Literal[
+        "feature", "integration", "platform", "workflow_change", "deliverable", "content", "design",
+        "performance", "other",
+    ] = "feature"
+    related_requirement_id: Optional[str] = Field(default=None, max_length=80)
+    submitted_by_name: Optional[str] = Field(default=None, max_length=200)
 
 
 class DecideChangeRequestInput(CamelModel):
+    """Legacy decision endpoint payload (kept for API compatibility)."""
+
     decision: Literal["approved", "rejected"]
     actor_role: Literal["freelancer", "client"] = "freelancer"
+    note: Optional[str] = Field(default=None, max_length=4000)
+
+
+class ChangeRequestActionInput(CamelModel):
+    action: Literal[
+        "send_to_client",
+        "record_client_approval",
+        "reject",
+        "withdraw",
+        "mark_in_scope",
+        "mark_out_of_scope",
+        "reopen",
+        "update_estimate",
+        # Round 3 governance actions
+        "review",
+        "request_clarification",
+        "link_requirement",
+    ]
+    note: Optional[str] = Field(default=None, max_length=4000)
+    estimated_additional_hours: Optional[float] = Field(default=None, ge=0, le=10_000)
+    deadline_impact: Optional[str] = Field(default=None, max_length=190)
+    requirement_id: Optional[str] = Field(default=None, max_length=80)
+
+
+class ClientChangeRequestAccessInput(CamelModel):
+    access_code: str = Field(min_length=4, max_length=16)
+    otp_code: Optional[str] = None
+
+
+class ClientChangeRequestDecisionInput(CamelModel):
+    access_code: str = Field(min_length=4, max_length=16)
+    otp_code: Optional[str] = None
+    decision: Literal["accept", "reject", "request_clarification"]
+    note: Optional[str] = Field(default=None, max_length=4000)
+
+
+class ClientChangeRequestSubmitInput(CamelModel):
+    access_code: str = Field(min_length=4, max_length=16)
+    otp_code: Optional[str] = None
+    title: str = Field(default="New request from client", min_length=2, max_length=240)
+    request_text: str = Field(min_length=5, max_length=8000)
+
+
+class ScopeReferenceSchema(CamelModel):
+    basis: Literal["approved_agreement", "no_approved_baseline", "pending_agreement", "current_brief"]
+    version_number: Optional[int] = None
+    version_status: Optional[str] = None
+    approved_at: Optional[str] = None
+    confirmed_requirement_count: int = 0
+    acceptance_criteria_count: int = 0
+    out_of_scope_count: int = 0
+    approved_change_count: int = 0
+    budget_range: Optional[str] = None
+    target_deadline: Optional[str] = None
+    requirement_codes: list[str] = Field(default_factory=list)
+
+
+class ScopeIntegrationStatusSchema(CamelModel):
+    github_repo: Optional[str] = None
+    github_unlinked_events: int = 0
+    jira_project: Optional[str] = None
+    jira_unlinked_events: int = 0
+    unanalysed_items: int = 0
+
+
+class ScopeRadarSummarySchema(CamelModel):
+    reference: ScopeReferenceSchema
+    total: int = 0
+    in_scope: int = 0
+    out_of_scope: int = 0
+    ambiguous: int = 0
+    pending_change_requests: int = 0
+    awaiting_client: int = 0
+    approved: int = 0
+    rejected: int = 0
+    pending_hours: float = 0.0
+    pending_cost: float = 0.0
+    approved_hours: float = 0.0
+    approved_cost: float = 0.0
+    currency_code: str = "INR"
+    hourly_rate: float = 0.0
+    integrations: ScopeIntegrationStatusSchema
+
+
+class ClientChangeRequestItemSchema(CamelModel):
+    """What the client sees: no internal notes, rates or freelancer-only fields beyond the quoted estimate."""
+
+    id: str
+    title: str
+    request_text: str
+    classification: Literal["IN_SCOPE", "OUT_OF_SCOPE", "AMBIGUOUS"]
+    explanation: str
+    related_requirement_codes: list[str] = Field(default_factory=list)
+    clarification_questions: list[ClarificationQuestionSchema] = Field(default_factory=list)
+    estimate_available: bool = False
+    estimated_additional_hours: float = 0.0
+    estimated_additional_cost: float = 0.0
+    estimated_days_min: Optional[int] = None
+    estimated_days_max: Optional[int] = None
+    currency_code: str = "INR"
+    status: ChangeRequestStatus
+    freelancer_response: Optional[str] = None
+    client_response: Optional[str] = None
+    revision: int = 1
+    updated_at: str
+
+
+class ScopeIntegrationScanResponse(CamelModel):
+    created: list[ChangeRequestSchema] = Field(default_factory=list)
+    skipped_duplicates: int = 0
+    scanned: int = 0
+    github_connected: bool = False
+    jira_connected: bool = False
 
 
 # --- Phase 4: Live Meeting Copilot & Jira Integration Schemas ---
@@ -1888,6 +2112,7 @@ class TranscriptSegmentSchema(CamelModel):
     id: str
     position: int
     timestamp_label: str
+    has_timestamp: bool = True
     speaker: Optional[str] = None
     text: str
 
@@ -1906,9 +2131,14 @@ class MeetingSuggestionSchema(CamelModel):
     transcript_quote: str
     linked_requirement_id: Optional[str] = None
     linked_requirement_code: Optional[str] = None
-    review_status: Literal["pending", "approved", "rejected"]
+    review_status: Literal[
+        "pending", "approved", "rejected", "accepted", "needs_clarification", "reviewed", "sent_to_scope"
+    ]
     edited_detail: Optional[str] = None
     reviewed_at: Optional[str] = None
+    has_timestamp: bool = True
+    segment_id: Optional[str] = None
+    confidence: Optional[str] = None
 
 
 class MeetingTranscriptSchema(CamelModel):
@@ -2054,14 +2284,24 @@ class GeminiMeetingSuggestionItem(BaseModel):
         "deadline_change",
         "contradiction",
         "scope_change",
+        "open_question",
+        "action_item",
     ]
     classification: Literal["mentioned", "suggested", "discussed", "agreed", "unclear"] = "discussed"
     title: str
     detail: str
-    timestamp_label: str = "00:00"
+    # Ignored by the copilot: timestamps always come from the transcript segment that contains the verified quote.
+    timestamp_label: str = ""
     speaker: Optional[str] = None
     transcript_quote: str
     linked_requirement_code: Optional[str] = None
+    # Round 3 (all optional; each is re-checked against the verbatim quote before it is kept).
+    owner: Optional[str] = None
+    due_date_text: Optional[str] = None
+    priority: Optional[Literal["high", "medium", "low"]] = None
+    requirement_category: Optional[Literal["functional", "non_functional"]] = None
+    confirmation_status: Optional[Literal["confirmed", "proposed", "hypothetical", "unclear"]] = None
+    clarification_question: Optional[str] = None
 
 
 class GeminiMeetingCopilotOutput(BaseModel):

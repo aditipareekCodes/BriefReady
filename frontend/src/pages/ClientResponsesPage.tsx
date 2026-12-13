@@ -23,6 +23,7 @@ import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { ScoreBar } from '../components/ui/ScoreBar';
 import { useBriefStore } from '../hooks/briefContext';
+import { useI18n, type TranslationKey } from '../i18n';
 import {
   listInvitationsApi,
   regenerateInvitationApi,
@@ -34,22 +35,28 @@ import type {
   CreateInvitationResponse,
   FeaturePriorityChoice,
 } from '../types/brief';
-import { formatShortDate } from '../utils/scoring';
 
 const PRIORITY_BADGE: Record<
   FeaturePriorityChoice,
-  { label: string; tone: 'dark' | 'success' | 'neutral' | 'error' | 'warning' }
+  { labelKey: TranslationKey; tone: 'dark' | 'success' | 'neutral' | 'error' | 'warning' }
 > = {
-  must_have: { label: 'Essential', tone: 'dark' },
-  should_have: { label: 'Important', tone: 'success' },
-  could_have: { label: 'Nice to Have', tone: 'neutral' },
-  not_needed: { label: 'Not Needed', tone: 'error' },
-  need_more_info: { label: 'Need More Info', tone: 'warning' },
+  must_have: { labelKey: 'responses.priority_must_have', tone: 'dark' },
+  should_have: { labelKey: 'responses.priority_should_have', tone: 'success' },
+  could_have: { labelKey: 'responses.priority_could_have', tone: 'neutral' },
+  not_needed: { labelKey: 'responses.priority_not_needed', tone: 'error' },
+  need_more_info: { labelKey: 'responses.priority_need_more_info', tone: 'warning' },
+};
+
+const IMPACT_LEVEL_KEYS: Record<string, TranslationKey> = {
+  high: 'common.levelHigh',
+  medium: 'common.levelMedium',
+  low: 'common.levelLow',
 };
 
 export function ClientResponsesPage() {
   const navigate = useNavigate();
   const { activeBrief, refreshBriefs, showToast } = useBriefStore();
+  const { t, tx, formatDate } = useI18n();
 
   const [invitations, setInvitations] = useState<ClientInvitationSummary[]>([]);
   const [loading, setLoading] = useState(true);
@@ -71,11 +78,11 @@ export function ClientResponsesPage() {
       const list = await listInvitationsApi(activeBrief.id);
       setInvitations(list);
     } catch (err) {
-      setErrorMsg(err instanceof Error ? err.message : 'Unable to load client invitations.');
+      setErrorMsg(err instanceof Error ? err.message : t('responses.errorLoad'));
     } finally {
       setLoading(false);
     }
-  }, [activeBrief]);
+  }, [activeBrief, t]);
 
   useEffect(() => {
     setLatestCredentials(null);
@@ -86,11 +93,11 @@ export function ClientResponsesPage() {
     return (
       <EmptyState
         icon={<Send className="h-5 w-5" />}
-        title="No active project selected"
-        description="Create a project brief first to invite a client and review their responses."
+        title={t('common.noActiveProject')}
+        description={t('responses.noProjectDescription')}
         action={
           <Button variant="lime" onClick={() => navigate('/app/new')}>
-            Create New Brief
+            {t('responses.createNewBrief')}
           </Button>
         }
       />
@@ -102,9 +109,9 @@ export function ClientResponsesPage() {
     try {
       await revokeInvitationApi(activeBrief.id, invId);
       await loadInvitations();
-      showToast('Invitation link revoked.', 'info');
+      showToast(t('responses.toastRevoked'), 'info');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to revoke invitation.', 'error');
+      showToast(err instanceof Error ? err.message : t('responses.errorRevoke'), 'error');
     } finally {
       setActionBusyId(null);
     }
@@ -116,9 +123,9 @@ export function ClientResponsesPage() {
       const res = await regenerateInvitationApi(activeBrief.id, invId);
       setLatestCredentials(res);
       await loadInvitations();
-      showToast('Regenerated fresh secure token & access code.', 'success');
+      showToast(t('responses.toastRegenerated'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to regenerate link.', 'error');
+      showToast(err instanceof Error ? err.message : t('responses.errorRegenerate'), 'error');
     } finally {
       setActionBusyId(null);
     }
@@ -134,12 +141,12 @@ export function ClientResponsesPage() {
       await Promise.all([loadInvitations(), refreshBriefs()]);
       showToast(
         reviewStatus === 'approved'
-          ? 'Client answers approved and project scope updated.'
-          : 'Marked as needing follow-up clarification.',
+          ? t('responses.toastApproved')
+          : t('responses.toastChangesRequested'),
         'success'
       );
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Review update failed.', 'error');
+      showToast(err instanceof Error ? err.message : t('responses.errorReview'), 'error');
     } finally {
       setActionBusyId(null);
     }
@@ -150,17 +157,23 @@ export function ClientResponsesPage() {
     (r) => r.evidenceSource === 'client_questionnaire'
   );
   const remainingQuestions = activeBrief.questions.filter((q) => q.status !== 'answered');
+  const [subtitleBefore, subtitleAfter = ''] = t('responses.subtitle').split('{project}');
+  const priorityLabel = (p: FeaturePriorityChoice) => {
+    const meta = PRIORITY_BADGE[p];
+    return meta ? t(meta.labelKey) : p.replace(/_/g, ' ');
+  };
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold text-[#171b3c]">
-            Client Clarification Portal & Responses
+          <h1 className="text-[26px] font-semibold text-[#0C0A08]">
+            {t('responses.title')}
           </h1>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Generate secure client questionnaires, inspect submitted answers and budget mismatches, and approve updated requirements for{' '}
-            <strong className="text-[#171b3c]">{activeBrief.name}</strong>.
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {subtitleBefore}
+            <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            {subtitleAfter}
           </p>
         </div>
 
@@ -168,10 +181,10 @@ export function ClientResponsesPage() {
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<RefreshCw className="h-4 w-4 text-[#7769d8]" />}
+            leftIcon={<RefreshCw className="h-4 w-4 text-[#0C0A08]" />}
             onClick={() => navigate('/app/clarity-loop')}
           >
-            Open Clarification Tracker
+            {t('responses.openTracker')}
           </Button>
           <Button
             variant="secondary"
@@ -179,7 +192,7 @@ export function ClientResponsesPage() {
             leftIcon={<RefreshCw className="h-4 w-4" />}
             onClick={() => void loadInvitations()}
           >
-            Refresh
+            {t('common.refresh')}
           </Button>
           <Button
             variant="lime"
@@ -187,7 +200,7 @@ export function ClientResponsesPage() {
             leftIcon={<Send className="h-4 w-4" />}
             onClick={() => setShowGenerateModal(true)}
           >
-            Generate Client Questionnaire
+            {t('responses.generateQuestionnaire')}
           </Button>
         </div>
       </div>
@@ -196,20 +209,20 @@ export function ClientResponsesPage() {
       {latestCredentials && (
         <Card dark padding="md" className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#c5beff]">
-              Active Shareable Client Link (Copy & Share Now)
+            <span className="text-[12px] font-semibold uppercase tracking-wider text-[#E4F222]">
+              {t('responses.activeLinkTitle')}
             </span>
             <div className="flex items-center gap-2">
-              <KeyRound className="h-3.5 w-3.5 text-[#b5aeff]" />
-              <span className="text-[12px] text-[#b4bce0]">Access Code:</span>
-              <code className="px-2 py-0.5 rounded-lg bg-[#7769d8] text-white font-mono font-bold text-[13px]">
+              <KeyRound className="h-3.5 w-3.5 text-[#E4F222]" />
+              <span className="text-[12px] text-[#A8A4A0]">{t('responses.accessCode')}</span>
+              <code className="px-2 py-0.5 rounded-lg bg-[#1A1919] text-white font-mono font-bold text-[13px]">
                 {latestCredentials.accessCode}
               </code>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <code className="flex-1 rounded-xl bg-white/8 border border-white/15 px-3 py-2 text-[12px] text-white break-all">
+            <code className="flex-1 rounded-lg bg-white/8 border border-white/15 px-3 py-2 text-[12px] text-white break-all">
               {`${window.location.origin}${latestCredentials.portalPath}`}
             </code>
             <div className="flex items-center gap-2">
@@ -225,23 +238,26 @@ export function ClientResponsesPage() {
                 }
                 onClick={async () => {
                   await navigator.clipboard.writeText(
-                    `Link: ${window.location.origin}${latestCredentials.portalPath}\nAccess Code: ${latestCredentials.accessCode}`
+                    t('portalAdmin.clipboardText', {
+                      link: `${window.location.origin}${latestCredentials.portalPath}`,
+                      code: latestCredentials.accessCode,
+                    })
                   );
                   setCopiedToken(true);
-                  showToast('Copied portal link & access code.', 'success');
+                  showToast(t('responses.toastCopied'), 'success');
                   window.setTimeout(() => setCopiedToken(false), 2000);
                 }}
               >
-                {copiedToken ? 'Copied' : 'Copy Link + Code'}
+                {copiedToken ? t('common.copied') : t('responses.copyLinkPlusCode')}
               </Button>
               <a
                 href={latestCredentials.portalPath}
                 target="_blank"
                 rel="noreferrer"
-                className="br-glass-btn inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-gradient-to-br from-[#7769d8] to-[#5148a9] text-white text-[12.5px] font-semibold"
+                className="br-glass-btn inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#1A1919] text-white text-[12.5px] font-semibold"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                Open Portal
+                {t('questionnaireModal.openPortal')}
               </a>
             </div>
           </div>
@@ -249,29 +265,29 @@ export function ClientResponsesPage() {
       )}
 
       {errorMsg && (
-        <div className="rounded-xl bg-[#FBEEED] border border-[#F2C6C4] p-4 text-[13px] text-[#A83834] flex items-center gap-2">
+        <div className="rounded-lg bg-[#FBEEED] border border-[#F2C6C4] p-4 text-[13px] text-[#A83834] flex items-center gap-2">
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-12 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Loading client invitations and submitted responses...</span>
+        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-12 text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+          <span>{t('responses.loading')}</span>
         </Card>
       ) : invitations.length === 0 ? (
         <EmptyState
           icon={<Send className="h-5 w-5" />}
-          title="No client questionnaire generated yet"
-          description="Create a simple, secure questionnaire from your Project Insights so your client can confirm requirements, feature priorities, and budget expectations."
+          title={t('responses.emptyTitle')}
+          description={t('responses.emptyDescription')}
           action={
             <Button
               variant="lime"
               leftIcon={<Send className="h-4 w-4" />}
               onClick={() => setShowGenerateModal(true)}
             >
-              Generate Client Questionnaire
+              {t('responses.generateQuestionnaire')}
             </Button>
           }
         />
@@ -280,8 +296,8 @@ export function ClientResponsesPage() {
           {/* Invitation Status History Cards */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <Card padding="lg" className="lg:col-span-5 space-y-4">
-              <h2 className="text-[16px] font-semibold text-[#171b3c]">
-                Invitation Links ({invitations.length})
+              <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                {t('responses.invitationLinks', { count: invitations.length })}
               </h2>
 
               <div className="space-y-3">
@@ -290,7 +306,7 @@ export function ClientResponsesPage() {
                   return (
                     <div
                       key={inv.id}
-                      className="rounded-xl border border-[#d6dbf3] p-4 space-y-3 bg-[#f4f6ff]/75"
+                      className="rounded-lg border border-[#D2CECB] p-4 space-y-3 bg-[#F4F2F0]"
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex flex-wrap items-center gap-1.5">
@@ -306,7 +322,7 @@ export function ClientResponsesPage() {
                             }
                             dot
                           >
-                            {inv.status.toUpperCase()}
+                            {tx(`portalAdmin.inviteStatus_${inv.status}`, inv.status).toUpperCase()}
                           </Badge>
                           {inv.status === 'used' && (
                             <Badge
@@ -318,35 +334,38 @@ export function ClientResponsesPage() {
                                   : 'neutral'
                               }
                             >
-                              {inv.developerReviewStatus.replace('_', ' ')}
+                              {tx(
+                                `portalAdmin.reviewStatus_${inv.developerReviewStatus}`,
+                                inv.developerReviewStatus.replace('_', ' ')
+                              )}
                             </Badge>
                           )}
                         </div>
-                        <span className="text-[11.5px] font-mono text-[#66708f]">
-                          token: {inv.tokenPrefix}...
+                        <span className="text-[11.5px] font-mono text-[#6D6C6B]">
+                          {t('responses.tokenPrefix', { prefix: inv.tokenPrefix })}
                         </span>
                       </div>
 
-                      <div className="grid grid-cols-2 gap-2 text-[12px] text-[#414b70]">
+                      <div className="grid grid-cols-2 gap-2 text-[12px] text-[#4B4947]">
                         <div>
-                          <span className="text-[#66708f]">Created: </span>
-                          <strong>{formatShortDate(inv.createdAt)}</strong>
+                          <span className="text-[#6D6C6B]">{t('responses.createdLabel')} </span>
+                          <strong>{formatDate(inv.createdAt)}</strong>
                         </div>
                         <div>
-                          <span className="text-[#66708f]">Expires: </span>
-                          <strong>{formatShortDate(inv.expiresAt)}</strong>
+                          <span className="text-[#6D6C6B]">{t('responses.expiresLabel')} </span>
+                          <strong>{formatDate(inv.expiresAt)}</strong>
                         </div>
                         {inv.submittedAt && (
                           <div className="col-span-2 text-[#117A40]">
-                            Submitted: <strong>{formatShortDate(inv.submittedAt)}</strong>
+                            {t('responses.submittedLabel')} <strong>{formatDate(inv.submittedAt)}</strong>
                           </div>
                         )}
                       </div>
 
                       <div>
                         <div className="flex justify-between text-[12px] mb-1">
-                          <span className="text-[#66708f]">Response Completion</span>
-                          <span className="font-semibold text-[#171b3c] tabular-nums">
+                          <span className="text-[#6D6C6B]">{t('responses.responseCompletion')}</span>
+                          <span className="font-semibold text-[#0C0A08] tabular-nums">
                             {inv.answeredQuestions}/{inv.totalQuestions} ({inv.completionPercent}%)
                           </span>
                         </div>
@@ -362,7 +381,7 @@ export function ClientResponsesPage() {
                             leftIcon={<XCircle className="h-3.5 w-3.5" />}
                             onClick={() => void handleRevoke(inv.id)}
                           >
-                            Revoke
+                            {t('portalAdmin.revoke')}
                           </Button>
                         )}
                         {inv.status !== 'used' && (
@@ -373,7 +392,7 @@ export function ClientResponsesPage() {
                             leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
                             onClick={() => void handleRegenerate(inv.id)}
                           >
-                            Regenerate Link
+                            {t('responses.regenerateLink')}
                           </Button>
                         )}
                         {inv.status === 'used' &&
@@ -385,7 +404,7 @@ export function ClientResponsesPage() {
                               leftIcon={<UserCheck className="h-3.5 w-3.5" />}
                               onClick={() => void handleReview(inv.id, 'approved')}
                             >
-                              Approve Answers & Finalize Scope
+                              {t('responses.approveAndFinalize')}
                             </Button>
                           )}
                       </div>
@@ -400,55 +419,66 @@ export function ClientResponsesPage() {
               {primaryInvitation?.budgetPreference && (
                 <Card padding="lg" className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
+                    <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
                       <ShieldCheck className="h-4 w-4 text-[#18A957]" />
-                      Client Budget & Timeline Preferences
+                      {t('responses.budgetTitle')}
                     </h2>
                     <Badge tone="neutral">
-                      Submitted {formatShortDate(primaryInvitation.submittedAt || primaryInvitation.createdAt)}
+                      {t('responses.submittedOn', {
+                        date: formatDate(primaryInvitation.submittedAt || primaryInvitation.createdAt),
+                      })}
                     </Badge>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-[13px]">
-                    <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3">
-                      <div className="text-[11px] text-[#66708f]">Approx. Budget</div>
-                      <div className="font-semibold text-[#171b3c] mt-0.5">
+                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
+                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.approxBudget')}</div>
+                      <div className="font-semibold text-[#0C0A08] mt-0.5">
                         {primaryInvitation.budgetPreference.approximateBudget}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3">
-                      <div className="text-[11px] text-[#66708f]">Flexibility</div>
-                      <div className="font-semibold text-[#171b3c] mt-0.5 capitalize">
-                        {primaryInvitation.budgetPreference.budgetFlexibility.replace('_', ' ')}
+                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
+                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.flexibility')}</div>
+                      <div className="font-semibold text-[#0C0A08] mt-0.5 capitalize">
+                        {tx(
+                          `responses.flex_${primaryInvitation.budgetPreference.budgetFlexibility}`,
+                          primaryInvitation.budgetPreference.budgetFlexibility.replace('_', ' ')
+                        )}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3">
-                      <div className="text-[11px] text-[#66708f]">Preferred Timeline</div>
-                      <div className="font-semibold text-[#171b3c] mt-0.5">
+                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
+                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.preferredTimeline')}</div>
+                      <div className="font-semibold text-[#0C0A08] mt-0.5">
                         {primaryInvitation.budgetPreference.preferredTimeline}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3">
-                      <div className="text-[11px] text-[#66708f]">Willing to Phase</div>
-                      <div className="font-semibold text-[#171b3c] mt-0.5 capitalize">
-                        {primaryInvitation.budgetPreference.willingToPhase.replace(/_/g, ' ')}
+                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3">
+                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.willingToPhase')}</div>
+                      <div className="font-semibold text-[#0C0A08] mt-0.5 capitalize">
+                        {tx(
+                          `responses.phase_${primaryInvitation.budgetPreference.willingToPhase}`,
+                          primaryInvitation.budgetPreference.willingToPhase.replace(/_/g, ' ')
+                        )}
                       </div>
                     </div>
-                    <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3 col-span-2">
-                      <div className="text-[11px] text-[#66708f]">Essential Over Optional</div>
-                      <div className="font-semibold text-[#171b3c] mt-0.5 capitalize">
-                        {primaryInvitation.budgetPreference.essentialOverOptional.replace(/_/g, ' ')}
+                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 col-span-2">
+                      <div className="text-[11px] text-[#6D6C6B]">{t('responses.essentialOverOptional')}</div>
+                      <div className="font-semibold text-[#0C0A08] mt-0.5 capitalize">
+                        {tx(
+                          `responses.phase_${primaryInvitation.budgetPreference.essentialOverOptional}`,
+                          primaryInvitation.budgetPreference.essentialOverOptional.replace(/_/g, ' ')
+                        )}
                       </div>
                     </div>
                   </div>
 
                   {(primaryInvitation.budgetPreference.mismatchWarnings?.length ?? 0) > 0 && (
-                    <div className="rounded-xl bg-[#FDF5E8] border border-[#F4D9AC] p-4 space-y-2">
+                    <div className="rounded-lg bg-[#FDF5E8] border border-[#F4D9AC] p-4 space-y-2">
                       <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#9E6814]">
                         <ShieldAlert className="h-4 w-4 shrink-0" />
-                        Budget & Scope Mismatch Warnings
+                        {t('responses.mismatchTitle')}
                       </div>
-                      <ul className="space-y-1 text-[13px] text-[#171b3c] list-disc pl-5">
+                      <ul className="space-y-1 text-[13px] text-[#0C0A08] list-disc pl-5">
                         {primaryInvitation.budgetPreference.mismatchWarnings?.map((w, i) => (
                           <li key={i}>{w}</li>
                         ))}
@@ -462,20 +492,23 @@ export function ClientResponsesPage() {
               {primaryInvitation && (
                 <Card padding="lg" className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
-                    <h2 className="text-[16px] font-semibold text-[#171b3c]">
-                      Questionnaire Responses
+                    <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                      {t('responses.questionnaireResponses')}
                     </h2>
-                    <span className="text-[12px] text-[#66708f]">
-                      {primaryInvitation.answeredQuestions} of {primaryInvitation.totalQuestions} answered
+                    <span className="text-[12px] text-[#6D6C6B]">
+                      {t('responses.answeredCount', {
+                        answered: primaryInvitation.answeredQuestions,
+                        total: primaryInvitation.totalQuestions,
+                      })}
                     </span>
                   </div>
 
                   {primaryInvitation.responses.length === 0 ? (
-                    <p className="text-[13px] text-[#66708f]">
-                      Waiting for the client to open the link and submit responses.
+                    <p className="text-[13px] text-[#6D6C6B]">
+                      {t('responses.waitingForSubmission')}
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#e6e9f7]">
+                    <div className="divide-y divide-[#E5E2DF]">
                       {primaryInvitation.questions.map((q) => {
                         const resp = primaryInvitation.responses.find(
                           (r) => r.questionId === q.id
@@ -483,8 +516,10 @@ export function ClientResponsesPage() {
                         return (
                           <div key={q.id} className="py-3 first:pt-0 last:pb-0 space-y-1">
                             <div className="flex items-center gap-2">
-                              <Badge tone="neutral">{q.category.replace('_', ' ')}</Badge>
-                              <span className="text-[13px] font-semibold text-[#171b3c]">
+                              <Badge tone="neutral">
+                                {tx(`responses.category_${q.category}`, q.category.replace('_', ' '))}
+                              </Badge>
+                              <span className="text-[13px] font-semibold text-[#0C0A08]">
                                 {q.prompt}
                               </span>
                             </div>
@@ -494,18 +529,22 @@ export function ClientResponsesPage() {
                               resp.originalTranscript ||
                               resp.englishTranslation
                             ) ? (
-                              <div className="text-[13px] text-[#117A40] bg-[#EAF7F0] rounded-xl px-3 py-2 space-y-1.5">
+                              <div className="text-[13px] text-[#117A40] bg-[#EAF7F0] rounded-lg px-3 py-2 space-y-1.5">
                                 <div className="flex flex-wrap items-center gap-1.5">
                                   {resp.inputMode && resp.inputMode !== 'text' && (
-                                    <Badge tone="neutral">Voice ({resp.detectedLanguage || 'audio'})</Badge>
+                                    <Badge tone="neutral">
+                                      {t('responses.voiceBadge', {
+                                        language: resp.detectedLanguage || t('responses.audio'),
+                                      })}
+                                    </Badge>
                                   )}
                                   {resp.transcriptConfidence === 'unclear' && (
-                                    <Badge tone="warning">Unclear Audio — Needs Review</Badge>
+                                    <Badge tone="warning">{t('responses.unclearAudio')}</Badge>
                                   )}
                                 </div>
                                 <div>
                                   {resp.selectedOptions.join(', ')}
-                                  {resp.otherText ? ` (Other: ${resp.otherText})` : ''}
+                                  {resp.otherText ? ` ${t('responses.otherAnswer', { text: resp.otherText })}` : ''}
                                   {resp.englishTranslation
                                     ? ` ${resp.englishTranslation}`
                                     : resp.textAnswer
@@ -515,15 +554,19 @@ export function ClientResponsesPage() {
                                 {resp.originalTranscript &&
                                   resp.englishTranslation &&
                                   resp.originalTranscript.trim() !== resp.englishTranslation.trim() && (
-                                    <div className="text-[12px] text-[#414b70] border-t border-[#CBEAD7] pt-1">
-                                      <strong>Original ({resp.detectedLanguage || 'spoken'}):</strong>{' '}
+                                    <div className="text-[12px] text-[#4B4947] border-t border-[#CBEAD7] pt-1">
+                                      <strong>
+                                        {t('responses.originalTranscript', {
+                                          language: resp.detectedLanguage || t('responses.spoken'),
+                                        })}
+                                      </strong>{' '}
                                       {resp.originalTranscript}
                                     </div>
                                   )}
                               </div>
                             ) : (
-                              <div className="text-[12.5px] text-[#66708f] italic">
-                                No answer recorded
+                              <div className="text-[12.5px] text-[#6D6C6B] italic">
+                                {t('responses.noAnswer')}
                               </div>
                             )}
                           </div>
@@ -537,10 +580,10 @@ export function ClientResponsesPage() {
               {/* Feature Priorities */}
               {primaryInvitation && primaryInvitation.featurePriorities.length > 0 && (
                 <Card padding="lg" className="space-y-3">
-                  <h2 className="text-[16px] font-semibold text-[#171b3c]">
-                    Feature Priority Selections
+                  <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                    {t('responses.featurePriorities')}
                   </h2>
-                  <div className="divide-y divide-[#e6e9f7]">
+                  <div className="divide-y divide-[#E5E2DF]">
                     {primaryInvitation.featurePriorities.map((fp) => {
                       const chosen = fp.clientPriority;
                       return (
@@ -549,20 +592,20 @@ export function ClientResponsesPage() {
                           className="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                         >
                           <div>
-                            <div className="text-[13.5px] font-semibold text-[#171b3c]">
+                            <div className="text-[13.5px] font-semibold text-[#0C0A08]">
                               {fp.featureTitle}
                             </div>
-                            <div className="text-[12px] text-[#66708f]">
-                              AI Suggested: {PRIORITY_BADGE[fp.suggestedPriority].label}
-                              {fp.origin === 'client_added' ? ' · Added by Client' : ''}
+                            <div className="text-[12px] text-[#6D6C6B]">
+                              {t('responses.aiSuggested', { priority: priorityLabel(fp.suggestedPriority) })}
+                              {fp.origin === 'client_added' ? ` · ${t('responses.addedByClient')}` : ''}
                             </div>
                           </div>
                           {chosen ? (
                             <Badge tone={PRIORITY_BADGE[chosen].tone}>
-                              Client: {PRIORITY_BADGE[chosen].label}
+                              {t('responses.clientPriority', { priority: priorityLabel(chosen) })}
                             </Badge>
                           ) : (
-                            <Badge tone="neutral">Pending Client</Badge>
+                            <Badge tone="neutral">{t('responses.pendingClient')}</Badge>
                           )}
                         </div>
                       );
@@ -577,34 +620,36 @@ export function ClientResponsesPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
             <Card padding="lg" className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
+                <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-[#18A957]" />
-                  Requirements Confirmed via Questionnaire ({questionnaireReqs.length})
+                  {t('responses.confirmedViaQuestionnaire', { count: questionnaireReqs.length })}
                 </h2>
                 <button
                   type="button"
                   onClick={() => navigate('/app/evidence')}
-                  className="text-[12.5px] font-semibold text-[#5148a9] hover:text-[#7769d8] hover:underline cursor-pointer"
+                  className="text-[12.5px] font-semibold text-[#0C0A08] hover:text-[#0C0A08] hover:underline cursor-pointer"
                 >
-                  Requirement Sources →
+                  {t('responses.requirementSources')}
                 </button>
               </div>
               {questionnaireReqs.length === 0 ? (
-                <p className="text-[13px] text-[#66708f]">
-                  Once the client submits the questionnaire, newly confirmed or updated requirements will appear here with Questionnaire evidence tags while preserving the original request.
+                <p className="text-[13px] text-[#6D6C6B]">
+                  {t('responses.confirmedEmpty')}
                 </p>
               ) : (
                 <div className="space-y-2.5">
                   {questionnaireReqs.map((r) => (
                     <div
                       key={r.id}
-                      className="rounded-xl bg-[#EAF7F0] border border-[#BCE6CE] p-3 space-y-1"
+                      className="rounded-lg bg-[#EAF7F0] border border-[#BCE6CE] p-3 space-y-1"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="text-[13.5px] font-semibold text-[#171b3c]">
+                        <span className="text-[13.5px] font-semibold text-[#0C0A08]">
                           {r.title}
                         </span>
-                        <Badge tone="success">{r.scopeBucket.replace('_', ' ')}</Badge>
+                        <Badge tone="success">
+                          {tx(`responses.scope_${r.scopeBucket}`, r.scopeBucket.replace('_', ' '))}
+                        </Badge>
                       </div>
                       <p className="text-[12.5px] text-[#117A40]">{r.sourceEvidence}</p>
                     </div>
@@ -615,31 +660,36 @@ export function ClientResponsesPage() {
 
             <Card padding="lg" className="space-y-3">
               <div className="flex items-center justify-between">
-                <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
+                <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
                   <HelpCircle className="h-4 w-4 text-[#E6A23C]" />
-                  Remaining Open Questions ({remainingQuestions.length})
+                  {t('responses.remainingQuestions', { count: remainingQuestions.length })}
                 </h2>
                 <button
                   type="button"
                   onClick={() => navigate('/app/questions')}
-                  className="text-[12.5px] font-semibold text-[#5148a9] hover:text-[#7769d8] hover:underline cursor-pointer"
+                  className="text-[12.5px] font-semibold text-[#0C0A08] hover:text-[#0C0A08] hover:underline cursor-pointer"
                 >
-                  Open Questions →
+                  {t('responses.openQuestionsLink')}
                 </button>
               </div>
               {remainingQuestions.length === 0 ? (
                 <p className="text-[13px] text-[#117A40]">
-                  All project questions have been answered by the client!
+                  {t('responses.allAnswered')}
                 </p>
               ) : (
                 <div className="space-y-2">
                   {remainingQuestions.map((q) => (
                     <div
                       key={q.id}
-                      className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3 text-[13px] text-[#171b3c]"
+                      className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3 text-[13px] text-[#0C0A08]"
                     >
-                      <span className="font-semibold text-[#5148a9]">
-                        [{q.priority.toUpperCase()}]
+                      <span className="font-semibold text-[#0C0A08]">
+                        [
+                        {(IMPACT_LEVEL_KEYS[q.priority]
+                          ? t(IMPACT_LEVEL_KEYS[q.priority])
+                          : q.priority
+                        ).toUpperCase()}
+                        ]
                       </span>{' '}
                       {q.question}
                     </div>
@@ -651,21 +701,21 @@ export function ClientResponsesPage() {
 
           {primaryInvitation && (primaryInvitation.auditLogs?.length ?? 0) > 0 && (
             <Card padding="lg" className="space-y-3">
-              <h2 className="text-[15.5px] font-semibold text-[#171b3c]">
-                Invitation Audit Record
+              <h2 className="text-[15.5px] font-semibold text-[#0C0A08]">
+                {t('responses.auditTitle')}
               </h2>
-              <div className="divide-y divide-[#e6e9f7] text-[12.5px]">
+              <div className="divide-y divide-[#E5E2DF] text-[12.5px]">
                 {primaryInvitation.auditLogs?.map((log) => (
                   <div
                     key={log.id}
                     className="py-2 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-1"
                   >
                     <div className="flex items-center gap-2">
-                      <Badge tone="neutral">{log.eventType}</Badge>
-                      <span className="text-[#171b3c]">{log.detail}</span>
+                      <Badge tone="neutral">{tx(`responses.event_${log.eventType}`, log.eventType)}</Badge>
+                      <span className="text-[#0C0A08]">{log.detail}</span>
                     </div>
-                    <span className="text-[#66708f] font-mono text-[11.5px]">
-                      {log.actor} · {formatShortDate(log.createdAt)}
+                    <span className="text-[#6D6C6B] font-mono text-[11.5px]">
+                      {tx(`responses.actor_${log.actor}`, log.actor)} · {formatDate(log.createdAt)}
                     </span>
                   </div>
                 ))}

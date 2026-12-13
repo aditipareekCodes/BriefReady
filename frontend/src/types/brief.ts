@@ -11,7 +11,7 @@ export type BriefStatus = 'ready' | 'in_review' | 'needs_clarification' | 'draft
 
 export type ScopeBucket = 'must_have' | 'should_have' | 'could_have' | 'needs_clarification';
 
-export type EvidenceSource = 'original_request' | 'client_questionnaire' | 'manual';
+export type EvidenceSource = 'original_request' | 'client_questionnaire' | 'manual' | 'meeting';
 
 export interface EvidenceSpan {
   id: string;
@@ -320,8 +320,13 @@ export interface ClientPortalMetadata {
 
 export interface RequestOtpResponse {
   sent: boolean;
-  deliveryMode: 'email' | 'simulated';
+  /** 'email' = really emailed; 'simulated' = DEVELOPMENT-ONLY preview; 'none' = throttled, nothing sent. */
+  deliveryMode: 'email' | 'simulated' | 'none';
   message: string;
+  maskedEmail?: string | null;
+  resendAvailableInSeconds: number;
+  otpExpiresInSeconds: number;
+  /** Only ever present in local development with DEV_OTP_PREVIEW=true and no SMTP. */
   simulatedOtpPreview?: string | null;
 }
 
@@ -420,6 +425,27 @@ export interface AuthStateResponse {
 export interface ForgotPasswordResponse {
   accepted: boolean;
   message: string;
+  resendAvailableInSeconds: number;
+  otpExpiresInSeconds: number;
+  /** Only ever present in local development with DEV_OTP_PREVIEW=true and no SMTP. */
+  devOtpPreview?: string | null;
+}
+
+export interface VerifyResetOtpResponse {
+  verified: boolean;
+  resetToken: string;
+  expiresInSeconds: number;
+}
+
+export interface VoiceCapabilities {
+  serverTranscriptionAvailable: boolean;
+  provider: 'gemini' | null;
+  maxAudioBytes: number;
+  maxRecordingSeconds: number;
+  maxUploadSeconds: number;
+  acceptedMimeTypes: string[];
+  acceptedExtensions: string[];
+  supportedLanguages: Record<string, string>;
 }
 
 export interface SessionSummary {
@@ -866,6 +892,8 @@ export interface MeetingItem {
   conferenceRequestId?: string | null;
   conferenceStatus: 'pending' | 'success' | 'failure' | 'unknown';
   status: 'scheduled' | 'rescheduled' | 'cancelled';
+  /** calendar = Google Calendar event; upload = holds an uploaded recording/transcript only. */
+  sourceKind?: 'calendar' | 'upload';
   autoApprovedChanges: boolean;
   createdAt: string;
   updatedAt: string;
@@ -1146,29 +1174,176 @@ export interface AcceptanceTestItem {
   updatedAt: string;
 }
 
+export type ChangeRequestStatus =
+  | 'in_scope'
+  | 'needs_clarification'
+  | 'proposed'
+  | 'under_review'
+  | 'awaiting_client'
+  | 'clarification_requested'
+  | 'approved'
+  | 'rejected'
+  | 'withdrawn';
+
+export type ScopeClassification = 'IN_SCOPE' | 'OUT_OF_SCOPE' | 'AMBIGUOUS';
+
+export interface ScopeEvidenceItem {
+  kind:
+    | 'requirement'
+    | 'unresolved_requirement'
+    | 'acceptance_criterion'
+    | 'deliverable'
+    | 'out_of_scope'
+    | 'constraint'
+    | 'approved_change'
+    | 'decision'
+    | 'no_match';
+  reference?: string | null;
+  title: string;
+  quote?: string | null;
+  overlapTerms: string[];
+  sourceId?: string | null;
+  sourceLabel?: string | null;
+  polarity?: string | null;
+}
+
+export interface ClarificationQuestion {
+  code: string;
+  text: string;
+  params: Record<string, string>;
+}
+
+export interface ChangeRequestEvent {
+  id: string;
+  revision: number;
+  eventType: string;
+  actorRole: string;
+  actorName?: string | null;
+  fromStatus?: string | null;
+  toStatus?: string | null;
+  note?: string | null;
+  createdAt: string;
+}
+
 export interface ChangeRequestItem {
   id: string;
   briefId: string;
   title: string;
   requestText: string;
-  classification: 'IN_SCOPE' | 'OUT_OF_SCOPE' | 'AMBIGUOUS';
+  classification: ScopeClassification;
   matchedRequirementId?: string | null;
   matchedRequirementCode?: string | null;
+  relatedRequirementCodes: string[];
   agreementEvidence?: string | null;
+  evidence: ScopeEvidenceItem[];
   explanation: string;
+  analysisMode: 'rules' | 'gemini' | 'legacy';
   confidence: 'high' | 'medium' | 'low';
+  estimateAvailable: boolean;
+  estimateCategory?: string | null;
   estimatedAdditionalHours: number;
   estimatedAdditionalCost: number;
+  estimatedDaysMin?: number | null;
+  estimatedDaysMax?: number | null;
   currencyCode: string;
   deadlineImpact: string;
   dependencies: string[];
   risks: string[];
   assumptions: string[];
-  status: 'proposed' | 'approved' | 'rejected';
+  clarificationQuestions: ClarificationQuestion[];
+  status: ChangeRequestStatus;
+  recommendedAction: string;
   freelancerDecision: string;
   clientDecision: string;
+  freelancerResponse?: string | null;
+  clientResponse?: string | null;
   resultingVersionNumber?: number | null;
+  referenceBasis?: string | null;
+  referenceVersionNumber?: number | null;
+  source: string;
+  sourceRef?: string | null;
+  revision: number;
+  events: ChangeRequestEvent[];
   createdAt: string;
+  updatedAt: string;
+}
+
+export type ChangeRequestAction =
+  | 'send_to_client'
+  | 'record_client_approval'
+  | 'reject'
+  | 'withdraw'
+  | 'mark_in_scope'
+  | 'mark_out_of_scope'
+  | 'reopen'
+  | 'update_estimate'
+  | 'review'
+  | 'request_clarification'
+  | 'link_requirement';
+
+export interface ScopeRadarSummary {
+  reference: {
+    basis: 'approved_agreement' | 'no_approved_baseline' | 'pending_agreement' | 'current_brief';
+    versionNumber?: number | null;
+    versionStatus?: string | null;
+    approvedAt?: string | null;
+    confirmedRequirementCount: number;
+    acceptanceCriteriaCount: number;
+    outOfScopeCount: number;
+    approvedChangeCount: number;
+    budgetRange?: string | null;
+    targetDeadline?: string | null;
+    requirementCodes: string[];
+  };
+  total: number;
+  inScope: number;
+  outOfScope: number;
+  ambiguous: number;
+  pendingChangeRequests: number;
+  awaitingClient: number;
+  approved: number;
+  rejected: number;
+  pendingHours: number;
+  pendingCost: number;
+  approvedHours: number;
+  approvedCost: number;
+  currencyCode: string;
+  hourlyRate: number;
+  integrations: {
+    githubRepo?: string | null;
+    githubUnlinkedEvents: number;
+    jiraProject?: string | null;
+    jiraUnlinkedEvents: number;
+    unanalysedItems: number;
+  };
+}
+
+export interface ScopeIntegrationScanResult {
+  created: ChangeRequestItem[];
+  skippedDuplicates: number;
+  scanned: number;
+  githubConnected: boolean;
+  jiraConnected: boolean;
+}
+
+export interface ClientChangeRequestItem {
+  id: string;
+  title: string;
+  requestText: string;
+  classification: ScopeClassification;
+  explanation: string;
+  relatedRequirementCodes: string[];
+  clarificationQuestions: ClarificationQuestion[];
+  estimateAvailable: boolean;
+  estimatedAdditionalHours: number;
+  estimatedAdditionalCost: number;
+  estimatedDaysMin?: number | null;
+  estimatedDaysMax?: number | null;
+  currencyCode: string;
+  status: ChangeRequestStatus;
+  freelancerResponse?: string | null;
+  clientResponse?: string | null;
+  revision: number;
   updatedAt: string;
 }
 
@@ -1196,7 +1371,14 @@ export interface MeetingSuggestionItem {
   transcriptQuote: string;
   linkedRequirementId?: string | null;
   linkedRequirementCode?: string | null;
-  reviewStatus: 'pending' | 'approved' | 'rejected';
+  reviewStatus:
+    | 'pending'
+    | 'approved'
+    | 'rejected'
+    | 'accepted'
+    | 'needs_clarification'
+    | 'reviewed'
+    | 'sent_to_scope';
   editedDetail?: string | null;
   reviewedAt?: string | null;
 }

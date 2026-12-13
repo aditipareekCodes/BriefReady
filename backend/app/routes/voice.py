@@ -1,11 +1,14 @@
 import uuid
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, Request
+from typing import Literal, Optional
+
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from sqlalchemy.orm import Session
 
 from ..auth_deps import get_current_freelancer, get_owned_brief_or_404
 from ..database import get_db
-from ..exceptions import EntityNotFoundError
+from ..config import get_settings
+from ..exceptions import BriefReadyError, EntityNotFoundError
 from ..models import BriefRecord, FreelancerRecord, QuestionRecord
 from ..rate_limit import get_client_ip, portal_read_limiter, portal_submit_limiter
 from ..schemas import (
@@ -20,7 +23,15 @@ from ..schemas import (
 )
 from ..services.gemini_service import GeminiService
 from ..services.mapper import brief_record_to_schema
-from ..services.voice_service import VoiceService
+from ..services.voice_service import (
+    ACCEPTED_AUDIO_EXTENSIONS,
+    ALLOWED_AUDIO_MIME_TYPES,
+    MAX_AUDIO_BYTES,
+    MAX_DURATION_SECONDS,
+    MAX_UPLOAD_DURATION_SECONDS,
+    VoiceService,
+    validate_audio_bytes,
+)
 from .portal import _resolve_invitation, _verify_access_and_otp
 
 router = APIRouter(prefix="/api", tags=["voice-multilingual"])
@@ -36,6 +47,25 @@ def _uid(prefix: str) -> str:
 
 def _get_voice_service() -> VoiceService:
     return VoiceService(GeminiService())
+
+
+@router.get("/voice/capabilities")
+def voice_capabilities() -> dict:
+    """
+    Public, non-sensitive description of what the server can do with voice, so the browser never sends
+    recordings to a transcription endpoint that is guaranteed to fail.
+    """
+    available = get_settings().is_gemini_configured
+    return {
+        "serverTranscriptionAvailable": available,
+        "provider": "gemini" if available else None,
+        "maxAudioBytes": MAX_AUDIO_BYTES,
+        "maxRecordingSeconds": int(MAX_DURATION_SECONDS),
+        "maxUploadSeconds": int(MAX_UPLOAD_DURATION_SECONDS),
+        "acceptedMimeTypes": sorted(ALLOWED_AUDIO_MIME_TYPES),
+        "acceptedExtensions": ACCEPTED_AUDIO_EXTENSIONS,
+        "supportedLanguages": {"en": "en-IN", "hi": "hi-IN", "mr": "mr-IN"},
+    }
 
 
 # --- Freelancer Voice-to-Questionnaire Routes (Authenticated + Isolated Workspace) ---
@@ -165,3 +195,64 @@ def evaluate_conversational_step(
         follow_up_count_for_question=payload.follow_up_count_for_question,
         mode=payload.mode,
     )
+
+
+@router.post("/client-portal/{token}/voice-answer/upload", response_model=ClientVoiceAnswerResponse)
+def upload_client_voice_answer(
+    token: str,
+    request: Request,
+    file: UploadFile = File(..., description="Audio answer (MP3, WAV, M4A, WebM, OGG, AAC, FLAC, MP4 audio)"),
+    access_code: str = Form(..., min_length=4, max_length=16),
+    question_id: str = Form(..., max_length=80),
+    otp_code: Optional[str] = Form(default=None, max_length=12),
+    question_text: str = Form(default="", max_length=4000),
+    preferred_language: Literal["en", "hi", "mr"] = Form(default="en"),
+    duration_seconds: Optional[float] = Form(default=None, ge=0),
+    mode: Literal["auto", "demo", "gemini"] = Form(default="auto"),
+    db: Session = Depends(get_db),
+) -> ClientVoiceAnswerResponse:
+    """
+    Multipart audio-answer upload for the client portal. The file is read (size-capped) into memory,
+    validated by declared type AND magic bytes, transcribed, and discarded: it is never written to the
+    database or a persistent location, and the spooled upload buffer is closed before returning.
+    """
+    portal_submit_limiter.check(f"voice-upload:{get_client_ip(request)}:{token[:8]}")
+    try:
+        inv = _resolve_invitation(db, token)
+        _verify_access_and_otp(db, inv, access_code, otp_code)
+
+        q_rec = next((q for q in inv.questions if q.id == question_id), None)
+        if q_rec is None:
+            raise EntityNotFoundError("QuestionnaireQuestion", question_id)
+
+        voice_service = _get_voice_service()
+        if not voice_service.server_transcription_available and mode != "gemini":
+            raise BriefReadyError(
+                "Server-side audio transcription is not available because GEMINI_API_KEY is not configured. "
+                "Use live dictation in your browser or type your answer instead.",
+                status_code=503,
+                code="transcription_unavailable",
+            )
+
+        data = file.file.read(MAX_AUDIO_BYTES + 1)
+        audio_bytes, provider_mime = validate_audio_bytes(
+            data,
+            mime_type=file.content_type,
+            filename=file.filename,
+            duration_seconds=duration_seconds,
+            max_duration=MAX_UPLOAD_DURATION_SECONDS,
+        )
+        payload = ClientVoiceAnswerRequest(
+            access_code=access_code,
+            otp_code=otp_code,
+            question_id=question_id,
+            question_text=question_text.strip() or q_rec.prompt,
+            question_options=[opt.label for opt in q_rec.options],
+            preferred_language=preferred_language,
+            mode=mode,
+        )
+        return voice_service.transcribe_client_voice_answer(
+            payload=payload, audio_bytes=audio_bytes, audio_mime=provider_mime
+        )
+    finally:
+        file.file.close()

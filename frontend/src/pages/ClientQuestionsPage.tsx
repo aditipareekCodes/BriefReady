@@ -24,10 +24,23 @@ import {
   extractFreelancerVoiceQuestionsApi,
 } from '../services/api';
 import type { ImpactLevel, ProjectBrief, VoiceQuestionSuggestion } from '../types/brief';
+import { useI18n, type TranslationKey } from '../i18n';
 
 type QuestionFilter = 'all' | 'pending' | 'sent' | 'answered';
 
 const PRIORITY_RANK = { high: 0, medium: 1, low: 2 } as const;
+
+const PRIORITY_LEVEL_KEYS: Record<ImpactLevel, TranslationKey> = {
+  high: 'common.levelHigh',
+  medium: 'common.levelMedium',
+  low: 'common.levelLow',
+};
+
+const QUESTION_STATUS_KEYS: Record<ProjectBrief['questions'][number]['status'], TranslationKey> = {
+  pending: 'common.statusPending',
+  sent: 'questions.statusSent',
+  answered: 'questions.statusAnswered',
+};
 
 export function ClientQuestionsPage() {
   const { activeBrief } = useBriefStore();
@@ -37,6 +50,7 @@ export function ClientQuestionsPage() {
 
 function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
   const { answerQuestion, markQuestionSent, addQuestion, refreshBriefs, showToast } = useBriefStore();
+  const { t } = useI18n();
   const [filter, setFilter] = useState<QuestionFilter>('all');
   const [answerInputs, setAnswerInputs] = useState<Record<string, string>>({});
   const [showAdd, setShowAdd] = useState(false);
@@ -69,32 +83,32 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       .sort((a, b) => PRIORITY_RANK[a.priority] - PRIORITY_RANK[b.priority]);
 
     if (pending.length === 0) {
-      showToast('All questions are already answered!', 'info');
+      showToast(t('questions.allAnsweredToast'), 'info');
       return;
     }
 
     const text = [
-      `Hi ${activeBrief.clientName} team,`,
+      t('questions.emailGreeting', { client: activeBrief.clientName }),
       ``,
-      `Before we finalize the technical scope for ${activeBrief.name}, could you confirm the following ${pending.length} items?`,
+      t('questions.emailIntro', { project: activeBrief.name, count: pending.length }),
       ``,
       ...pending.map(
         (q, idx) =>
-          `${idx + 1}. [${q.priority.toUpperCase()}] ${q.question}${
+          `${idx + 1}. [${(PRIORITY_LEVEL_KEYS[q.priority] ? t(PRIORITY_LEVEL_KEYS[q.priority]) : q.priority).toUpperCase()}] ${q.question}${
             q.suggestedChoices.length > 0
-              ? `\n   Options: ${q.suggestedChoices.join(' | ')}`
+              ? `\n   ${t('questions.emailOptions', { options: q.suggestedChoices.join(' | ') })}`
               : ''
           }`
       ),
       ``,
-      `Thanks!`,
+      t('questions.emailThanks'),
     ].join('\n');
 
     try {
       await navigator.clipboard.writeText(text);
-      showToast(`Copied ${pending.length} prioritized questions to clipboard.`, 'success');
+      showToast(t('questions.copiedToast', { count: pending.length }), 'success');
     } catch {
-      showToast('Unable to copy automatically — please copy manually.', 'warning');
+      showToast(t('questions.copyFailedToast'), 'warning');
     }
   };
 
@@ -103,8 +117,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
     if (!newQuestion.trim()) return;
     await addQuestion(activeBrief.id, {
       question: newQuestion.trim(),
-      whyItMatters: newWhy.trim() || 'Helps confirm project scope before starting work.',
-      affectedRequirement: newTargetReq.trim() || 'General Project Scope',
+      whyItMatters: newWhy.trim() || 'Helps confirm project scope before starting work.', // i18n-ignore -- persisted default stored with the question
+      affectedRequirement: newTargetReq.trim() || 'General Project Scope', // i18n-ignore -- persisted default stored with the question
       priority: newPriority,
       suggestedChoices: [],
       status: 'pending',
@@ -119,9 +133,9 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="text-[26px] font-semibold text-[#171b3c]">Questions for Client</h1>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Clear, prioritized questions based on missing details and open items in {activeBrief.name}.
+          <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('questions.title')}</h1>
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {t('questions.subtitle', { project: activeBrief.name })}
           </p>
         </div>
 
@@ -129,26 +143,26 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<Copy className="h-4 w-4 text-[#7769d8]" />}
+            leftIcon={<Copy className="h-4 w-4 text-[#0C0A08]" />}
             onClick={() => void handleCopyAllPending()}
           >
-            Copy Pending Email
+            {t('questions.copyPendingEmail')}
           </Button>
           <Button
             variant="primary"
             size="sm"
-            leftIcon={<Send className="h-4 w-4 text-[#b5aeff]" />}
+            leftIcon={<Send className="h-4 w-4 text-[#E4F222]" />}
             onClick={() => setShowPortalModal(true)}
           >
-            Generate Client Questionnaire
+            {t('questions.generateQuestionnaire')}
           </Button>
           <Button
             variant="secondary"
             size="sm"
-            leftIcon={<Mic className="h-4 w-4 text-[#7769d8]" />}
+            leftIcon={<Mic className="h-4 w-4 text-[#0C0A08]" />}
             onClick={() => setShowVoiceStudio((v) => !v)}
           >
-            {showVoiceStudio ? 'Hide Voice Studio' : 'Speak Questions'}
+            {showVoiceStudio ? t('questions.hideVoiceStudio') : t('questions.speakQuestions')}
           </Button>
           <Button
             variant="lime"
@@ -156,24 +170,23 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             leftIcon={<Plus className="h-4 w-4" />}
             onClick={() => setShowAdd((v) => !v)}
           >
-            Add Question
+            {t('questions.addQuestion')}
           </Button>
         </div>
       </div>
 
       {showVoiceStudio && (
-        <Card padding="lg" className="!border-[#7769d8]/40 space-y-4">
+        <Card padding="lg" className="!border-[#1A1919]/40 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="text-[16px] font-semibold text-[#171b3c]">
-                  Freelancer Voice-to-Questionnaire Studio
+                <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                  {t('questions.voiceStudioTitle')}
                 </h2>
-                <Badge tone="neutral">Review Required Before Sending</Badge>
+                <Badge tone="neutral">{t('questions.reviewRequiredBadge')}</Badge>
               </div>
-              <p className="text-[12.5px] text-[#66708f] mt-0.5">
-                Speak naturally (e.g., &ldquo;Ask whether they need Google login, guest checkout, and order tracking&rdquo;).
-                Review, edit, remove, and explicitly approve proposed questions below before adding them.
+              <p className="text-[12.5px] text-[#6D6C6B] mt-0.5">
+                {t('questions.voiceStudioHint')}
               </p>
             </div>
           </div>
@@ -185,7 +198,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             detectedLanguage={voiceLang}
             transcriptConfidence={voiceConfidence}
             confidenceReason={voiceConfReason}
-            placeholder="Speak or type what you want to ask the client (English, Hindi, Marathi, or mixed speech)..."
+            placeholder={t('questions.voicePlaceholder')}
             onTranscribeAudio={async ({ audioBase64, mimeType, durationSeconds }) => {
               const res = await extractFreelancerVoiceQuestionsApi(activeBrief.id, {
                 audioBase64,
@@ -237,8 +250,11 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
           {proposedQuestions.length > 0 && (
             <div className="space-y-3 pt-1">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-[13.5px] font-semibold text-[#171b3c]">
-                  Proposed Questions ({proposedQuestions.filter((q) => q.approved).length} of {proposedQuestions.length} approved)
+                <h3 className="text-[13.5px] font-semibold text-[#0C0A08]">
+                  {t('questions.proposedHeading', {
+                    approved: proposedQuestions.filter((q) => q.approved).length,
+                    total: proposedQuestions.length,
+                  })}
                 </h3>
                 <Button
                   type="button"
@@ -259,8 +275,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                         voiceTranscript: voiceOriginal.trim() || voiceTranslation.trim(),
                         questions: approvedItems.map((q) => ({
                           question: q.question.trim(),
-                          whyItMatters: q.whyItMatters.trim() || 'Clarifies scope from freelancer voice note.',
-                          affectedRequirement: q.affectedRequirement.trim() || 'General Scope',
+                          whyItMatters: q.whyItMatters.trim() || 'Clarifies scope from freelancer voice note.', // i18n-ignore -- persisted default
+                          affectedRequirement: q.affectedRequirement.trim() || 'General Scope', // i18n-ignore -- persisted default
                           priority: q.priority,
                           suggestedChoices: q.suggestedChoices,
                           voiceTranscript: voiceOriginal.trim() || voiceTranslation.trim(),
@@ -268,19 +284,19 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                         })),
                       });
                       await refreshBriefs();
-                      showToast(`Added ${approvedItems.length} approved voice questions.`, 'success');
+                      showToast(t('questions.addedVoiceToast', { count: approvedItems.length }), 'success');
                       setProposedQuestions([]);
                       setVoiceOriginal('');
                       setVoiceTranslation('');
                       setShowVoiceStudio(false);
                     } catch (err) {
-                      showToast(err instanceof Error ? err.message : 'Failed to save approved questions.', 'error');
+                      showToast(err instanceof Error ? err.message : t('questions.saveApprovedFailed'), 'error');
                     } finally {
                       setSavingVoiceQuestions(false);
                     }
                   }}
                 >
-                  {savingVoiceQuestions ? 'Saving...' : 'Save Approved Questions'}
+                  {savingVoiceQuestions ? t('common.saving') : t('questions.saveApproved')}
                 </Button>
               </div>
 
@@ -288,12 +304,12 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                 {proposedQuestions.map((pq) => (
                   <div
                     key={pq.id}
-                    className={`rounded-xl border p-3 space-y-2 ${
-                      pq.approved ? 'border-[#7769d8]/45 bg-white/85' : 'border-[#e6e9f7] bg-[#f4f6ff]/60 opacity-70'
+                    className={`rounded-lg border p-3 space-y-2 ${
+                      pq.approved ? 'border-[#1A1919]/45 bg-white' : 'border-[#E5E2DF] bg-[#F4F2F0] opacity-70'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <label className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-[#171b3c] cursor-pointer">
+                      <label className="inline-flex items-center gap-2 text-[12.5px] font-semibold text-[#0C0A08] cursor-pointer">
                         <input
                           type="checkbox"
                           checked={pq.approved}
@@ -304,9 +320,9 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                               )
                             )
                           }
-                          className="accent-[#7769d8]"
+                          className="accent-[#1A1919]"
                         />
-                        <span>Approve for Questionnaire</span>
+                        <span>{t('questions.approveForQuestionnaire')}</span>
                       </label>
                       <div className="flex items-center gap-2">
                         <select
@@ -320,19 +336,19 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                               )
                             )
                           }
-                          className="h-7 px-2 rounded-lg border border-[#d6dbf3] bg-white text-[12px] text-[#171b3c]"
+                          className="h-7 px-2 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08]"
                         >
-                          <option value="high">High priority</option>
-                          <option value="medium">Medium priority</option>
-                          <option value="low">Low priority</option>
+                          <option value="high">{t('questions.priorityHigh')}</option>
+                          <option value="medium">{t('questions.priorityMedium')}</option>
+                          <option value="low">{t('questions.priorityLow')}</option>
                         </select>
                         <button
                           type="button"
                           onClick={() =>
                             setProposedQuestions((prev) => prev.filter((item) => item.id !== pq.id))
                           }
-                          className="p-1 text-[#66708f] hover:text-[#D9534F] cursor-pointer"
-                          title="Remove suggestion"
+                          className="p-1 text-[#6D6C6B] hover:text-[#D9534F] cursor-pointer"
+                          title={t('questions.removeSuggestion')}
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -349,7 +365,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                           )
                         )
                       }
-                      className="w-full h-9 px-3 rounded-xl border border-[#d6dbf3] bg-white text-[13.5px] font-medium text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                      className="w-full h-9 px-3 rounded-lg border border-[#D2CECB] bg-white text-[13.5px] font-medium text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                     />
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                       <input
@@ -364,8 +380,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                             )
                           )
                         }
-                        placeholder="Affected requirement"
-                        className="h-8 px-2.5 rounded-lg border border-[#d6dbf3] bg-white text-[12px] text-[#171b3c]"
+                        placeholder={t('questions.affectedRequirementPlaceholder')}
+                        className="h-8 px-2.5 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08]"
                       />
                       <input
                         type="text"
@@ -385,8 +401,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                             )
                           )
                         }
-                        placeholder="Comma-separated choices"
-                        className="h-8 px-2.5 rounded-lg border border-[#d6dbf3] bg-white text-[12px] text-[#171b3c]"
+                        placeholder={t('questions.choicesPlaceholder')}
+                        className="h-8 px-2.5 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08]"
                       />
                     </div>
                   </div>
@@ -398,47 +414,47 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       )}
 
       {showAdd && (
-        <Card padding="md" className="!border-[#7769d8]/45">
+        <Card padding="md" className="!border-[#1A1919]/45">
           <form onSubmit={handleAddSubmit} className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               <input
                 type="text"
                 value={newTargetReq}
                 onChange={(e) => setNewTargetReq(e.target.value)}
-                placeholder="Affected requirement or area"
-                className="h-9 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                placeholder={t('questions.affectedAreaPlaceholder')}
+                className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
               />
               <select
                 value={newPriority}
                 onChange={(e) => setNewPriority(e.target.value as ImpactLevel)}
-                className="h-9 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
               >
-                <option value="high">High Priority (Blocking)</option>
-                <option value="medium">Medium Priority</option>
-                <option value="low">Low Priority</option>
+                <option value="high">{t('questions.priorityHighBlocking')}</option>
+                <option value="medium">{t('questions.priorityMediumOption')}</option>
+                <option value="low">{t('questions.priorityLowOption')}</option>
               </select>
             </div>
             <input
               type="text"
               value={newQuestion}
               onChange={(e) => setNewQuestion(e.target.value)}
-              placeholder="Write the exact question to ask the client..."
-              className="w-full h-9 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+              placeholder={t('questions.questionPlaceholder')}
+              className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
               required
             />
             <input
               type="text"
               value={newWhy}
               onChange={(e) => setNewWhy(e.target.value)}
-              placeholder="Why this matters for engineering / timeline..."
-              className="w-full h-9 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+              placeholder={t('questions.whyPlaceholder')}
+              className="w-full h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
             />
             <div className="flex justify-end gap-2">
               <Button type="button" variant="ghost" size="sm" onClick={() => setShowAdd(false)}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" variant="primary" size="sm">
-                Add Question
+                {t('questions.addQuestion')}
               </Button>
             </div>
           </form>
@@ -449,18 +465,24 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       <div className="flex flex-wrap items-center gap-2">
         {(
           [
-            { id: 'all', label: `All (${activeBrief.questions.length})` },
+            { id: 'all', label: t('questions.filterAll', { count: activeBrief.questions.length }) },
             {
               id: 'pending',
-              label: `Pending (${activeBrief.questions.filter((q) => q.status === 'pending').length})`,
+              label: t('questions.filterPending', {
+                count: activeBrief.questions.filter((q) => q.status === 'pending').length,
+              }),
             },
             {
               id: 'sent',
-              label: `Sent (${activeBrief.questions.filter((q) => q.status === 'sent').length})`,
+              label: t('questions.filterSent', {
+                count: activeBrief.questions.filter((q) => q.status === 'sent').length,
+              }),
             },
             {
               id: 'answered',
-              label: `Answered (${activeBrief.questions.filter((q) => q.status === 'answered').length})`,
+              label: t('questions.filterAnswered', {
+                count: activeBrief.questions.filter((q) => q.status === 'answered').length,
+              }),
             },
           ] as const
         ).map((tab) => (
@@ -468,10 +490,10 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             key={tab.id}
             type="button"
             onClick={() => setFilter(tab.id)}
-            className={`br-glass-btn px-3 py-1.5 rounded-xl text-[12.5px] font-medium cursor-pointer ${
+            className={`br-glass-btn px-3 py-1.5 rounded-lg text-[12.5px] font-medium cursor-pointer ${
               filter === tab.id
-                ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white shadow-[0_6px_16px_rgba(81,72,169,0.22)]'
-                : 'bg-white/65 border border-white/90 text-[#414b70] hover:bg-white hover:text-[#171b3c] shadow-[0_2px_10px_rgba(76,91,150,0.05)]'
+                ? 'bg-[#1A1919] text-white'
+                : 'bg-white border border-[#E5E2DF] text-[#4B4947] hover:bg-white hover:text-[#0C0A08]'
             }`}
           >
             {tab.label}
@@ -483,8 +505,8 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
       {sortedQuestions.length === 0 ? (
         <EmptyState
           icon={<HelpCircle className="h-5 w-5" />}
-          title="No questions in this view"
-          description="Either all questions have been answered or none match this filter."
+          title={t('questions.emptyTitle')}
+          description={t('questions.emptyDescription')}
         />
       ) : (
         <div className="space-y-4">
@@ -492,7 +514,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
             <Card key={q.id} padding="md" className="space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="h-6 w-6 rounded-lg bg-gradient-to-br from-[#26264f] to-[#5148a9] text-white text-[12px] font-semibold flex items-center justify-center tabular-nums shadow-[0_3px_8px_rgba(81,72,169,0.22)]">
+                  <span className="h-6 w-6 rounded-lg bg-[#1A1919] text-white text-[12px] font-semibold flex items-center justify-center tabular-nums">
                     {idx + 1}
                   </span>
                   <ImpactBadge level={q.priority} />
@@ -506,13 +528,15 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                     }
                     dot
                   >
-                    {q.status.charAt(0).toUpperCase() + q.status.slice(1)}
+                    {QUESTION_STATUS_KEYS[q.status]
+                      ? t(QUESTION_STATUS_KEYS[q.status])
+                      : q.status.charAt(0).toUpperCase() + q.status.slice(1)}
                   </Badge>
-                  <span className="text-[12px] text-[#66708f]">
-                    Impacts: <strong className="text-[#171b3c]">{q.affectedRequirement}</strong>
+                  <span className="text-[12px] text-[#6D6C6B]">
+                    {t('questions.impacts')} <strong className="text-[#0C0A08]">{q.affectedRequirement}</strong>
                   </span>
                   {q.sourceMode === 'voice_approved' && (
-                    <Badge tone="neutral">Voice-Approved</Badge>
+                    <Badge tone="neutral">{t('questions.voiceApproved')}</Badge>
                   )}
                 </div>
 
@@ -523,24 +547,24 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                     leftIcon={<Send className="h-3.5 w-3.5" />}
                     onClick={() => void markQuestionSent(activeBrief.id, q.id)}
                   >
-                    Mark Sent
+                    {t('questions.markSent')}
                   </Button>
                 )}
               </div>
 
-              <h3 className="text-[16px] font-semibold text-[#171b3c] leading-snug">
+              <h3 className="text-[16px] font-semibold text-[#0C0A08] leading-snug">
                 {q.question}
               </h3>
 
-              <p className="text-[13px] text-[#414b70]">
-                <strong className="text-[#171b3c]">Why it matters: </strong>
+              <p className="text-[13px] text-[#4B4947]">
+                <strong className="text-[#0C0A08]">{t('questions.whyItMatters')} </strong>
                 {q.whyItMatters}
               </p>
 
               {q.suggestedChoices.length > 0 && q.status !== 'answered' && (
                 <div className="space-y-1.5">
-                  <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#66708f]">
-                    Suggested Client Choices (click to pre-fill answer)
+                  <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#6D6C6B]">
+                    {t('questions.suggestedChoicesHeading')}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {q.suggestedChoices.map((choice) => (
@@ -550,7 +574,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                         onClick={() =>
                           setAnswerInputs((prev) => ({ ...prev, [q.id]: choice }))
                         }
-                        className="br-glass-btn px-3 py-1.5 rounded-xl bg-white/75 hover:bg-white border border-[#d6dbf3] hover:border-[#8e82e9] text-[12.5px] text-[#171b3c] shadow-[0_2px_8px_rgba(76,91,150,0.05)] cursor-pointer"
+                        className="br-glass-btn px-3 py-1.5 rounded-lg bg-white hover:bg-white border border-[#D2CECB] hover:border-[#1A1919] text-[12.5px] text-[#0C0A08] cursor-pointer"
                       >
                         {choice}
                       </button>
@@ -560,23 +584,23 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
               )}
 
               {q.status === 'answered' && q.confirmedAnswer ? (
-                <div className="rounded-xl bg-[#EAF7F0] border border-[#BCE6CE] px-3.5 py-2.5 flex items-start gap-2 text-[13px] text-[#117A40]">
+                <div className="rounded-lg bg-[#EAF7F0] border border-[#BCE6CE] px-3.5 py-2.5 flex items-start gap-2 text-[13px] text-[#117A40]">
                   <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5" />
                   <div>
-                    <span className="font-semibold">Confirmed Client Answer: </span>
+                    <span className="font-semibold">{t('questions.confirmedAnswer')} </span>
                     {q.confirmedAnswer}
                   </div>
                 </div>
               ) : (
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-[#e6e9f7]">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-2 border-t border-[#E5E2DF]">
                   <input
                     type="text"
                     value={answerInputs[q.id] ?? ''}
                     onChange={(e) =>
                       setAnswerInputs((prev) => ({ ...prev, [q.id]: e.target.value }))
                     }
-                    placeholder="Record client's confirmed answer..."
-                    className="flex-1 h-9 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                    placeholder={t('questions.answerPlaceholder')}
+                    className="flex-1 h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                   />
                   <Button
                     variant="primary"
@@ -587,7 +611,7 @@ function ClientQuestionsInner({ activeBrief }: { activeBrief: ProjectBrief }) {
                       if (val) void answerQuestion(activeBrief.id, q.id, val);
                     }}
                   >
-                    Save Answer
+                    {t('questions.saveAnswer')}
                   </Button>
                 </div>
               )}

@@ -1,13 +1,15 @@
 import uuid
 from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, Response, status
-from sqlalchemy import select
+from sqlalchemy import delete, select, update
 from sqlalchemy.orm import Session
 
 from ..auth_deps import get_current_freelancer, get_owned_brief_or_404
 from ..database import get_db
 from ..exceptions import EntityNotFoundError
 from ..models import (
+    AcceptanceTestRecord,
+    AmbiguityEstimateRecord,
     BriefRecord,
     DecisionRecord,
     EvidenceRecord,
@@ -16,6 +18,7 @@ from ..models import (
     RequirementRecord,
     RiskRecord,
     ScenarioRecord,
+    VagueTermRecord,
 )
 from ..schemas import (
     AnswerQuestionRequest,
@@ -30,7 +33,7 @@ from ..schemas import (
 )
 from ..seed import seed_demo_briefs
 from ..services.evidence_service import find_quote_span
-from ..services.mapper import brief_record_to_schema
+from ..services.mapper import brief_record_to_schema, effective_requirement_codes, next_requirement_code
 from ..services.scoring_service import ScoringService
 
 router = APIRouter(prefix="/api", tags=["briefs"])
@@ -149,6 +152,7 @@ def add_requirement(
             id=req_id,
             brief_id=brief_id,
             position=next_pos,
+            requirement_code=next_requirement_code(effective_requirement_codes(record.requirements), next_pos),
             title=payload.title.strip(),
             explanation=payload.explanation.strip(),
             category=category,
@@ -223,7 +227,12 @@ def update_requirement(
     else:
         req.verification_status = "needs_review" if req.source_evidence else "unverified"
 
-    ev = next((e for e in record.evidence if e.requirement_id == req_id), None)
+    # Only the original-request evidence row is re-derived here; meeting evidence is a separate,
+    # human-reviewed record and must never be overwritten by a requirement edit.
+    ev = next(
+        (e for e in record.evidence if e.requirement_id == req_id and e.evidence_source != "meeting"),
+        None,
+    )
     ev_quote = req.source_evidence or "No direct quote found in original request"
     ev_status = "verified" if found else ("partial" if req.source_evidence else "unverified")
     if ev is not None:
@@ -264,6 +273,15 @@ def delete_requirement(
     for ev in list(record.evidence):
         if ev.requirement_id == req_id:
             record.evidence.remove(ev)
+    # Apply the schema's declared ON DELETE behaviour explicitly: SQLite does not enforce foreign keys here,
+    # so without this the Clarification Tracker, Agreements & Tests and Ambiguity Cost Meter kept showing
+    # rows for a requirement that no longer exists.
+    for clar in list(record.clarifications):
+        if clar.requirement_id == req_id:
+            record.clarifications.remove(clar)
+    db.execute(delete(AcceptanceTestRecord).where(AcceptanceTestRecord.brief_id == brief_id, AcceptanceTestRecord.requirement_id == req_id))
+    db.execute(delete(AmbiguityEstimateRecord).where(AmbiguityEstimateRecord.brief_id == brief_id, AmbiguityEstimateRecord.requirement_id == req_id))
+    db.execute(update(VagueTermRecord).where(VagueTermRecord.brief_id == brief_id, VagueTermRecord.requirement_id == req_id).values(requirement_id=None))
     return _refresh_status_and_timestamp(db, record)
 
 

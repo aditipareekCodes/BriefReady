@@ -13,7 +13,11 @@ import type {
   BlueprintLayoutType,
   BriefMemoryApplication,
   BriefMemoryContextResponse,
+  ChangeRequestAction,
   ChangeRequestItem,
+  ClientChangeRequestItem,
+  ScopeIntegrationScanResult,
+  ScopeRadarSummary,
   ClarityLoopDashboard,
   ClientBlueprintFeedbackItemInput,
   ClientBlueprintPayload,
@@ -61,7 +65,11 @@ import type {
   SessionSummary,
   SupportedLanguage,
   VagueTermItem,
+  VerifyResetOtpResponse,
+  VoiceCapabilities,
 } from '../types/brief';
+
+import { getActiveLanguage, translateErrorCode } from '../i18n';
 
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
 
@@ -76,6 +84,19 @@ export function setOnUnauthorizedHandler(handler: (() => void) | null): void {
   unauthorizedHandler = handler;
 }
 
+/**
+ * Only a 401 that means "the workspace session is gone" may sign the user out locally. Other 401s
+ * (wrong current password, rejected Jira API token, expired Jira authorization) are ordinary,
+ * recoverable errors for the action and must not end a still-valid session.
+ */
+const SESSION_LOSS_CODES = new Set(['authentication_required', 'session_expired', 'account_inactive']);
+
+function isSessionLoss(status: number, data: unknown): boolean {
+  if (status !== 401) return false;
+  const code = (data as { error?: unknown } | null)?.error;
+  return typeof code !== 'string' || !code || SESSION_LOSS_CODES.has(code);
+}
+
 function readCsrfCookie(): string | null {
   if (typeof document === 'undefined') return null;
   const match = document.cookie.match(/(?:^|;\s*)briefready_csrf=([^;]+)/);
@@ -86,6 +107,8 @@ export class ApiError extends Error {
   status: number;
   code: string;
   isNetworkError: boolean;
+  /** Original (English) server message, kept for debugging and as a fallback. */
+  serverMessage = '';
 
   constructor(message: string, status = 0, code = 'api_error', isNetworkError = false) {
     super(message);
@@ -96,7 +119,47 @@ export class ApiError extends Error {
   }
 }
 
-async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+/**
+ * Convert a FastAPI error body into an ApiError.
+ * - BriefReady errors look like {"error": "<code>", "detail": "<English message>"}.
+ * - FastAPI/Pydantic validation errors look like {"detail": [{"loc": [...], "msg": "..."}]}.
+ * When the active language has a translation for the stable error code it is used; otherwise the
+ * server's message is preserved as the fallback so no useful detail is lost.
+ */
+export function buildApiError(status: number, data: unknown): ApiError {
+  const errObj = (data ?? {}) as { detail?: unknown; error?: string };
+  let code = typeof errObj.error === 'string' && errObj.error ? errObj.error : '';
+  let serverMessage = '';
+  if (typeof errObj.detail === 'string') {
+    serverMessage = errObj.detail;
+  } else if (Array.isArray(errObj.detail)) {
+    code = code || 'validation_error';
+    serverMessage = errObj.detail
+      .map((d) => {
+        const item = d as { loc?: unknown[]; msg?: string };
+        const field = Array.isArray(item.loc) ? String(item.loc[item.loc.length - 1] ?? '') : '';
+        return field && item.msg ? `${field}: ${item.msg}` : item.msg ?? '';
+      })
+      .filter(Boolean)
+      .join('; ');
+  }
+  if (!code) {
+    code = status === 429 ? 'rate_limit_exceeded' : 'http_error';
+  }
+  const translated = translateErrorCode(code);
+  const message =
+    translated && (getActiveLanguage() !== 'en' || !serverMessage || code === 'validation_error')
+      ? code === 'validation_error' && serverMessage && getActiveLanguage() === 'en'
+        ? `${translated} (${serverMessage})`
+        : translated
+      : serverMessage || translated || `Request failed with status ${status}`;
+  const err = new ApiError(message, status, code, false);
+  err.serverMessage = serverMessage;
+  return err;
+}
+
+/** Shared JSON request helper (cookies + CSRF + translated errors). Feature API modules reuse it. */
+export async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const url = `${API_BASE}${path}`;
   const method = (init?.method ?? 'GET').toUpperCase();
   const isPublicPortal = path.startsWith('/api/client-portal/');
@@ -128,7 +191,8 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     throw new ApiError(
-      'Unable to reach BriefReady backend server. Make sure FastAPI is running on port 8000.',
+      translateErrorCode('network_error') ??
+        'Unable to reach BriefReady backend server. Make sure FastAPI is running on port 8000.',
       0,
       'network_error',
       true
@@ -147,19 +211,54 @@ async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
   }
 
   if (!response.ok) {
-    if (response.status === 401 && !isPublicPortal && !isAuthBootstrap && unauthorizedHandler) {
+    if (isSessionLoss(response.status, data) && !isPublicPortal && !isAuthBootstrap && unauthorizedHandler) {
       unauthorizedHandler();
     }
-    const errObj = (data ?? {}) as { detail?: string; error?: string };
-    throw new ApiError(
-      errObj.detail || `Request failed with status ${response.status}`,
-      response.status,
-      errObj.error || 'http_error',
-      false
-    );
+    throw buildApiError(response.status, data);
   }
 
   return data as T;
+}
+
+/**
+ * Authenticated multipart upload for freelancer workspace routes (cookie session + CSRF header),
+ * with upload progress and abort support. Feature API modules reuse it.
+ */
+export function apiUpload<T>(
+  path: string,
+  form: FormData,
+  options: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {}
+): Promise<T> {
+  return new Promise<T>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}${path}`);
+    xhr.withCredentials = true;
+    xhr.responseType = 'json';
+    const csrfToken = inMemoryCsrfToken ?? readCsrfCookie();
+    if (csrfToken) xhr.setRequestHeader('X-CSRF-Token', csrfToken);
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && options.onProgress) options.onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(xhr.response as T);
+      } else {
+        if (isSessionLoss(xhr.status, xhr.response) && unauthorizedHandler) unauthorizedHandler();
+        reject(buildApiError(xhr.status, xhr.response));
+      }
+    };
+    xhr.onerror = () =>
+      reject(new ApiError(translateErrorCode('network_error') ?? 'Network error', 0, 'network_error', true));
+    xhr.onabort = () => reject(new ApiError('Upload cancelled', 0, 'aborted', false));
+    if (options.signal) {
+      if (options.signal.aborted) {
+        reject(new ApiError('Upload cancelled', 0, 'aborted', false));
+        return;
+      }
+      options.signal.addEventListener('abort', () => xhr.abort(), { once: true });
+    }
+    xhr.send(form);
+  });
 }
 
 export function fetchBackendHealth(): Promise<BackendHealth> {
@@ -483,6 +582,13 @@ export function forgotPasswordApi(email: string): Promise<ForgotPasswordResponse
   });
 }
 
+export function verifyResetOtpApi(email: string, otp: string): Promise<VerifyResetOtpResponse> {
+  return apiRequest<VerifyResetOtpResponse>('/api/auth/forgot-password/verify-otp', {
+    method: 'POST',
+    body: JSON.stringify({ email, otp }),
+  });
+}
+
 export function resetPasswordApi(payload: {
   token: string;
   newPassword: string;
@@ -732,6 +838,79 @@ export function transcribeClientVoiceAnswerApi(
       body: JSON.stringify(payload),
     }
   );
+}
+
+let voiceCapabilitiesPromise: Promise<VoiceCapabilities> | null = null;
+
+/** What the server can do with voice (cached per page load; cleared on failure so it can be retried). */
+export function fetchVoiceCapabilitiesApi(): Promise<VoiceCapabilities> {
+  if (!voiceCapabilitiesPromise) {
+    voiceCapabilitiesPromise = apiRequest<VoiceCapabilities>('/api/voice/capabilities').catch((err) => {
+      voiceCapabilitiesPromise = null;
+      throw err;
+    });
+  }
+  return voiceCapabilitiesPromise;
+}
+
+/**
+ * Multipart audio-answer upload with progress. The file is sent as-is (no base64 inflation).
+ * Resolves with the transcription result; rejects with an ApiError (codes: audio_unsupported_type,
+ * audio_too_large, audio_too_long, audio_empty, transcription_unavailable, transcription_failed, ...).
+ */
+export function uploadClientVoiceAnswerApi(
+  token: string,
+  payload: {
+    file: Blob;
+    filename: string;
+    accessCode: string;
+    otpCode?: string;
+    questionId: string;
+    questionText?: string;
+    preferredLanguage: SupportedLanguage;
+    durationSeconds?: number;
+    mode?: 'auto' | 'demo' | 'gemini';
+  },
+  options: { onProgress?: (fraction: number) => void; signal?: AbortSignal } = {}
+): Promise<ClientVoiceAnswerResponse> {
+  const form = new FormData();
+  form.append('file', payload.file, payload.filename);
+  form.append('access_code', payload.accessCode);
+  if (payload.otpCode) form.append('otp_code', payload.otpCode);
+  form.append('question_id', payload.questionId);
+  form.append('question_text', payload.questionText ?? '');
+  form.append('preferred_language', payload.preferredLanguage);
+  form.append('mode', payload.mode ?? 'auto');
+  if (payload.durationSeconds && Number.isFinite(payload.durationSeconds)) {
+    form.append('duration_seconds', String(Math.round(payload.durationSeconds * 10) / 10));
+  }
+  return new Promise<ClientVoiceAnswerResponse>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${API_BASE}/api/client-portal/${encodeURIComponent(token)}/voice-answer/upload`);
+    xhr.withCredentials = true;
+    xhr.responseType = 'json';
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable && options.onProgress) options.onProgress(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve(xhr.response as ClientVoiceAnswerResponse);
+      } else {
+        reject(buildApiError(xhr.status, xhr.response));
+      }
+    };
+    xhr.onerror = () =>
+      reject(new ApiError(translateErrorCode('network_error') ?? 'Network error', 0, 'network_error', true));
+    xhr.onabort = () => reject(new ApiError('Upload cancelled', 0, 'aborted', false));
+    if (options.signal) {
+      if (options.signal.aborted) {
+        reject(new ApiError('Upload cancelled', 0, 'aborted', false));
+        return;
+      }
+      options.signal.addEventListener('abort', () => xhr.abort(), { once: true });
+    }
+    xhr.send(form);
+  });
 }
 
 export function evaluateConversationalNextApi(
@@ -1107,7 +1286,15 @@ export function listChangeRequestsApi(briefId: string): Promise<ChangeRequestIte
 
 export function analyzeScopeCreepApi(
   briefId: string,
-  payload: { title: string; requestText: string; hourlyRate?: number; currencyCode?: string; mode?: 'auto' | 'demo' | 'gemini' }
+  payload: {
+    title: string;
+    requestText: string;
+    hourlyRate?: number;
+    currencyCode?: string;
+    mode?: 'auto' | 'demo' | 'gemini';
+    source?: 'manual' | 'client_message' | 'developer_task';
+    sourceRef?: string;
+  }
 ): Promise<ChangeRequestItem> {
   return apiRequest<ChangeRequestItem>(`/api/briefs/${briefId}/scope-creep/analyze`, {
     method: 'POST',
@@ -1124,6 +1311,68 @@ export function decideChangeRequestApi(
     method: 'POST',
     body: JSON.stringify(payload),
   });
+}
+
+export function fetchScopeRadarSummaryApi(briefId: string): Promise<ScopeRadarSummary> {
+  return apiRequest<ScopeRadarSummary>(`/api/briefs/${briefId}/scope-creep/summary`);
+}
+
+export function changeRequestActionApi(
+  briefId: string,
+  changeId: string,
+  payload: {
+    action: ChangeRequestAction;
+    note?: string;
+    estimatedAdditionalHours?: number;
+    deadlineImpact?: string;
+  }
+): Promise<ChangeRequestItem> {
+  return apiRequest<ChangeRequestItem>(`/api/briefs/${briefId}/scope-creep/${changeId}/action`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}
+
+export function scanScopeIntegrationsApi(briefId: string): Promise<ScopeIntegrationScanResult> {
+  return apiRequest<ScopeIntegrationScanResult>(`/api/briefs/${briefId}/scope-creep/scan-integrations`, {
+    method: 'POST',
+  });
+}
+
+export function listClientChangeRequestsApi(
+  token: string,
+  payload: { accessCode: string; otpCode?: string }
+): Promise<ClientChangeRequestItem[]> {
+  return apiRequest<ClientChangeRequestItem[]>(
+    `/api/client-portal/${encodeURIComponent(token)}/change-requests`,
+    { method: 'POST', body: JSON.stringify(payload) }
+  );
+}
+
+export function decideClientChangeRequestApi(
+  token: string,
+  changeId: string,
+  payload: {
+    accessCode: string;
+    otpCode?: string;
+    decision: 'accept' | 'reject' | 'request_clarification';
+    note?: string;
+  }
+): Promise<ClientChangeRequestItem> {
+  return apiRequest<ClientChangeRequestItem>(
+    `/api/client-portal/${encodeURIComponent(token)}/change-requests/${encodeURIComponent(changeId)}/decision`,
+    { method: 'POST', body: JSON.stringify(payload) }
+  );
+}
+
+export function submitClientChangeRequestApi(
+  token: string,
+  payload: { accessCode: string; otpCode?: string; title: string; requestText: string }
+): Promise<ClientChangeRequestItem> {
+  return apiRequest<ClientChangeRequestItem>(
+    `/api/client-portal/${encodeURIComponent(token)}/change-requests/submit`,
+    { method: 'POST', body: JSON.stringify(payload) }
+  );
 }
 
 // --- Phase 4: Meeting Copilot & Jira Integration APIs ---

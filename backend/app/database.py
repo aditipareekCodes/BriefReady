@@ -1,5 +1,5 @@
 from typing import Generator
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from .config import get_settings
 
@@ -26,8 +26,12 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
-def _ensure_sqlite_columns() -> None:
-    """Safely add newly introduced columns on existing SQLite databases."""
+def _ensure_columns() -> None:
+    """
+    Safely add newly introduced columns on existing databases (additive ALTER TABLE ... ADD COLUMN only;
+    never drops, renames or rewrites data). Uses the SQLAlchemy inspector so it works on SQLite and
+    server databases alike.
+    """
     migrations = [
         ("briefs", "freelancer_id", "VARCHAR(80)"),
         ("requirements", "evidence_source", "VARCHAR(32) NOT NULL DEFAULT 'original_request'"),
@@ -64,32 +68,144 @@ def _ensure_sqlite_columns() -> None:
         ("client_invitations", "client_id", "VARCHAR(80)"),
         ("freelancer_profiles", "hourly_rate", "FLOAT NOT NULL DEFAULT 1000.0"),
         ("freelancer_profiles", "currency_code", "VARCHAR(12) NOT NULL DEFAULT 'INR'"),
+        # Scope Creep Radar v2 (additive, nullable or defaulted -> safe for existing rows)
+        ("scope_change_requests", "source", "VARCHAR(32) NOT NULL DEFAULT 'manual'"),
+        ("scope_change_requests", "source_ref", "VARCHAR(240)"),
+        ("scope_change_requests", "dedupe_key", "VARCHAR(160)"),
+        ("scope_change_requests", "related_requirement_codes_json", "JSON"),
+        ("scope_change_requests", "evidence_json", "JSON"),
+        ("scope_change_requests", "clarification_questions_json", "JSON"),
+        ("scope_change_requests", "reference_version_number", "INTEGER"),
+        ("scope_change_requests", "reference_basis", "VARCHAR(40)"),
+        ("scope_change_requests", "estimate_basis", "TEXT"),
+        ("scope_change_requests", "freelancer_response", "TEXT"),
+        ("scope_change_requests", "client_response", "TEXT"),
+        ("scope_change_requests", "revision", "INTEGER NOT NULL DEFAULT 1"),
+        # Round 3: GitHub traceability, scope governance intake, meeting intelligence (additive only)
+        ("github_oauth_connections", "last_validated_at", "VARCHAR(64)"),
+        ("github_oauth_connections", "last_error_code", "VARCHAR(64)"),
+        ("github_repository_mappings", "html_url", "VARCHAR(500)"),
+        ("github_repository_mappings", "is_private", "INTEGER NOT NULL DEFAULT 0"),
+        ("github_repository_mappings", "last_synced_at", "VARCHAR(64)"),
+        ("github_repository_mappings", "last_sync_status", "VARCHAR(32)"),
+        ("github_repository_mappings", "last_sync_error", "TEXT"),
+        ("github_issue_mappings", "github_issue_id", "VARCHAR(40)"),
+        ("github_issue_mappings", "issue_body_excerpt", "TEXT"),
+        ("github_issue_mappings", "issue_labels_json", "JSON NOT NULL DEFAULT '[]'"),
+        ("github_issue_mappings", "issue_assignee", "VARCHAR(160)"),
+        ("github_issue_mappings", "issue_created_at", "VARCHAR(64)"),
+        ("github_issue_mappings", "issue_updated_at", "VARCHAR(64)"),
+        ("github_issue_mappings", "link_source", "VARCHAR(24) NOT NULL DEFAULT 'created'"),
+        ("github_issue_mappings", "mapping_status", "VARCHAR(24) NOT NULL DEFAULT 'active'"),
+        ("github_issue_mappings", "mapped_by", "VARCHAR(200)"),
+        ("github_issue_mappings", "acceptance_status", "VARCHAR(24) NOT NULL DEFAULT 'not_tested'"),
+        ("github_issue_mappings", "acceptance_note", "TEXT"),
+        ("github_issue_mappings", "accepted_by", "VARCHAR(200)"),
+        ("github_issue_mappings", "acceptance_updated_at", "VARCHAR(64)"),
+        ("github_issue_mappings", "last_synced_at", "VARCHAR(64)"),
+        ("github_webhook_events", "action", "VARCHAR(48)"),
+        ("github_webhook_events", "processing_status", "VARCHAR(24) NOT NULL DEFAULT 'processed'"),
+        ("github_webhook_events", "processing_error", "TEXT"),
+        ("scope_change_requests", "priority", "VARCHAR(16) NOT NULL DEFAULT 'medium'"),
+        ("scope_change_requests", "category", "VARCHAR(40) NOT NULL DEFAULT 'feature'"),
+        ("scope_change_requests", "submitted_by_name", "VARCHAR(200)"),
+        ("scope_change_requests", "submitted_by_role", "VARCHAR(24) NOT NULL DEFAULT 'freelancer'"),
+        ("scope_change_requests", "related_requirement_id", "VARCHAR(80)"),
+        ("scope_change_requests", "attachment_name", "VARCHAR(240)"),
+        ("scope_change_requests", "attachment_text", "TEXT"),
+        ("scope_change_requests", "reference_version_id", "VARCHAR(80)"),
+        ("scope_change_requests", "reference_version_hash", "VARCHAR(64)"),
+        ("scope_change_requests", "original_analysis_json", "JSON"),
+        ("scope_change_requests", "impact_json", "JSON"),
+        ("scope_change_requests", "proposal_edited_at", "VARCHAR(64)"),
+        ("scope_change_requests", "estimate_low_hours", "FLOAT"),
+        ("scope_change_requests", "estimate_high_hours", "FLOAT"),
+        ("scope_change_requests", "missing_information_json", "JSON NOT NULL DEFAULT '[]'"),
+        ("scope_change_requests", "source_meeting_item_id", "VARCHAR(80)"),
+        ("meetings", "source_kind", "VARCHAR(24) NOT NULL DEFAULT 'calendar'"),
+        ("meeting_transcripts", "processing_status", "VARCHAR(24) NOT NULL DEFAULT 'ready_for_review'"),
+        ("meeting_transcripts", "language", "VARCHAR(16)"),
+        ("meeting_transcripts", "original_filename", "VARCHAR(240)"),
+        ("meeting_transcripts", "file_mime", "VARCHAR(80)"),
+        ("meeting_transcripts", "file_size_bytes", "INTEGER"),
+        ("meeting_transcripts", "transcription_provider", "VARCHAR(40)"),
+        ("meeting_transcripts", "analysis_provider", "VARCHAR(40)"),
+        ("meeting_transcripts", "has_timestamps", "INTEGER NOT NULL DEFAULT 1"),
+        ("meeting_transcripts", "has_speakers", "INTEGER NOT NULL DEFAULT 0"),
+        ("meeting_transcripts", "error_code", "VARCHAR(64)"),
+        ("meeting_transcripts", "error_message", "TEXT"),
+        ("meeting_transcripts", "attempt_count", "INTEGER NOT NULL DEFAULT 0"),
+        ("meeting_transcripts", "updated_at", "VARCHAR(64)"),
+        ("transcript_segments", "has_timestamp", "INTEGER NOT NULL DEFAULT 1"),
+        ("transcript_segments", "start_seconds", "FLOAT"),
+        ("meeting_suggestions", "segment_id", "VARCHAR(80)"),
+        ("meeting_suggestions", "has_timestamp", "INTEGER NOT NULL DEFAULT 1"),
+        ("meeting_suggestions", "confidence", "VARCHAR(16)"),
+        ("meeting_suggestions", "extraction_reason", "TEXT"),
+        ("meeting_suggestions", "extraction_source", "VARCHAR(16)"),
+        ("meeting_suggestions", "item_owner", "VARCHAR(160)"),
+        ("meeting_suggestions", "due_date_text", "VARCHAR(120)"),
+        ("meeting_suggestions", "priority", "VARCHAR(16)"),
+        ("meeting_suggestions", "requirement_category", "VARCHAR(32)"),
+        ("meeting_suggestions", "confirmation_status", "VARCHAR(24)"),
+        ("meeting_suggestions", "review_note", "TEXT"),
+        ("meeting_suggestions", "reviewed_by", "VARCHAR(200)"),
+        ("meeting_suggestions", "evidence_id", "VARCHAR(80)"),
+        ("meeting_suggestions", "change_request_id", "VARCHAR(80)"),
+        ("meeting_suggestions", "proposed_scenario_id", "VARCHAR(80)"),
+        ("meeting_suggestions", "version", "INTEGER NOT NULL DEFAULT 1"),
+        # Round 3 completion: GitHub rate-limit back-off + scope re-analysis history (nullable / defaulted)
+        ("github_sync_runs", "rate_limit_reset_at", "VARCHAR(64)"),
+        ("scope_change_requests", "analysis_history_json", "JSON NOT NULL DEFAULT '[]'"),
+        # Google Meet transcript import provenance (nullable -> existing rows untouched)
+        ("meeting_transcripts", "external_provider", "VARCHAR(40)"),
+        ("meeting_transcripts", "external_ref", "VARCHAR(255)"),
+        ("meeting_transcripts", "external_parent_ref", "VARCHAR(255)"),
     ]
+    inspector = inspect(engine)
+    existing_tables = set(inspector.get_table_names())
     with engine.begin() as conn:
         for table, column, col_def in migrations:
-            rows = conn.execute(text(f"PRAGMA table_info({table})")).fetchall()
-            existing_cols = {row[1] for row in rows}
-            if rows and column not in existing_cols:
+            if table not in existing_tables:
+                continue
+            existing_cols = {c["name"] for c in inspector.get_columns(table)}
+            if column not in existing_cols:
                 conn.execute(text(f"ALTER TABLE {table} ADD COLUMN {column} {col_def}"))
-        # Safely backfill stable BR-XXX codes for any existing requirements
+        # Safely backfill stable BR-XXX codes for any existing requirements. An uncoded requirement is
+        # displayed as BR-{position+1}, so it keeps that code; only if another requirement of the same brief
+        # already holds it does it get the next free number (never a duplicate, never a renumbering).
         missing_codes = conn.execute(
             text(
                 "SELECT id, brief_id, position FROM requirements WHERE requirement_code IS NULL OR requirement_code = '' ORDER BY brief_id, position"
             )
         ).fetchall()
         if missing_codes:
-            per_brief: dict[str, int] = {}
-            for req_id, brief_id, _pos in missing_codes:
-                idx = per_brief.get(brief_id, 0) + 1
-                per_brief[brief_id] = idx
+            from .services.mapper import next_requirement_code
+
+            taken_by_brief: dict[str, set[str]] = {}
+            for req_id, brief_id, pos in missing_codes:
+                taken = taken_by_brief.get(brief_id)
+                if taken is None:
+                    taken = {
+                        str(row[0]).strip().upper()
+                        for row in conn.execute(
+                            text(
+                                "SELECT requirement_code FROM requirements WHERE brief_id = :bid "
+                                "AND requirement_code IS NOT NULL AND requirement_code != ''"
+                            ),
+                            {"bid": brief_id},
+                        ).fetchall()
+                    }
+                    taken_by_brief[brief_id] = taken
+                code = next_requirement_code(taken, int(pos or 0))
+                taken.add(code)
                 conn.execute(
                     text("UPDATE requirements SET requirement_code = :code WHERE id = :id"),
-                    {"code": f"BR-{idx:03d}", "id": req_id},
+                    {"code": code, "id": req_id},
                 )
 
 
 def init_db() -> None:
     from . import models  # noqa: F401
     Base.metadata.create_all(bind=engine)
-    if engine.dialect.name == "sqlite":
-        _ensure_sqlite_columns()
+    _ensure_columns()

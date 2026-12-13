@@ -786,6 +786,7 @@ class MeetingRecord(Base):
     conference_request_id: Mapped[str | None] = mapped_column(String(120), nullable=True)
     conference_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="scheduled")
+    source_kind: Mapped[str] = mapped_column(String(24), nullable=False, default="calendar")
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(64), nullable=False)
     cancelled_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
@@ -998,6 +999,8 @@ class GitHubConnectionRecord(Base):
     encrypted_access_token: Mapped[str] = mapped_column(Text, nullable=False)
     scopes: Mapped[str] = mapped_column(Text, nullable=False, default="")
     status: Mapped[str] = mapped_column(String(32), nullable=False, default="connected")
+    last_validated_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(64), nullable=False)
 
@@ -1018,6 +1021,11 @@ class GitHubRepositoryMappingRecord(Base):
     full_name: Mapped[str] = mapped_column(String(360), nullable=False)
     default_branch: Mapped[str] = mapped_column(String(100), nullable=False, default="main")
     webhook_configured: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    html_url: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    is_private: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    last_synced_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_sync_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    last_sync_error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(64), nullable=False)
 
@@ -1042,6 +1050,21 @@ class GitHubIssueMappingRecord(Base):
     linked_commits_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     linked_prs_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     potential_out_of_scope: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Round 3: traceability + independent functional acceptance (never derived from merge state).
+    github_issue_id: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    issue_body_excerpt: Mapped[str | None] = mapped_column(Text, nullable=True)
+    issue_labels_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    issue_assignee: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    issue_created_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    issue_updated_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    link_source: Mapped[str] = mapped_column(String(24), nullable=False, default="created")
+    mapping_status: Mapped[str] = mapped_column(String(24), nullable=False, default="active")
+    mapped_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    acceptance_status: Mapped[str] = mapped_column(String(24), nullable=False, default="not_tested")
+    acceptance_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    accepted_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    acceptance_updated_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    last_synced_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(64), nullable=False)
 
@@ -1058,6 +1081,9 @@ class GitHubWebhookEventRecord(Base):
     payload_summary: Mapped[str] = mapped_column(Text, nullable=False)
     signature_verified: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     flagged_out_of_scope: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    action: Mapped[str | None] = mapped_column(String(48), nullable=True)
+    processing_status: Mapped[str] = mapped_column(String(24), nullable=False, default="processed")
+    processing_error: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
 
 
@@ -1161,6 +1187,91 @@ class ChangeRequestRecord(Base):
     resulting_version_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
     updated_at: Mapped[str] = mapped_column(String(64), nullable=False)
+    # --- Scope Creep Radar v2 (added via safe ALTER TABLE ADD COLUMN migrations) ---
+    source: Mapped[str] = mapped_column(String(32), nullable=False, default="manual")
+    source_ref: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    dedupe_key: Mapped[str | None] = mapped_column(String(160), index=True, nullable=True)
+    related_requirement_codes_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    evidence_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    clarification_questions_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    reference_version_number: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    reference_basis: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    estimate_basis: Mapped[str | None] = mapped_column(Text, nullable=True)
+    freelancer_response: Mapped[str | None] = mapped_column(Text, nullable=True)
+    client_response: Mapped[str | None] = mapped_column(Text, nullable=True)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    # Round 3: intake metadata, preserved original analysis, editable impact proposal.
+    priority: Mapped[str] = mapped_column(String(16), nullable=False, default="medium")
+    category: Mapped[str] = mapped_column(String(40), nullable=False, default="feature")
+    submitted_by_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    submitted_by_role: Mapped[str] = mapped_column(String(24), nullable=False, default="freelancer")
+    related_requirement_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    attachment_name: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    attachment_text: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reference_version_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    reference_version_hash: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    original_analysis_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    impact_json: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    proposal_edited_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    estimate_low_hours: Mapped[float | None] = mapped_column(Float, nullable=True)
+    estimate_high_hours: Mapped[float | None] = mapped_column(Float, nullable=True)
+    missing_information_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+    source_meeting_item_id: Mapped[str | None] = mapped_column(String(80), index=True, nullable=True)
+    # Earlier analyses replaced by a re-analysis (e.g. after the client answered a clarification). Append-only.
+    analysis_history_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
+
+    events: Mapped[list["ScopeChangeEventRecord"]] = relationship(
+        back_populates="change_request",
+        cascade="all, delete-orphan",
+        order_by="ScopeChangeEventRecord.created_at",
+    )
+
+
+class ScopeChangeEventRecord(Base):
+    """Append-only decision / version history for a Scope Creep Radar change request."""
+
+    __tablename__ = "scope_change_events"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    change_request_id: Mapped[str] = mapped_column(
+        ForeignKey("scope_change_requests.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    brief_id: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    event_type: Mapped[str] = mapped_column(String(48), nullable=False)
+    actor_role: Mapped[str] = mapped_column(String(24), nullable=False)
+    actor_name: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    from_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    to_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    snapshot_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[str] = mapped_column(String(64), nullable=False)
+
+    change_request: Mapped[ChangeRequestRecord] = relationship(back_populates="events")
+
+
+class EmailOtpChallengeRecord(Base):
+    """
+    One-time email verification codes (password reset + client portal email verification).
+    Codes are never stored in plaintext: only an HMAC-SHA256 of (per-record salt + code) keyed with a
+    server-side pepper is persisted.
+    """
+
+    __tablename__ = "email_otp_challenges"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    purpose: Mapped[str] = mapped_column(String(40), index=True, nullable=False)
+    subject_key: Mapped[str] = mapped_column(String(160), index=True, nullable=False)
+    otp_hash: Mapped[str] = mapped_column(String(128), nullable=False)
+    salt: Mapped[str] = mapped_column(String(64), nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=5)
+    created_at: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[str] = mapped_column(String(64), nullable=False)
+    consumed_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    invalidated_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    delivered: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
 # --- Phase 4: Live Meeting Copilot & Jira Integration Models ---
@@ -1184,6 +1295,24 @@ class MeetingTranscriptRecord(Base):
     consent_note: Mapped[str] = mapped_column(String(300), nullable=False, default="")
     raw_transcript: Mapped[str] = mapped_column(Text, nullable=False)
     summary: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    # Round 3: processing lifecycle + source metadata (audio bytes are never stored).
+    processing_status: Mapped[str] = mapped_column(String(24), nullable=False, default="ready_for_review")
+    language: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    original_filename: Mapped[str | None] = mapped_column(String(240), nullable=True)
+    file_mime: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    file_size_bytes: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    transcription_provider: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    analysis_provider: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    has_timestamps: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    has_speakers: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    updated_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Provenance of transcripts imported from an external provider (e.g. Google Meet REST API). NULL otherwise.
+    external_provider: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    external_ref: Mapped[str | None] = mapped_column(String(255), index=True, nullable=True)
+    external_parent_ref: Mapped[str | None] = mapped_column(String(255), nullable=True)
     clarified_question_ids_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     unresolved_question_ids_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
     new_questions_json: Mapped[list] = mapped_column(JSON, nullable=False, default=list)
@@ -1209,6 +1338,9 @@ class TranscriptSegmentRecord(Base):
     position: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     timestamp_label: Mapped[str] = mapped_column(String(32), nullable=False, default="00:00")
     speaker: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    # False when the source transcript had no timestamp for this line (timestamp_label is then empty).
+    has_timestamp: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    start_seconds: Mapped[float | None] = mapped_column(Float, nullable=True)
     text: Mapped[str] = mapped_column(Text, nullable=False)
 
     transcript: Mapped[MeetingTranscriptRecord] = relationship(back_populates="segments")
@@ -1237,6 +1369,23 @@ class MeetingSuggestionRecord(Base):
     review_status: Mapped[str] = mapped_column(String(32), nullable=False, default="pending")
     edited_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
     reviewed_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    # Round 3: structured extraction + evidence + human review trail.
+    segment_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    has_timestamp: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    confidence: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    extraction_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    extraction_source: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    item_owner: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    due_date_text: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    priority: Mapped[str | None] = mapped_column(String(16), nullable=True)
+    requirement_category: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    confirmation_status: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    review_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reviewed_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    evidence_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    change_request_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    proposed_scenario_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
 
     transcript: Mapped[MeetingTranscriptRecord] = relationship(back_populates="suggestions")
 
@@ -1327,5 +1476,104 @@ class JiraWebhookEventRecord(Base):
     issue_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
     summary: Mapped[str] = mapped_column(Text, nullable=False)
     flagged_out_of_scope: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    created_at: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+# ─────────────────────────── Round 3: GitHub traceability ───────────────────────────
+
+
+class GitHubWorkItemLinkRecord(Base):
+    """A pull request or commit associated with an approved requirement (one row per relationship)."""
+
+    __tablename__ = "github_work_links"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    brief_id: Mapped[str] = mapped_column(
+        ForeignKey("briefs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    requirement_id: Mapped[str | None] = mapped_column(String(80), index=True, nullable=True)
+    requirement_code: Mapped[str | None] = mapped_column(String(24), nullable=True)
+    repo_full_name: Mapped[str] = mapped_column(String(360), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)  # pull_request | commit
+    external_id: Mapped[str] = mapped_column(String(80), nullable=False)  # PR number or commit SHA
+    title: Mapped[str] = mapped_column(String(400), nullable=False, default="")
+    url: Mapped[str] = mapped_column(String(500), nullable=False, default="")
+    state: Mapped[str] = mapped_column(String(24), nullable=False, default="open")
+    is_draft: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    merged: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    merged_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    review_state: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    author: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    head_branch: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    link_source: Mapped[str] = mapped_column(String(24), nullable=False, default="reference")
+    link_status: Mapped[str] = mapped_column(String(24), nullable=False, default="linked")
+    linked_by: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    source_updated_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    created_at: Mapped[str] = mapped_column(String(64), nullable=False)
+    updated_at: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class GitHubTraceEventRecord(Base):
+    """Append-only history of mapping, development-status and acceptance-status changes."""
+
+    __tablename__ = "github_trace_events"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    brief_id: Mapped[str] = mapped_column(
+        ForeignKey("briefs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    requirement_id: Mapped[str | None] = mapped_column(String(80), index=True, nullable=True)
+    mapping_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    event_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    from_value: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    to_value: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    actor: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class GitHubSyncRunRecord(Base):
+    __tablename__ = "github_sync_runs"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    brief_id: Mapped[str] = mapped_column(
+        ForeignKey("briefs.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    repo_full_name: Mapped[str] = mapped_column(String(360), nullable=False)
+    trigger: Mapped[str] = mapped_column(String(16), nullable=False, default="manual")
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="running")
+    issues_seen: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    pulls_seen: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    commits_seen: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    links_created: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    rate_limit_remaining: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    rate_limit_reset_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_code: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
+    started_at: Mapped[str] = mapped_column(String(64), nullable=False)
+    finished_at: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
+# ─────────────────────────── Round 3: meeting review trail ───────────────────────────
+
+
+class MeetingItemEventRecord(Base):
+    """Version history for an extracted meeting item: every edit/review action, with before/after."""
+
+    __tablename__ = "meeting_item_events"
+
+    id: Mapped[str] = mapped_column(String(80), primary_key=True)
+    suggestion_id: Mapped[str] = mapped_column(
+        ForeignKey("meeting_suggestions.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    brief_id: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    action: Mapped[str] = mapped_column(String(40), nullable=False)
+    actor: Mapped[str | None] = mapped_column(String(200), nullable=True)
+    from_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    to_status: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    before_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    after_json: Mapped[dict] = mapped_column(JSON, nullable=False, default=dict)
+    note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    version: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     created_at: Mapped[str] = mapped_column(String(64), nullable=False)
 

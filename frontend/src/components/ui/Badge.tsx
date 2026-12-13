@@ -10,21 +10,21 @@ interface BadgeProps {
 }
 
 const TONE_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'bg-[#eef1ff]/90 text-[#303653] border-[#d5dbf2]',
+  neutral: 'bg-[#EEECE8] text-[#0C0A08] border-[#D2CECB]',
   success: 'bg-[#EAF7F0] text-[#117A40] border-[#BCE6CE]',
   warning: 'bg-[#FDF5E8] text-[#9E6814] border-[#F4D9AC]',
   error: 'bg-[#FBEEED] text-[#A83834] border-[#F2C6C4]',
-  dark: 'bg-[#20254b] text-white border-[#3c427a]',
-  lime: 'bg-[#ece9ff] text-[#5148a9] border-[#cfc8fb]',
+  dark: 'bg-[#1A1919] text-white border-[#1A1919]',
+  lime: 'bg-[#E4F222] text-[#0C0A08] border-[#D4E21A]',
 };
 
 const DOT_CLASSES: Record<BadgeTone, string> = {
-  neutral: 'bg-[#66708f]',
+  neutral: 'bg-[#6D6C6B]',
   success: 'bg-[#18A957]',
   warning: 'bg-[#E6A23C]',
   error: 'bg-[#D9534F]',
-  dark: 'bg-[#a9a2f0]',
-  lime: 'bg-[#7769d8]',
+  dark: 'bg-[#E4F222]',
+  lime: 'bg-[#0C0A08]',
 };
 
 export function Badge({ tone = 'neutral', dot = false, children, className = '' }: BadgeProps) {

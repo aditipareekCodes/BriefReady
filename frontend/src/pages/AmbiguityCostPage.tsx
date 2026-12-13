@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import {
   Bar,
   BarChart,
@@ -24,12 +24,26 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { HelpTip } from '../components/ui/HelpTip';
 import { MetricCard } from '../components/ui/MetricCard';
 import { useBriefStore } from '../hooks/briefContext';
+import { useI18n } from '../i18n';
 import { getAmbiguityApi, recalculateAmbiguityApi } from '../services/api';
 import type { AmbiguityDashboard } from '../types/brief';
 import { formatShortDate } from '../utils/scoring';
 
+/** Render a translated sentence with a React node substituted for one `{token}` placeholder. */
+function withNode(template: string, token: string, node: ReactNode): ReactNode {
+  const [before, after = ''] = template.split(`{${token}}`);
+  return (
+    <>
+      {before}
+      {node}
+      {after}
+    </>
+  );
+}
+
 export function AmbiguityCostPage() {
   const { activeBrief, showToast } = useBriefStore();
+  const { t, tx } = useI18n();
   const [dashboard, setDashboard] = useState<AmbiguityDashboard | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -47,11 +61,11 @@ export function AmbiguityCostPage() {
       setHourlyRate(String(data.hourlyRate));
       setCurrencyCode(data.currencyCode);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to load Ambiguity Cost Meter.', 'error');
+      showToast(err instanceof Error ? err.message : t('ambiguity.loadError'), 'error');
     } finally {
       setLoading(false);
     }
-  }, [briefId, showToast]);
+  }, [briefId, showToast, t]);
 
   useEffect(() => {
     void loadData();
@@ -68,9 +82,9 @@ export function AmbiguityCostPage() {
         mode,
       });
       setDashboard(data);
-      showToast('Ambiguity cost exposure recalculated.', 'success');
+      showToast(t('ambiguity.recalcSuccess'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Recalculation failed.', 'error');
+      showToast(err instanceof Error ? err.message : t('ambiguity.recalcError'), 'error');
     } finally {
       setBusy(false);
     }
@@ -80,8 +94,8 @@ export function AmbiguityCostPage() {
     return (
       <EmptyState
         icon={<DollarSign className="h-6 w-6" />}
-        title="No active project selected"
-        description="Select a project to quantify ambiguity-related engineering hours and cost exposure."
+        title={t('common.noActiveProject')}
+        description={t('ambiguity.emptyDescription')}
       />
     );
   }
@@ -107,15 +121,18 @@ export function AmbiguityCostPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-semibold text-[#171b3c]">Ambiguity Cost Meter</h1>
+            <h1 className="text-[26px] font-semibold text-[#0C0A08]">{t('ambiguity.title')}</h1>
             <HelpTip
-              term="Ambiguity Risk Exposure"
-              explanation="Converts unresolved or unclear requirements into illustrative best/worst engineering hours × your configured hourly rate. Shows why clarifying gaps saves rework—distinct from confirmed budget or actual spend."
+              term={t('ambiguity.helpTerm')}
+              explanation={t('ambiguity.helpExplanation')}
             />
           </div>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Quantify cost uncertainty caused by open requirements on{' '}
-            <strong className="text-[#171b3c]">{activeBrief.name}</strong>.
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {withNode(
+              t('ambiguity.subtitle'),
+              'project',
+              <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            )}
           </p>
         </div>
 
@@ -125,14 +142,14 @@ export function AmbiguityCostPage() {
             min={1}
             value={hourlyRate}
             onChange={(e) => setHourlyRate(e.target.value)}
-            aria-label="Hourly Rate"
-            className="w-28 px-3 py-1.5 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
+            aria-label={t('ambiguity.hourlyRateLabel')}
+            className="w-28 px-3 py-1.5 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
           />
           <select
             value={currencyCode}
             onChange={(e) => setCurrencyCode(e.target.value)}
-            aria-label="Currency"
-            className="px-2.5 py-1.5 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
+            aria-label={t('ambiguity.currencyLabel')}
+            className="px-2.5 py-1.5 rounded-lg border border-[#E5E2DF] bg-white text-[13px] text-[#0C0A08]"
           >
             <option value="INR">INR (₹)</option>
             <option value="USD">USD ($)</option>
@@ -146,69 +163,72 @@ export function AmbiguityCostPage() {
             leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />}
             onClick={() => void handleRecalculate('auto')}
           >
-            {busy ? 'Calculating...' : 'Recalculate Exposure'}
+            {busy ? t('ambiguity.calculating') : t('ambiguity.recalculate')}
           </Button>
         </div>
       </div>
 
       {loading || !dashboard ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Calculating ambiguity cost range...</span>
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+          <span>{t('ambiguity.loading')}</span>
         </Card>
       ) : (
         <>
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <MetricCard
-              label="Unresolved Requirements"
+              label={t('ambiguity.unresolvedRequirements')}
               value={dashboard.totalUnresolved}
-              subtitle="Remaining uncertain scope items"
-              icon={<TrendingDown className="h-4 w-4 text-[#7769d8]" />}
+              subtitle={t('ambiguity.unresolvedSubtitle')}
+              icon={<TrendingDown className="h-4 w-4 text-[#0C0A08]" />}
             />
             <MetricCard
-              label="Ambiguity Effort Range"
-              value={`${dashboard.totalMinHours}–${dashboard.totalMaxHours} hrs`}
-              subtitle="Illustrative best to worst case"
-              icon={<Clock className="h-4 w-4 text-[#7769d8]" />}
+              label={t('ambiguity.effortRange')}
+              value={t('ambiguity.hoursRange', {
+                min: dashboard.totalMinHours,
+                max: dashboard.totalMaxHours,
+              })}
+              subtitle={t('ambiguity.effortSubtitle')}
+              icon={<Clock className="h-4 w-4 text-[#0C0A08]" />}
             />
             <MetricCard
-              label="Estimated Cost Exposure"
+              label={t('ambiguity.costExposure')}
               value={`${sym}${dashboard.totalMinCost.toLocaleString()} – ${sym}${dashboard.totalMaxCost.toLocaleString()}`}
-              subtitle={`At ${sym}${dashboard.hourlyRate.toLocaleString()}/hr`}
-              icon={<DollarSign className="h-4 w-4 text-[#7769d8]" />}
+              subtitle={t('ambiguity.atRate', { rate: `${sym}${dashboard.hourlyRate.toLocaleString()}` })}
+              icon={<DollarSign className="h-4 w-4 text-[#0C0A08]" />}
             />
             <MetricCard
-              label="Confirmed Project Budget"
-              value={dashboard.confirmedBudget || 'Unstated'}
-              subtitle="Separate from risk exposure"
-              icon={<Info className="h-4 w-4 text-[#7769d8]" />}
+              label={t('ambiguity.confirmedBudget')}
+              value={dashboard.confirmedBudget || t('ambiguity.unstated')}
+              subtitle={t('ambiguity.budgetSubtitle')}
+              icon={<Info className="h-4 w-4 text-[#0C0A08]" />}
             />
           </div>
 
-          <Card padding="sm" className="bg-[#f7f8fd]/80 border-[#dde2f5] text-[12px] text-[#4c5577] flex items-start gap-2">
-            <Info className="h-4 w-4 text-[#7769d8] shrink-0 mt-0.5" />
+          <Card padding="sm" className="bg-[#FAF9F7] border-[#D2CECB] text-[12px] text-[#4B4947] flex items-start gap-2">
+            <Info className="h-4 w-4 text-[#0C0A08] shrink-0 mt-0.5" />
             <span>{dashboard.assumptionsNote}</span>
           </Card>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <Card padding="md" className="lg:col-span-7 space-y-3">
-              <h2 className="text-[15px] font-semibold text-[#171b3c]">
-                Cost Exposure by Requirement ({dashboard.currencyCode})
+              <h2 className="text-[15px] font-semibold text-[#0C0A08]">
+                {t('ambiguity.chartTitle', { currency: dashboard.currencyCode })}
               </h2>
               {chartData.length === 0 ? (
-                <p className="text-[13px] text-[#66708f] py-8 text-center">
-                  All tracked requirements are clarified—zero remaining ambiguity cost exposure.
+                <p className="text-[13px] text-[#6D6C6B] py-8 text-center">
+                  {t('ambiguity.allClarified')}
                 </p>
               ) : (
                 <div className="h-64 w-full">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={chartData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e6e9f7" />
-                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#66708f' }} />
-                      <YAxis tick={{ fontSize: 11, fill: '#66708f' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#EEECE8" />
+                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#6D6C6B' }} />
+                      <YAxis tick={{ fontSize: 11, fill: '#6D6C6B' }} />
                       <Tooltip />
-                      <Bar dataKey="minCost" name="Best Case Exposure" fill="#9b92f0" radius={[6, 6, 0, 0]} />
-                      <Bar dataKey="maxCost" name="Worst Case Exposure" fill="#26264f" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="minCost" name={t('ambiguity.bestCase')} fill="#9b92f0" radius={[6, 6, 0, 0]} />
+                      <Bar dataKey="maxCost" name={t('ambiguity.worstCase')} fill="#1A1919" radius={[6, 6, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -216,27 +236,30 @@ export function AmbiguityCostPage() {
             </Card>
 
             <Card padding="md" className="lg:col-span-5 space-y-3">
-              <h2 className="text-[15px] font-semibold text-[#171b3c] flex items-center gap-2">
-                <History className="h-4 w-4 text-[#7769d8]" />
-                Estimate History (Before &amp; After Clarifications)
+              <h2 className="text-[15px] font-semibold text-[#0C0A08] flex items-center gap-2">
+                <History className="h-4 w-4 text-[#0C0A08]" />
+                {t('ambiguity.historyTitle')}
               </h2>
               <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
                 {dashboard.history.map((snap) => (
                   <div
                     key={snap.id}
-                    className="rounded-xl border border-[#e6e9f7] bg-white/75 px-3 py-2 text-[12px] flex items-center justify-between gap-2"
+                    className="rounded-lg border border-[#E5E2DF] bg-white px-3 py-2 text-[12px] flex items-center justify-between gap-2"
                   >
                     <div>
-                      <p className="font-medium text-[#171b3c]">
+                      <p className="font-medium text-[#0C0A08]">
                         {sym}
                         {snap.totalMinCost.toLocaleString()} – {sym}
                         {snap.totalMaxCost.toLocaleString()}
                       </p>
-                      <p className="text-[11px] text-[#727b99]">
-                        {snap.triggerReason} • {snap.totalUnresolved} unresolved
+                      <p className="text-[11px] text-[#6D6C6B]">
+                        {t('ambiguity.historyUnresolved', {
+                          reason: tx(`ambiguity.trigger_${snap.triggerReason}`, snap.triggerReason),
+                          count: snap.totalUnresolved,
+                        })}
                       </p>
                     </div>
-                    <span className="text-[11px] text-[#66708f] whitespace-nowrap">
+                    <span className="text-[11px] text-[#6D6C6B] whitespace-nowrap">
                       {formatShortDate(snap.createdAt)}
                     </span>
                   </div>
@@ -246,33 +269,38 @@ export function AmbiguityCostPage() {
           </div>
 
           <div className="space-y-3">
-            <h2 className="text-[16px] font-semibold text-[#171b3c]">
-              Per-Requirement Cost Exposure Breakdown
+            <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+              {t('ambiguity.breakdownTitle')}
             </h2>
             {dashboard.estimates.map((item) => (
               <Card key={item.id} padding="md" className="space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="px-2 py-0.5 rounded-md bg-[#eef0fc] text-[#5148a9] text-[11px] font-semibold">
+                    <span className="px-2 py-0.5 rounded-md bg-[#F4F2F0] text-[#0C0A08] text-[11px] font-semibold">
                       {item.requirementCode}
                     </span>
-                    <h3 className="text-[14px] font-semibold text-[#171b3c]">
+                    <h3 className="text-[14px] font-semibold text-[#0C0A08]">
                       {item.requirementTitle}
                     </h3>
                   </div>
                   <div className="flex items-center gap-2">
                     <Badge tone={item.resolvedUncertainty ? 'success' : item.uncertaintyLevel === 'high' ? 'error' : 'warning'}>
                       {item.resolvedUncertainty
-                        ? 'Clarified'
-                        : `${item.bestCaseHours}–${item.worstCaseHours} hrs (${sym}${item.minCost.toLocaleString()}–${sym}${item.maxCost.toLocaleString()})`}
+                        ? t('ambiguity.clarified')
+                        : t('ambiguity.estimateBadge', {
+                            min: item.bestCaseHours,
+                            max: item.worstCaseHours,
+                            minCost: `${sym}${item.minCost.toLocaleString()}`,
+                            maxCost: `${sym}${item.maxCost.toLocaleString()}`,
+                          })}
                     </Badge>
                   </div>
                 </div>
-                <p className="text-[12.5px] text-[#3c4568]">
-                  <strong>Missing detail:</strong> {item.missingInformation}
+                <p className="text-[12.5px] text-[#4B4947]">
+                  <strong>{t('ambiguity.missingDetail')}</strong> {item.missingInformation}
                 </p>
-                <p className="text-[12px] text-[#66708f]">
-                  <strong>Why it affects effort:</strong> {item.whyItAffectsDev}
+                <p className="text-[12px] text-[#6D6C6B]">
+                  <strong>{t('ambiguity.whyAffects')}</strong> {item.whyItAffectsDev}
                 </p>
               </Card>
             ))}

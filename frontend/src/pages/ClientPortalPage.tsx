@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   ExternalLink,
   KeyRound,
-  Languages,
   Loader2,
   Lock,
   MailCheck,
@@ -25,7 +24,9 @@ import { Badge } from '../components/ui/Badge';
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
-import { PORTAL_STRINGS, SUPPORTED_LANGUAGE_OPTIONS } from '../i18n/portalStrings';
+import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
+import { ClientChangeRequestsPanel } from '../components/portal/ClientChangeRequestsPanel';
+import { useI18n, type TranslationKey } from '../i18n';
 import {
   evaluateConversationalNextApi,
   fetchClientPortalBlueprintApi,
@@ -35,9 +36,11 @@ import {
   saveClientPortalDraftApi,
   submitClientPortalApi,
   transcribeClientVoiceAnswerApi,
+  uploadClientVoiceAnswerApi,
   verifyClientPortalApi,
 } from '../services/api';
 import type {
+  BlueprintFeedbackAction,
   BudgetFlexibility,
   BudgetPreference,
   ClientBlueprintFeedbackItemInput,
@@ -49,36 +52,96 @@ import type {
   ConversationalNextResponse,
   FeaturePriorityChoice,
   PhasingWillingness,
-  SupportedLanguage,
+  QuestionnaireCategory,
 } from '../types/brief';
 
-const PRIORITY_OPTIONS: Array<{ value: FeaturePriorityChoice; label: string; hint: string }> = [
-  { value: 'must_have', label: 'Essential', hint: 'Needed for main launch' },
-  { value: 'should_have', label: 'Important', hint: 'Include if budget allows' },
-  { value: 'could_have', label: 'Nice to Have', hint: 'Optional for later' },
-  { value: 'not_needed', label: 'Not Needed', hint: 'Skip this' },
-  { value: 'need_more_info', label: 'Need More Info', hint: 'Let’s discuss' },
+const PRIORITY_OPTIONS: Array<{
+  value: FeaturePriorityChoice;
+  labelKey: TranslationKey;
+  hintKey: TranslationKey;
+}> = [
+  { value: 'must_have', labelKey: 'portal.priorityMustHave', hintKey: 'portal.priorityMustHaveHint' },
+  { value: 'should_have', labelKey: 'portal.priorityShouldHave', hintKey: 'portal.priorityShouldHaveHint' },
+  { value: 'could_have', labelKey: 'portal.priorityCouldHave', hintKey: 'portal.priorityCouldHaveHint' },
+  { value: 'not_needed', labelKey: 'portal.priorityNotNeeded', hintKey: 'portal.priorityNotNeededHint' },
+  { value: 'need_more_info', labelKey: 'portal.priorityNeedMoreInfo', hintKey: 'portal.priorityNeedMoreInfoHint' },
 ];
 
-const BUDGET_RANGES = [
-  'Under $10,000',
-  '$10,000 - $20,000',
-  '$20,000 - $35,000',
-  '$35,000 - $60,000',
-  '$60,000+',
-  'Not sure yet',
+// `value` is what gets stored/sent to the backend (unchanged, English); `labelKey` is the displayed text.
+// Pure currency ranges have no words, so they are displayed as-is.
+const BUDGET_RANGES: Array<{ value: string; labelKey?: TranslationKey }> = [
+  { value: 'Under $10,000', labelKey: 'portal.budgetUnder10k' },
+  { value: '$10,000 - $20,000' },
+  { value: '$20,000 - $35,000' },
+  { value: '$35,000 - $60,000' },
+  { value: '$60,000+' },
+  { value: 'Not sure yet', labelKey: 'portal.notSureYet' },
 ];
 
-const TIMELINE_OPTIONS = [
-  '2-4 weeks (Urgent MVP)',
-  '1-2 months',
-  '2-3 months',
-  '3-6 months',
-  'Flexible / Not sure yet',
+const TIMELINE_OPTIONS: Array<{ value: string; labelKey: TranslationKey }> = [
+  { value: '2-4 weeks (Urgent MVP)', labelKey: 'portal.timeline2to4Weeks' },
+  { value: '1-2 months', labelKey: 'portal.timeline1to2Months' },
+  { value: '2-3 months', labelKey: 'portal.timeline2to3Months' },
+  { value: '3-6 months', labelKey: 'portal.timeline3to6Months' },
+  { value: 'Flexible / Not sure yet', labelKey: 'portal.timelineFlexible' },
 ];
+
+const CATEGORY_LABEL_KEYS: Record<QuestionnaireCategory, TranslationKey> = {
+  objectives: 'portal.categoryObjectives',
+  design: 'portal.categoryDesign',
+  functionality: 'portal.categoryFunctionality',
+  authentication: 'portal.categoryAuthentication',
+  payments: 'portal.categoryPayments',
+  integrations: 'portal.categoryIntegrations',
+  delivery: 'portal.categoryDelivery',
+  content: 'portal.categoryContent',
+  budget: 'portal.categoryBudget',
+  project_specific: 'portal.categoryProjectSpecific',
+};
+
+const FEEDBACK_ACTION_LABEL_KEYS: Record<BlueprintFeedbackAction, TranslationKey> = {
+  confirm: 'portal.actionConfirm',
+  modify: 'portal.actionModify',
+  reject: 'portal.actionReject',
+  remove_element: 'portal.actionRemoveElement',
+  request_new_screen: 'portal.actionRequestNewScreen',
+  request_new_element: 'portal.actionRequestNewElement',
+};
+
+/** Renders a translated template, replacing `{placeholder}` with a React node (e.g. a bold name). */
+function renderWithNode(template: string, placeholder: string, node: React.ReactNode): React.ReactNode {
+  const marker = `{${placeholder}}`;
+  const idx = template.indexOf(marker);
+  if (idx < 0) return template;
+  return (
+    <>
+      {template.slice(0, idx)}
+      {node}
+      {template.slice(idx + marker.length)}
+    </>
+  );
+}
 
 export function ClientPortalPage() {
   const { token = '' } = useParams<{ token: string }>();
+  const { t, language, suggestLanguage, formatDate } = useI18n();
+
+  const categoryLabel = (category: string) => {
+    const key = CATEGORY_LABEL_KEYS[category as QuestionnaireCategory];
+    return key ? t(key) : category.replace('_', ' ');
+  };
+  const feedbackActionLabel = (action: string) => {
+    const key = FEEDBACK_ACTION_LABEL_KEYS[action as BlueprintFeedbackAction];
+    return key ? t(key) : action.replace('_', ' ');
+  };
+  const budgetRangeLabel = (value: string) => {
+    const key = BUDGET_RANGES.find((r) => r.value === value)?.labelKey;
+    return key ? t(key) : value;
+  };
+  const timelineLabel = (value: string) => {
+    const key = TIMELINE_OPTIONS.find((o) => o.value === value)?.labelKey;
+    return key ? t(key) : value;
+  };
 
   const [meta, setMeta] = useState<ClientPortalMetadata | null>(null);
   const [loadingMeta, setLoadingMeta] = useState(true);
@@ -87,8 +150,16 @@ export function ClientPortalPage() {
   // Verification gate state
   const [accessCode, setAccessCode] = useState('');
   const [otpCode, setOtpCode] = useState('');
-  const [otpNotice, setOtpNotice] = useState<string | null>(null);
+  // Result of the last "send code" request (rendered from translations so it follows language switches).
+  const [otpStatus, setOtpStatus] = useState<{
+    kind: 'sent' | 'simulated' | 'throttled' | 'not_sent';
+    maskedEmail: string | null;
+    expiresInMinutes: number;
+  } | null>(null);
   const [simulatedOtp, setSimulatedOtp] = useState<string | null>(null);
+  const [requestingOtp, setRequestingOtp] = useState(false);
+  const [otpResendAt, setOtpResendAt] = useState<number | null>(null);
+  const [otpNow, setOtpNow] = useState(() => Date.now());
   const [verifying, setVerifying] = useState(false);
   const [verifyError, setVerifyError] = useState<string | null>(null);
 
@@ -98,8 +169,7 @@ export function ClientPortalPage() {
   const [blueprintFeedback, setBlueprintFeedback] = useState<ClientBlueprintFeedbackItemInput[]>([]);
   const [step, setStep] = useState<1 | 2 | 3 | 4 | 5>(1);
 
-  // Answers state
-  const [preferredLanguage, setPreferredLanguage] = useState<SupportedLanguage>('en');
+  // Answers state (the answer language is the global UI language from useI18n())
   const [conversationalMode, setConversationalMode] = useState(false);
   const [convIndex, setConvIndex] = useState(0);
   const [convChecking, setConvChecking] = useState(false);
@@ -129,7 +199,10 @@ export function ClientPortalPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
-  const [draftSavedMsg, setDraftSavedMsg] = useState<string | null>(null);
+  // Stored as counts (not a sentence) so the confirmation follows language switches.
+  const [draftSaved, setDraftSaved] = useState<{ answered: number; reviews: number | null } | null>(
+    null
+  );
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedResult, setSubmittedResult] = useState<ClientPortalSubmitResponse | null>(null);
 
@@ -143,11 +216,7 @@ export function ClientPortalPage() {
         if (active) setMeta(m);
       } catch (err) {
         if (active) {
-          setFatalError(
-            err instanceof Error
-              ? err.message
-              : 'This project invitation link is invalid or unavailable.'
-          );
+          setFatalError(err instanceof Error ? err.message : t('portal.invitationInvalid'));
         }
       } finally {
         if (active) setLoadingMeta(false);
@@ -156,18 +225,61 @@ export function ClientPortalPage() {
     return () => {
       active = false;
     };
+    // `t` is intentionally omitted: switching language must not refetch the invitation.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [token]);
 
+  // Live countdown for the "resend code" button.
+  const otpResendRemaining = otpResendAt ? Math.max(0, Math.ceil((otpResendAt - otpNow) / 1000)) : 0;
+  useEffect(() => {
+    if (!otpResendAt) return;
+    const timer = window.setInterval(() => {
+      const now = Date.now();
+      setOtpNow(now);
+      if (now >= otpResendAt) {
+        setOtpResendAt(null);
+        window.clearInterval(timer);
+      }
+    }, 1000);
+    return () => window.clearInterval(timer);
+  }, [otpResendAt]);
+
   const handleRequestOtp = async () => {
+    if (requestingOtp || otpResendRemaining > 0) return;
     setVerifyError(null);
+    setRequestingOtp(true);
     try {
       const res = await requestPortalOtpApi(token);
-      setOtpNotice(res.message);
-      if (res.simulatedOtpPreview) {
-        setSimulatedOtp(res.simulatedOtpPreview);
+      const maskedEmail = res.maskedEmail ?? meta?.maskedEmail ?? null;
+      const expiresInMinutes = Math.max(1, Math.ceil((res.otpExpiresInSeconds || 600) / 60));
+      if (res.sent) {
+        setOtpStatus({
+          kind: res.deliveryMode === 'simulated' ? 'simulated' : 'sent',
+          maskedEmail,
+          expiresInMinutes,
+        });
+      } else {
+        setOtpStatus({
+          kind: res.resendAvailableInSeconds > 0 ? 'throttled' : 'not_sent',
+          maskedEmail,
+          expiresInMinutes,
+        });
+      }
+      // The preview is development-only and never shown for real email delivery.
+      setSimulatedOtp(
+        res.deliveryMode === 'simulated' && res.simulatedOtpPreview ? res.simulatedOtpPreview : null
+      );
+      if (res.resendAvailableInSeconds > 0) {
+        const now = Date.now();
+        setOtpNow(now);
+        setOtpResendAt(now + res.resendAvailableInSeconds * 1000);
+      } else {
+        setOtpResendAt(null);
       }
     } catch (err) {
-      setVerifyError(err instanceof Error ? err.message : 'Unable to send verification code.');
+      setVerifyError(err instanceof Error ? err.message : t('portal.sendCodeFailed'));
+    } finally {
+      setRequestingOtp(false);
     }
   };
 
@@ -175,7 +287,7 @@ export function ClientPortalPage() {
     e.preventDefault();
     setVerifyError(null);
     if (!accessCode.trim()) {
-      setVerifyError('Please enter your 6-character access code.');
+      setVerifyError(t('portal.accessCodeRequired'));
       return;
     }
     setVerifying(true);
@@ -219,7 +331,8 @@ export function ClientPortalPage() {
         setBudget(data.existingBudgetPreference);
       }
       if (data.preferredLanguage) {
-        setPreferredLanguage(data.preferredLanguage);
+        // Only a default: never overrides a language the client already picked explicitly.
+        suggestLanguage(data.preferredLanguage);
       }
       if (typeof data.conversationalMode === 'boolean') {
         setConversationalMode(data.conversationalMode);
@@ -252,7 +365,7 @@ export function ClientPortalPage() {
         }
       }
     } catch (err) {
-      setVerifyError(err instanceof Error ? err.message : 'Verification failed.');
+      setVerifyError(err instanceof Error ? err.message : t('portal.verificationFailed'));
     } finally {
       setVerifying(false);
     }
@@ -289,6 +402,7 @@ export function ClientPortalPage() {
       ...prev,
       {
         featureTitle: newFeatureTitle.trim(),
+        // Stored data read by the freelancer in the (English) brief, not interface text.
         featureDescription: newFeatureDesc.trim() || 'Suggested during project onboarding.',
         clientPriority: 'should_have',
       },
@@ -300,7 +414,7 @@ export function ClientPortalPage() {
   const handleSaveDraft = async () => {
     if (!payload) return;
     setSavingDraft(true);
-    setDraftSavedMsg(null);
+    setDraftSaved(null);
     setSubmitError(null);
     try {
       const res = await saveClientPortalDraftApi(token, {
@@ -312,7 +426,7 @@ export function ClientPortalPage() {
           clientPriority: priorities[fp.id] ?? fp.suggestedPriority,
         })),
         budgetPreference: budget,
-        preferredLanguage,
+        preferredLanguage: language,
         conversationalMode,
       });
       if (blueprintPayload) {
@@ -322,13 +436,12 @@ export function ClientPortalPage() {
           feedbackItems: blueprintFeedback,
         });
       }
-      setDraftSavedMsg(
-        `Progress saved (${res.answeredQuestions} questions${
-          blueprintPayload ? ` · ${blueprintFeedback.length} blueprint reviews` : ''
-        })`
-      );
+      setDraftSaved({
+        answered: res.answeredQuestions,
+        reviews: blueprintPayload ? blueprintFeedback.length : null,
+      });
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Unable to save progress.');
+      setSubmitError(err instanceof Error ? err.message : t('portal.saveProgressFailed'));
     } finally {
       setSavingDraft(false);
     }
@@ -355,18 +468,16 @@ export function ClientPortalPage() {
           decision: val.decision,
           projectOverrideValue: val.overrideValue ?? undefined,
         })),
-        preferredLanguage,
+        preferredLanguage: language,
         conversationalMode,
       });
       setSubmittedResult(res);
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Unable to submit questionnaire.');
+      setSubmitError(err instanceof Error ? err.message : t('portal.submitFailed'));
     } finally {
       setSubmitting(false);
     }
   };
-
-  const tPortal = PORTAL_STRINGS[preferredLanguage] || PORTAL_STRINGS.en;
 
   const handleVoiceResultForQuestion = (
     qId: string,
@@ -400,7 +511,7 @@ export function ClientPortalPage() {
           textAnswer: res.englishTranslation || res.originalTranscript,
           inputMode: curr.selectedOptions.length > 0 || mergedOpts.length > 0 ? 'mixed' : 'voice',
           detectedLanguage: res.detectedLanguage,
-          preferredLanguage,
+          preferredLanguage: language,
           originalTranscript: res.originalTranscript,
           englishTranslation: res.englishTranslation,
           transcriptConfidence: res.transcriptConfidence,
@@ -427,7 +538,7 @@ export function ClientPortalPage() {
         otpCode: otpCode.trim() || undefined,
         currentQuestionId: qId,
         response: ans,
-        preferredLanguage,
+        preferredLanguage: language,
         followUpCountForQuestion: qFollowCount,
       });
       if (check.needsFollowUp && qFollowCount < 1) {
@@ -454,32 +565,15 @@ export function ClientPortalPage() {
   };
 
   return (
-    <div className="min-h-screen br-app-bg text-[#171b3c] flex flex-col">
+    <div className="min-h-screen br-app-bg text-[#0C0A08] flex flex-col">
       {/* Simple Client Header */}
-      <header className="sticky top-0 z-30 bg-white/60 backdrop-blur-xl border-b border-white/85 shadow-[0_4px_20px_rgba(76,91,150,0.04)] px-4 sm:px-8 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-white border-b border-[#E5E2DF] px-4 sm:px-8 h-16 flex items-center justify-between">
         <BrandLogo />
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 rounded-xl border border-[#d6dbf3] bg-white/75 px-2.5 py-1">
-            <Languages className="h-3.5 w-3.5 text-[#7769d8]" />
-            <label htmlFor="portal-language-select" className="sr-only">
-              {tPortal.languageLabel}
-            </label>
-            <select
-              id="portal-language-select"
-              value={preferredLanguage}
-              onChange={(e) => setPreferredLanguage(e.target.value as SupportedLanguage)}
-              className="bg-transparent text-[12.5px] font-medium text-[#171b3c] focus:outline-none cursor-pointer"
-            >
-              {SUPPORTED_LANGUAGE_OPTIONS.map((lang) => (
-                <option key={lang.code} value={lang.code}>
-                  {lang.label}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="hidden sm:flex items-center gap-2 text-[12px] text-[#66708f]">
+          <LanguageSwitcher showLabel />
+          <div className="hidden sm:flex items-center gap-2 text-[12px] text-[#6D6C6B]">
             <Lock className="h-3.5 w-3.5 text-[#18A957]" />
-            <span>Private Project Onboarding</span>
+            <span>{t('portal.privateOnboarding')}</span>
           </div>
         </div>
       </header>
@@ -491,15 +585,17 @@ export function ClientPortalPage() {
       >
         {loadingMeta ? (
           <Card padding="lg" className="text-center py-14 space-y-3">
-            <Loader2 className="h-7 w-7 animate-spin mx-auto text-[#7769d8]" />
-            <p className="text-[14px] text-[#66708f]">Loading your project onboarding portal...</p>
+            <Loader2 className="h-7 w-7 animate-spin mx-auto text-[#0C0A08]" />
+            <p className="text-[14px] text-[#6D6C6B]">{t('portal.loadingPortal')}</p>
           </Card>
         ) : fatalError || !meta ? (
           <Card padding="lg" className="text-center py-12 space-y-3">
             <AlertTriangle className="h-8 w-8 text-[#D9534F] mx-auto" />
-            <h1 className="text-[20px] font-semibold text-[#171b3c]">Invitation Unavailable</h1>
-            <p className="text-[14px] text-[#66708f] max-w-md mx-auto">
-              {fatalError || 'This invitation link is no longer valid.'}
+            <h1 className="text-[20px] font-semibold text-[#0C0A08]">
+              {t('portal.invitationUnavailableTitle')}
+            </h1>
+            <p className="text-[14px] text-[#6D6C6B] max-w-md mx-auto">
+              {fatalError || t('portal.invitationNoLongerValid')}
             </p>
           </Card>
         ) : submittedResult ? (
@@ -507,23 +603,31 @@ export function ClientPortalPage() {
             <div className="h-12 w-12 rounded-full bg-[#EAF7F0] text-[#18A957] flex items-center justify-center mx-auto">
               <CheckCircle2 className="h-6 w-6" />
             </div>
-            <h1 className="text-[24px] font-semibold text-[#171b3c]">
-              Thank you, {meta.clientName}!
+            <h1 className="text-[24px] font-semibold text-[#0C0A08]">
+              {t('portal.thankYou', { name: meta.clientName })}
             </h1>
-            <p className="text-[14.5px] text-[#414b70] max-w-lg mx-auto leading-relaxed">
+            <p className="text-[14.5px] text-[#4B4947] max-w-lg mx-auto leading-relaxed">
               {submittedResult.message}
             </p>
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#eef1ff] border border-[#d6dbf3] text-[13px] text-[#171b3c]">
-              <span>Project: <strong>{submittedResult.projectName}</strong></span>
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#F4F2F0] border border-[#D2CECB] text-[13px] text-[#0C0A08]">
+              <span>
+                {renderWithNode(
+                  t('portal.projectLabel'),
+                  'name',
+                  <strong>{submittedResult.projectName}</strong>
+                )}
+              </span>
               <span>·</span>
-              <span>{submittedResult.answeredQuestions} questions recorded</span>
+              <span>
+                {t('portal.questionsRecorded', { count: submittedResult.answeredQuestions })}
+              </span>
             </div>
             {submittedResult.mismatchWarnings.length > 0 && (
-              <div className="text-left rounded-xl bg-[#FDF5E8] border border-[#F4D9AC] p-4 max-w-xl mx-auto space-y-1.5">
+              <div className="text-left rounded-lg bg-[#FDF5E8] border border-[#F4D9AC] p-4 max-w-xl mx-auto space-y-1.5">
                 <div className="text-[13px] font-semibold text-[#9E6814]">
-                  Scope & Timeline Notes Shared With Your Team:
+                  {t('portal.mismatchNotesTitle')}
                 </div>
-                <ul className="text-[12.5px] text-[#414b70] list-disc pl-5 space-y-1">
+                <ul className="text-[12.5px] text-[#4B4947] list-disc pl-5 space-y-1">
                   {submittedResult.mismatchWarnings.map((w, i) => (
                     <li key={i}>{w}</li>
                   ))}
@@ -535,65 +639,111 @@ export function ClientPortalPage() {
           /* Access Code + Optional Email OTP Verification Gate */
           <Card padding="lg" className="space-y-5 max-w-lg mx-auto">
             <div className="space-y-1.5">
-              <Badge tone="lime">Project Clarification</Badge>
-              <h1 className="text-[24px] font-semibold text-[#171b3c]">{meta.projectName}</h1>
-              <p className="text-[13.5px] text-[#66708f]">
-                Prepared for <strong className="text-[#171b3c]">{meta.clientName}</strong>
+              <Badge tone="lime">{t('portal.badgeClarification')}</Badge>
+              <h1 className="text-[24px] font-semibold text-[#0C0A08]">{meta.projectName}</h1>
+              <p className="text-[13.5px] text-[#6D6C6B]">
+                {renderWithNode(
+                  t('portal.preparedFor'),
+                  'name',
+                  <strong className="text-[#0C0A08]">{meta.clientName}</strong>
+                )}
               </p>
             </div>
 
-            <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#d6dbf3] p-3.5 text-[13.5px] text-[#414b70]">
+            <div className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3.5 text-[13.5px] text-[#4B4947]">
               {meta.projectSummaryForClient}
             </div>
 
             {meta.status === 'used' && (
-              <div className="rounded-xl bg-[#EAF7F0] border border-[#BCE6CE] p-3 text-[13px] text-[#117A40]">
-                This one-time invitation has already been completed and submitted. Contact your developer if you need a new invitation link.
+              <div className="rounded-lg bg-[#EAF7F0] border border-[#BCE6CE] p-3 text-[13px] text-[#117A40]">
+                {t('portal.invitationUsed')}
               </div>
             )}
 
             {verifyError && (
-              <div className="rounded-xl bg-[#FBEEED] border border-[#F2C6C4] p-3 text-[13px] text-[#A83834]">
+              <div className="rounded-lg bg-[#FBEEED] border border-[#F2C6C4] p-3 text-[13px] text-[#A83834]">
                 {verifyError}
               </div>
             )}
 
             <form onSubmit={handleVerify} className="space-y-4">
               <div>
-                <label className="block text-[12.5px] font-semibold text-[#171b3c] mb-1.5">
-                  6-Character Access Code
+                <label className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1.5">
+                  {t('portal.accessCodeLabel')}
                 </label>
                 <div className="relative">
-                  <KeyRound className="h-4 w-4 text-[#7769d8] absolute left-3 top-1/2 -translate-y-1/2" />
+                  <KeyRound className="h-4 w-4 text-[#0C0A08] absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={accessCode}
                     onChange={(e) => setAccessCode(e.target.value.toUpperCase())}
-                    placeholder="e.g., A7K9P2"
-                    className="w-full h-11 pl-10 pr-3 rounded-xl bg-white/80 border border-[#d6dbf3] font-mono text-[15px] tracking-widest uppercase text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                    placeholder={t('portal.accessCodePlaceholder')}
+                    className="w-full h-11 pl-10 pr-3 rounded-lg bg-white border border-[#D2CECB] font-mono text-[15px] tracking-widest uppercase text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                     required
                   />
                 </div>
               </div>
 
               {meta.requireEmailOtp && !meta.otpVerified && (
-                <div className="rounded-xl border border-[#d6dbf3] p-4 space-y-3 bg-[#f4f6ff]/80">
+                <div className="rounded-lg border border-[#D2CECB] p-4 space-y-3 bg-[#F4F2F0]">
                   <div className="flex items-center justify-between gap-2">
-                    <div className="text-[13px] font-semibold text-[#171b3c] flex items-center gap-1.5">
+                    <div className="text-[13px] font-semibold text-[#0C0A08] flex items-center gap-1.5">
                       <MailCheck className="h-4 w-4 text-[#18A957]" />
-                      Email Verification ({meta.maskedEmail})
+                      {t('portal.emailVerification', { email: meta.maskedEmail })}
                     </div>
-                    <Button type="button" size="sm" variant="secondary" onClick={() => void handleRequestOtp()}>
-                      Send Code
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="secondary"
+                      disabled={requestingOtp || otpResendRemaining > 0}
+                      leftIcon={requestingOtp ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : undefined}
+                      onClick={() => void handleRequestOtp()}
+                    >
+                      {requestingOtp
+                        ? t('portal.sendingCode')
+                        : otpResendRemaining > 0
+                          ? t('portal.resendCodeIn', { seconds: otpResendRemaining })
+                          : otpStatus
+                            ? t('portal.resendCode')
+                            : t('portal.sendCode')}
                     </Button>
                   </div>
 
-                  {otpNotice && (
-                    <p className="text-[12px] text-[#117A40]">{otpNotice}</p>
-                  )}
+                  <div role="status" aria-live="polite" className="space-y-2">
+                    {otpStatus?.kind === 'sent' && (
+                      <p className="text-[12px] text-[#117A40]">
+                        {otpStatus.maskedEmail
+                          ? t('portal.otpSentTo', {
+                              email: otpStatus.maskedEmail,
+                              minutes: otpStatus.expiresInMinutes,
+                            })
+                          : t('portal.otpSentGeneric', { minutes: otpStatus.expiresInMinutes })}
+                      </p>
+                    )}
+                    {otpStatus?.kind === 'simulated' && (
+                      <p className="text-[12px] text-[#8a5a00]">
+                        {t('portal.otpSimulatedNotice', { minutes: otpStatus.expiresInMinutes })}
+                      </p>
+                    )}
+                    {otpStatus?.kind === 'throttled' && (
+                      <p className="text-[12px] text-[#8a5a00]">
+                        {otpResendRemaining > 0
+                          ? t('portal.otpRecentlySent', { seconds: otpResendRemaining })
+                          : t('portal.otpCanResendNow')}
+                      </p>
+                    )}
+                    {otpStatus?.kind === 'not_sent' && (
+                      <p className="text-[12px] text-[#b42318]">{t('portal.otpNotSent')}</p>
+                    )}
+                  </div>
                   {simulatedOtp && (
-                    <div className="rounded-lg bg-[#7769d8] text-white px-3 py-1.5 text-[12px] font-medium">
-                      Demo Email OTP Preview: <strong className="font-mono">{simulatedOtp}</strong>
+                    <div className="rounded-lg border border-dashed border-[#d9a400] bg-[#fff8e1] px-3 py-2 text-[12px] text-[#5c4300] space-y-0.5">
+                      <p className="text-[10.5px] font-semibold uppercase tracking-wide">
+                        {t('portal.otpDevOnlyLabel')}
+                      </p>
+                      <p>
+                        {t('portal.demoOtpPreview')} <strong className="font-mono tracking-widest">{simulatedOtp}</strong>
+                      </p>
                     </div>
                   )}
 
@@ -601,8 +751,8 @@ export function ClientPortalPage() {
                     type="text"
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
-                    placeholder="Enter 6-digit email verification code"
-                    className="w-full h-10 px-3 rounded-xl bg-white border border-[#d6dbf3] font-mono text-[14px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                    placeholder={t('portal.otpPlaceholder')}
+                    className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] font-mono text-[14px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                   />
                 </div>
               )}
@@ -615,7 +765,7 @@ export function ClientPortalPage() {
                 className="w-full"
                 rightIcon={!verifying ? <ArrowRight className="h-4 w-4" /> : undefined}
               >
-                {verifying ? 'Verifying...' : 'Open Project Questions'}
+                {verifying ? t('portal.verifying') : t('portal.openQuestions')}
               </Button>
             </form>
           </Card>
@@ -626,44 +776,44 @@ export function ClientPortalPage() {
             <Card padding="md" className="space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                  <h1 className="text-[20px] font-semibold text-[#171b3c]">
+                  <h1 className="text-[20px] font-semibold text-[#0C0A08]">
                     {payload.projectName}
                   </h1>
-                  <p className="text-[13px] text-[#66708f]">
+                  <p className="text-[13px] text-[#6D6C6B]">
                     {payload.projectSummary}
                   </p>
                 </div>
                 <Badge tone="dark">
-                  Step {step} of {blueprintPayload ? 5 : 4}
+                  {t('portal.stepOf', { step, total: blueprintPayload ? 5 : 4 })}
                 </Badge>
               </div>
 
               <div className={`grid gap-2 pt-1 ${blueprintPayload ? 'grid-cols-5' : 'grid-cols-4'}`}>
                 {(blueprintPayload
                   ? [
-                      { n: 1 as const, label: tPortal.stepQuestions },
-                      { n: 2 as const, label: tPortal.stepPriorities },
-                      { n: 3 as const, label: tPortal.stepBudget },
-                      { n: 4 as const, label: tPortal.stepBlueprint },
-                      { n: 5 as const, label: `5. ${tPortal.stepReview}` },
+                      { n: 1 as const, label: `1. ${t('portal.stepQuestions')}` },
+                      { n: 2 as const, label: `2. ${t('portal.stepPriorities')}` },
+                      { n: 3 as const, label: `3. ${t('portal.stepBudget')}` },
+                      { n: 4 as const, label: `4. ${t('portal.stepBlueprint')}` },
+                      { n: 5 as const, label: `5. ${t('portal.stepReview')}` },
                     ]
                   : [
-                      { n: 1 as const, label: tPortal.stepQuestions },
-                      { n: 2 as const, label: tPortal.stepPriorities },
-                      { n: 3 as const, label: tPortal.stepBudget },
-                      { n: 4 as const, label: `4. ${tPortal.stepReview}` },
+                      { n: 1 as const, label: `1. ${t('portal.stepQuestions')}` },
+                      { n: 2 as const, label: `2. ${t('portal.stepPriorities')}` },
+                      { n: 3 as const, label: `3. ${t('portal.stepBudget')}` },
+                      { n: 4 as const, label: `4. ${t('portal.stepReview')}` },
                     ]
                 ).map((s) => (
                   <button
                     key={s.n}
                     type="button"
                     onClick={() => setStep(s.n)}
-                    className={`py-2 px-2 rounded-xl text-[12px] font-semibold text-center transition-all cursor-pointer ${
+                    className={`py-2 px-2 rounded-lg text-[12px] font-semibold text-center transition-all cursor-pointer ${
                       step === s.n
-                        ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white shadow-[0_4px_12px_rgba(81,72,169,0.22)]'
+                        ? 'bg-[#1A1919] text-white'
                         : step > s.n
                         ? 'bg-[#EAF7F0] text-[#117A40] border border-[#BCE6CE]'
-                        : 'bg-white/65 border border-[#e6e9f7] text-[#66708f] hover:bg-white'
+                        : 'bg-white border border-[#E5E2DF] text-[#6D6C6B] hover:bg-white'
                     }`}
                   >
                     {s.label}
@@ -677,26 +827,36 @@ export function ClientPortalPage() {
               <div className="space-y-4">
                 {/* Invited Scheduled Meetings (Client joins without Google sign-in!) */}
                 {payload.scheduledMeetings && payload.scheduledMeetings.length > 0 && (
-                  <Card padding="md" className="space-y-3 border-[#7769d8]/35 bg-white/85">
+                  <Card padding="md" className="space-y-3 border-[#1A1919]/35 bg-white">
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#171b3c]">
-                        <Video className="h-4 w-4 text-[#7769d8]" />
-                        <span>Scheduled Project Meetings ({payload.scheduledMeetings.length})</span>
+                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0C0A08]">
+                        <Video className="h-4 w-4 text-[#0C0A08]" />
+                        <span>
+                          {t('portal.meetingsTitle', { count: payload.scheduledMeetings.length })}
+                        </span>
                       </div>
-                      <Badge tone="neutral">No Google Account Required to Join</Badge>
+                      <Badge tone="neutral">{t('portal.noGoogleAccountNeeded')}</Badge>
                     </div>
                     <div className="space-y-2">
                       {payload.scheduledMeetings.map((mtg) => (
                         <div
                           key={mtg.id}
-                          className="rounded-xl bg-[#f4f6ff]/80 border border-[#d6dbf3] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+                          className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                         >
                           <div>
-                            <div className="font-semibold text-[13.5px] text-[#171b3c]">{mtg.title}</div>
-                            <div className="text-[12px] text-[#66708f] flex items-center gap-1.5 mt-0.5">
-                              <Calendar className="h-3 w-3 text-[#7769d8]" />
+                            <div className="font-semibold text-[13.5px] text-[#0C0A08]">{mtg.title}</div>
+                            <div className="text-[12px] text-[#6D6C6B] flex items-center gap-1.5 mt-0.5">
+                              <Calendar className="h-3 w-3 text-[#0C0A08]" />
                               <span>
-                                {new Date(mtg.startTime).toLocaleString()} ({mtg.durationMinutes} min · {mtg.timezone})
+                                {t('portal.meetingWhen', {
+                                  date: formatDate(mtg.startTime, {
+                                    dateStyle: 'medium',
+                                    timeStyle: 'short',
+                                    numberingSystem: 'latn',
+                                  }),
+                                  minutes: mtg.durationMinutes,
+                                  timezone: mtg.timezone,
+                                })}
                               </span>
                             </div>
                           </div>
@@ -705,14 +865,14 @@ export function ClientPortalPage() {
                               href={mtg.meetUrl}
                               target="_blank"
                               rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-[#171b3c] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#242a58] shrink-0"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-[#1A1919] px-3 py-1.5 text-[12px] font-semibold text-white hover:bg-[#2E2C2A] shrink-0"
                             >
-                              <Video className="h-3.5 w-3.5 text-[#b5aeff]" />
-                              <span>Join Google Meet</span>
+                              <Video className="h-3.5 w-3.5 text-[#E4F222]" />
+                              <span>{t('portal.joinGoogleMeet')}</span>
                               <ExternalLink className="h-3 w-3" />
                             </a>
                           ) : (
-                            <Badge tone="neutral">Meet link provisioning</Badge>
+                            <Badge tone="neutral">{t('portal.meetLinkPending')}</Badge>
                           )}
                         </div>
                       ))}
@@ -722,31 +882,31 @@ export function ClientPortalPage() {
 
                 {/* Returning Client Preferences Confirmation */}
                 {payload.returningClientMemories && payload.returningClientMemories.length > 0 && (
-                  <Card padding="md" className="space-y-3 border-[#7769d8]/35 bg-white/85">
+                  <Card padding="md" className="space-y-3 border-[#1A1919]/35 bg-white">
                     <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#171b3c]">
-                        <BookmarkCheck className="h-4 w-4 text-[#7769d8]" />
-                        <span>Welcome Back — Confirm Saved Preferences for This Project</span>
+                      <div className="flex items-center gap-2 text-[14px] font-semibold text-[#0C0A08]">
+                        <BookmarkCheck className="h-4 w-4 text-[#0C0A08]" />
+                        <span>{t('portal.welcomeBackTitle')}</span>
                       </div>
-                      <Badge tone="warning">Your Approval Needed</Badge>
+                      <Badge tone="warning">{t('portal.approvalNeeded')}</Badge>
                     </div>
-                    <p className="text-[12.5px] text-[#66708f]">
-                      We saved these preferences from earlier projects with you. Choose which ones should apply here:
-                    </p>
+                    <p className="text-[12.5px] text-[#6D6C6B]">{t('portal.welcomeBackIntro')}</p>
                     <div className="space-y-2.5">
                       {payload.returningClientMemories.map((app) => {
                         const chosen = memoryChoices[app.id]?.decision;
                         return (
                           <div
                             key={app.id}
-                            className="rounded-xl bg-[#f4f6ff]/75 border border-[#d6dbf3] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+                            className="rounded-lg bg-[#F4F2F0] border border-[#D2CECB] p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
                           >
                             <div className="space-y-1">
-                              <div className="font-semibold text-[13.5px] text-[#171b3c]">
+                              <div className="font-semibold text-[13.5px] text-[#0C0A08]">
                                 {app.memory.title}
                               </div>
-                              <div className="text-[12px] text-[#414b70]">
-                                Previously confirmed quote: &ldquo;{app.memory.sourceEvidence}&rdquo;
+                              <div className="text-[12px] text-[#4B4947]">
+                                {t('portal.previouslyConfirmedQuote', {
+                                  quote: app.memory.sourceEvidence,
+                                })}
                               </div>
                               {app.conflictNote && (
                                 <div className="text-[11.5px] text-[#9E6814] font-medium">
@@ -768,13 +928,13 @@ export function ClientPortalPage() {
                                 }
                                 className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border ${
                                   chosen === 'applied'
-                                    ? 'bg-[#171b3c] text-white border-[#171b3c]'
-                                    : 'bg-white text-[#171b3c] border-[#d6dbf3] hover:bg-[#eef1ff]'
+                                    ? 'bg-[#1A1919] text-white border-[#1A1919]'
+                                    : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-[#F4F2F0]'
                                 }`}
                               >
                                 {app.projectOverrideValue
-                                  ? `Use ${app.projectOverrideValue} Here`
-                                  : 'Reuse'}
+                                  ? t('portal.useValueHere', { value: app.projectOverrideValue })
+                                  : t('portal.reuse')}
                               </button>
                               <button
                                 type="button"
@@ -787,10 +947,10 @@ export function ClientPortalPage() {
                                 className={`px-3 py-1.5 rounded-lg text-[12px] font-semibold cursor-pointer border ${
                                   chosen === 'declined'
                                     ? 'bg-[#FBEEED] text-[#A83834] border-[#F2C6C4]'
-                                    : 'bg-white text-[#66708f] border-[#d6dbf3] hover:bg-white'
+                                    : 'bg-white text-[#6D6C6B] border-[#D2CECB] hover:bg-white'
                                 }`}
                               >
-                                Skip
+                                {t('portal.skip')}
                               </button>
                             </div>
                           </div>
@@ -801,10 +961,10 @@ export function ClientPortalPage() {
                 )}
 
                 <Card padding="sm" className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[12.5px] text-[#414b70]">
-                    <MessageSquare className="h-4 w-4 text-[#7769d8]" />
-                    <span>{tPortal.modeLabel}:</span>
-                    <div className="inline-flex rounded-xl border border-[#d6dbf3] bg-white/80 p-0.5">
+                  <div className="flex items-center gap-2 text-[12.5px] text-[#4B4947]">
+                    <MessageSquare className="h-4 w-4 text-[#0C0A08]" />
+                    <span>{t('portal.modeLabel')}:</span>
+                    <div className="inline-flex rounded-lg border border-[#D2CECB] bg-white p-0.5">
                       <button
                         type="button"
                         onClick={() => {
@@ -812,10 +972,10 @@ export function ClientPortalPage() {
                           setConvFollowUp(null);
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[12px] font-medium cursor-pointer transition-colors ${
-                          !conversationalMode ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white' : 'text-[#414b70]'
+                          !conversationalMode ? 'bg-[#1A1919] text-white' : 'text-[#4B4947]'
                         }`}
                       >
-                        {tPortal.modeStandard}
+                        {t('portal.modeStandard')}
                       </button>
                       <button
                         type="button"
@@ -824,21 +984,23 @@ export function ClientPortalPage() {
                           setConvFollowUp(null);
                         }}
                         className={`px-2.5 py-1 rounded-lg text-[12px] font-medium cursor-pointer transition-colors ${
-                          conversationalMode ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white' : 'text-[#414b70]'
+                          conversationalMode ? 'bg-[#1A1919] text-white' : 'text-[#4B4947]'
                         }`}
                       >
-                        {tPortal.modeConversational}
+                        {t('portal.modeConversational')}
                       </button>
                     </div>
                   </div>
-                  <span className="text-[11.5px] text-[#66708f]">
-                    {Object.values(responses).filter(
-                      (r) =>
-                        r.selectedOptions.length > 0 ||
-                        Boolean(r.textAnswer?.trim()) ||
-                        Boolean(r.originalTranscript?.trim())
-                    ).length}{' '}
-                    / {payload.questions.length} answered
+                  <span className="text-[11.5px] text-[#6D6C6B]">
+                    {t('portal.answeredCount', {
+                      answered: Object.values(responses).filter(
+                        (r) =>
+                          r.selectedOptions.length > 0 ||
+                          Boolean(r.textAnswer?.trim()) ||
+                          Boolean(r.originalTranscript?.trim())
+                      ).length,
+                      total: payload.questions.length,
+                    })}
                   </span>
                 </Card>
 
@@ -855,29 +1017,29 @@ export function ClientPortalPage() {
                     const hasOtherSelected = ans.selectedOptions.includes('Other');
 
                     return (
-                      <Card key={q.id} padding="lg" className="space-y-4 !border-[#7769d8]/40">
+                      <Card key={q.id} padding="lg" className="space-y-4 !border-[#1A1919]/40">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div className="flex items-center gap-2">
                             <Badge tone="lime">
-                              {tPortal.conversationalProgress} {safeIdx + 1} / {payload.questions.length}
+                              {t('portal.questionProgress', { current: safeIdx + 1, total: payload.questions.length })}
                             </Badge>
-                            <Badge tone="neutral">{q.category.replace('_', ' ')}</Badge>
+                            <Badge tone="neutral">{categoryLabel(q.category)}</Badge>
                           </div>
-                          <span className="text-[12px] text-[#66708f]">{tPortal.conversationalIntro}</span>
+                          <span className="text-[12px] text-[#6D6C6B]">{t('portal.conversationalIntro')}</span>
                         </div>
 
-                        <div className="w-full h-1.5 rounded-full bg-[#e6e9f8] overflow-hidden">
+                        <div className="w-full h-1.5 rounded-full bg-[#EEECE8] overflow-hidden">
                           <div
-                            className="h-full bg-gradient-to-r from-[#7769d8] to-[#98a9f5] transition-all"
+                            className="h-full bg-[#1A1919] transition-all"
                             style={{ width: `${Math.round(((safeIdx + 1) / payload.questions.length) * 100)}%` }}
                           />
                         </div>
 
-                        <h2 className="text-[18px] font-semibold text-[#171b3c] leading-snug">
+                        <h2 className="text-[18px] font-semibold text-[#0C0A08] leading-snug">
                           {q.prompt}
                         </h2>
                         {q.helperText && (
-                          <p className="text-[13px] text-[#66708f]">{q.helperText}</p>
+                          <p className="text-[13px] text-[#6D6C6B]">{q.helperText}</p>
                         )}
 
                         {q.options.length > 0 && (
@@ -890,16 +1052,16 @@ export function ClientPortalPage() {
                                     key={opt.id}
                                     type="button"
                                     onClick={() => toggleOption(q.id, q.questionType, opt.value)}
-                                    className={`br-glass-btn text-left px-3.5 py-2.5 rounded-xl border text-[13.5px] flex items-center justify-between gap-2 cursor-pointer ${
+                                    className={`br-glass-btn text-left px-3.5 py-2.5 rounded-lg border text-[13.5px] flex items-center justify-between gap-2 cursor-pointer ${
                                       selected
-                                        ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/25 font-medium shadow-[0_6px_16px_rgba(81,72,169,0.22)]'
+                                        ? 'bg-[#1A1919] text-white border-white/25 font-medium'
                                         : opt.isSpecial
-                                        ? 'bg-[#f4f6ff]/70 text-[#414b70] border-dashed border-[#c9d1ee] hover:bg-white'
-                                        : 'bg-white/75 text-[#171b3c] border-[#d6dbf3] hover:bg-white'
+                                        ? 'bg-[#F4F2F0] text-[#4B4947] border-dashed border-[#D2CECB] hover:bg-white'
+                                        : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
                                     }`}
                                   >
                                     <span>{opt.label}</span>
-                                    {selected && <Check className="h-4 w-4 text-[#c5beff] shrink-0" />}
+                                    {selected && <Check className="h-4 w-4 text-[#E4F222] shrink-0" />}
                                   </button>
                                 );
                               })}
@@ -914,22 +1076,22 @@ export function ClientPortalPage() {
                                     [q.id]: { ...ans, otherText: e.target.value },
                                   }))
                                 }
-                                placeholder="Please specify briefly..."
-                                className="w-full h-10 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                                placeholder={t('portal.otherPlaceholder')}
+                                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                               />
                             )}
                           </div>
                         )}
 
                         <VoiceRecorderControl
-                          preferredLanguage={preferredLanguage}
+                          preferredLanguage={language}
                           originalTranscript={ans.originalTranscript ?? ans.textAnswer ?? ''}
                           englishTranslation={ans.englishTranslation ?? ans.textAnswer ?? ''}
                           detectedLanguage={ans.detectedLanguage}
                           transcriptConfidence={ans.transcriptConfidence}
                           confidenceReason={voiceReasons[q.id]}
                           extractedSummary={ans.voiceExtractedRequirement}
-                          placeholder={tPortal.optionalAnswerHint}
+                          placeholder={t('portal.optionalAnswerHint')}
                           onTranscribeAudio={async ({ audioBase64, mimeType, durationSeconds }) => {
                             const res = await transcribeClientVoiceAnswerApi(token, {
                               accessCode: accessCode.trim().toUpperCase(),
@@ -940,8 +1102,36 @@ export function ClientPortalPage() {
                               audioBase64,
                               mimeType,
                               durationSeconds,
-                              preferredLanguage,
+                              preferredLanguage: language,
                             });
+                            handleVoiceResultForQuestion(q.id, res, false);
+                            return {
+                              originalTranscript: res.originalTranscript,
+                              englishTranslation: res.englishTranslation,
+                              detectedLanguage: res.detectedLanguage,
+                              transcriptConfidence: res.transcriptConfidence,
+                              confidenceReason: res.confidenceReason,
+                              extractedSummary: res.extractedRequirement,
+                              matchedOptions: res.matchedOptions,
+                              userEditedTranscript: false,
+                            };
+                          }}
+                          readAloudText={q.prompt}
+                          onUploadAudioFile={async (file, { durationSeconds }, { onProgress, signal }) => {
+                            const res = await uploadClientVoiceAnswerApi(
+                              token,
+                              {
+                                file,
+                                filename: file.name,
+                                accessCode: accessCode.trim().toUpperCase(),
+                                otpCode: otpCode.trim() || undefined,
+                                questionId: q.id,
+                                questionText: q.prompt,
+                                preferredLanguage: language,
+                                durationSeconds,
+                              },
+                              { onProgress, signal }
+                            );
                             handleVoiceResultForQuestion(q.id, res, false);
                             return {
                               originalTranscript: res.originalTranscript,
@@ -963,7 +1153,7 @@ export function ClientPortalPage() {
                               questionOptions: q.options.map((o) => o.label),
                               transcriptOverride,
                               englishTranslationOverride,
-                              preferredLanguage,
+                              preferredLanguage: language,
                             });
                             handleVoiceResultForQuestion(q.id, res, true);
                             return {
@@ -993,15 +1183,15 @@ export function ClientPortalPage() {
                         />
 
                         {convFollowUp && convFollowUp.needsFollowUp && (
-                          <div className="rounded-xl border border-[#F4D9AC] bg-[#FDF5E8] p-3.5 space-y-2">
+                          <div className="rounded-lg border border-[#F4D9AC] bg-[#FDF5E8] p-3.5 space-y-2">
                             <div className="text-[12px] font-semibold uppercase tracking-wide text-[#9E6814]">
-                              {tPortal.followUpPromptTitle}
+                              {t('portal.followUpPromptTitle')}
                             </div>
-                            <p className="text-[13.5px] font-medium text-[#171b3c]">
+                            <p className="text-[13.5px] font-medium text-[#0C0A08]">
                               {convFollowUp.followUpQuestion}
                             </p>
                             {convFollowUp.followUpWhy && (
-                              <p className="text-[12px] text-[#66708f]">{convFollowUp.followUpWhy}</p>
+                              <p className="text-[12px] text-[#6D6C6B]">{convFollowUp.followUpWhy}</p>
                             )}
                             {convFollowUp.followUpChoices.length > 0 && (
                               <div className="flex flex-wrap gap-1.5 pt-1">
@@ -1010,7 +1200,7 @@ export function ClientPortalPage() {
                                     key={ch}
                                     type="button"
                                     onClick={() => toggleOption(q.id, q.questionType, ch)}
-                                    className="px-2.5 py-1 rounded-lg border border-[#d6dbf3] bg-white text-[12px] text-[#171b3c] hover:bg-[#26264f] hover:text-white cursor-pointer"
+                                    className="px-2.5 py-1 rounded-lg border border-[#D2CECB] bg-white text-[12px] text-[#0C0A08] hover:bg-[#1A1919] hover:text-white cursor-pointer"
                                   >
                                     {ch}
                                   </button>
@@ -1020,7 +1210,7 @@ export function ClientPortalPage() {
                           </div>
                         )}
 
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#e6e9f7]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E5E2DF]">
                           <div className="flex items-center gap-2">
                             <Button
                               type="button"
@@ -1032,7 +1222,7 @@ export function ClientPortalPage() {
                                 setConvIndex((i) => Math.max(0, i - 1));
                               }}
                             >
-                              {tPortal.previousStep}
+                              {t('common.back')}
                             </Button>
                             <Button
                               type="button"
@@ -1047,7 +1237,7 @@ export function ClientPortalPage() {
                                 }
                               }}
                             >
-                              {tPortal.skipQuestion}
+                              {t('portal.skipQuestion')}
                             </Button>
                           </div>
 
@@ -1059,7 +1249,7 @@ export function ClientPortalPage() {
                             rightIcon={<ArrowRight className="h-4 w-4" />}
                             onClick={() => void handleConversationalNext(q.id)}
                           >
-                            {convChecking ? 'Checking...' : tPortal.acceptAndNext}
+                            {convChecking ? t('portal.checking') : t('portal.acceptAndNext')}
                           </Button>
                         </div>
                       </Card>
@@ -1078,17 +1268,17 @@ export function ClientPortalPage() {
                   return (
                     <Card key={q.id} padding="lg" className="space-y-3">
                       <div className="flex items-center justify-between gap-2">
-                        <Badge tone="neutral">{q.category.replace('_', ' ')}</Badge>
-                        <span className="text-[12px] text-[#66708f]">
-                          Question {idx + 1} of {payload.questions.length}
+                        <Badge tone="neutral">{categoryLabel(q.category)}</Badge>
+                        <span className="text-[12px] text-[#6D6C6B]">
+                          {t('portal.questionOf', { current: idx + 1, total: payload.questions.length })}
                         </span>
                       </div>
 
-                      <h2 className="text-[16.5px] font-semibold text-[#171b3c] leading-snug">
+                      <h2 className="text-[16.5px] font-semibold text-[#0C0A08] leading-snug">
                         {q.prompt}
                       </h2>
                       {q.helperText && (
-                        <p className="text-[13px] text-[#66708f]">{q.helperText}</p>
+                        <p className="text-[13px] text-[#6D6C6B]">{q.helperText}</p>
                       )}
 
                       {q.questionType !== 'text' && (
@@ -1101,16 +1291,16 @@ export function ClientPortalPage() {
                                   key={opt.id}
                                   type="button"
                                   onClick={() => toggleOption(q.id, q.questionType, opt.value)}
-                                  className={`br-glass-btn text-left px-3.5 py-2.5 rounded-xl border text-[13.5px] flex items-center justify-between gap-2 cursor-pointer ${
+                                  className={`br-glass-btn text-left px-3.5 py-2.5 rounded-lg border text-[13.5px] flex items-center justify-between gap-2 cursor-pointer ${
                                     selected
-                                      ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/25 font-medium shadow-[0_6px_16px_rgba(81,72,169,0.22)]'
+                                      ? 'bg-[#1A1919] text-white border-white/25 font-medium'
                                       : opt.isSpecial
-                                      ? 'bg-[#f4f6ff]/70 text-[#414b70] border-dashed border-[#c9d1ee] hover:bg-white'
-                                      : 'bg-white/75 text-[#171b3c] border-[#d6dbf3] hover:bg-white'
+                                      ? 'bg-[#F4F2F0] text-[#4B4947] border-dashed border-[#D2CECB] hover:bg-white'
+                                      : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
                                   }`}
                                 >
                                   <span>{opt.label}</span>
-                                  {selected && <Check className="h-4 w-4 text-[#c5beff] shrink-0" />}
+                                  {selected && <Check className="h-4 w-4 text-[#E4F222] shrink-0" />}
                                 </button>
                               );
                             })}
@@ -1126,8 +1316,8 @@ export function ClientPortalPage() {
                                   [q.id]: { ...ans, otherText: e.target.value },
                                 }))
                               }
-                              placeholder="Please specify briefly..."
-                              className="w-full h-10 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                              placeholder={t('portal.otherPlaceholder')}
+                              className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                             />
                           )}
                         </div>
@@ -1135,14 +1325,14 @@ export function ClientPortalPage() {
 
                       <VoiceRecorderControl
                         compact
-                        preferredLanguage={preferredLanguage}
+                        preferredLanguage={language}
                         originalTranscript={ans.originalTranscript ?? ans.textAnswer ?? ''}
                         englishTranslation={ans.englishTranslation ?? ans.textAnswer ?? ''}
                         detectedLanguage={ans.detectedLanguage}
                         transcriptConfidence={ans.transcriptConfidence}
                         confidenceReason={voiceReasons[q.id]}
                         extractedSummary={ans.voiceExtractedRequirement}
-                        placeholder={tPortal.optionalAnswerHint}
+                        placeholder={t('portal.optionalAnswerHint')}
                         onTranscribeAudio={async ({ audioBase64, mimeType, durationSeconds }) => {
                           const res = await transcribeClientVoiceAnswerApi(token, {
                             accessCode: accessCode.trim().toUpperCase(),
@@ -1153,8 +1343,36 @@ export function ClientPortalPage() {
                             audioBase64,
                             mimeType,
                             durationSeconds,
-                            preferredLanguage,
+                            preferredLanguage: language,
                           });
+                          handleVoiceResultForQuestion(q.id, res, false);
+                          return {
+                            originalTranscript: res.originalTranscript,
+                            englishTranslation: res.englishTranslation,
+                            detectedLanguage: res.detectedLanguage,
+                            transcriptConfidence: res.transcriptConfidence,
+                            confidenceReason: res.confidenceReason,
+                            extractedSummary: res.extractedRequirement,
+                            matchedOptions: res.matchedOptions,
+                            userEditedTranscript: false,
+                          };
+                        }}
+                        readAloudText={q.prompt}
+                        onUploadAudioFile={async (file, { durationSeconds }, { onProgress, signal }) => {
+                          const res = await uploadClientVoiceAnswerApi(
+                            token,
+                            {
+                              file,
+                              filename: file.name,
+                              accessCode: accessCode.trim().toUpperCase(),
+                              otpCode: otpCode.trim() || undefined,
+                              questionId: q.id,
+                              questionText: q.prompt,
+                              preferredLanguage: language,
+                              durationSeconds,
+                            },
+                            { onProgress, signal }
+                          );
                           handleVoiceResultForQuestion(q.id, res, false);
                           return {
                             originalTranscript: res.originalTranscript,
@@ -1176,7 +1394,7 @@ export function ClientPortalPage() {
                             questionOptions: q.options.map((o) => o.label),
                             transcriptOverride,
                             englishTranslationOverride,
-                            preferredLanguage,
+                            preferredLanguage: language,
                           });
                           handleVoiceResultForQuestion(q.id, res, true);
                           return {
@@ -1215,11 +1433,11 @@ export function ClientPortalPage() {
             {step === 2 && (
               <div className="space-y-4">
                 <Card padding="md">
-                  <h2 className="text-[16px] font-semibold text-[#171b3c]">
-                    Select Feature Priorities
+                  <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                    {t('portal.prioritiesTitle')}
                   </h2>
-                  <p className="text-[13px] text-[#66708f] mt-0.5">
-                    Tap how important each proposed feature is for your initial launch.
+                  <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                    {t('portal.prioritiesIntro')}
                   </p>
                 </Card>
 
@@ -1228,19 +1446,19 @@ export function ClientPortalPage() {
                   return (
                     <Card key={fp.id} padding="md" className="space-y-3">
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h3 className="text-[15.5px] font-semibold text-[#171b3c]">
+                        <h3 className="text-[15.5px] font-semibold text-[#0C0A08]">
                           {fp.featureTitle}
                         </h3>
                         {fp.origin === 'ai_suggested' && (
                           <Badge tone="neutral">
                             <span className="flex items-center gap-1">
-                              <Sparkles className="h-3 w-3 text-[#7769d8]" />
-                              Suggested Add-On
+                              <Sparkles className="h-3 w-3 text-[#0C0A08]" />
+                              {t('portal.suggestedAddOn')}
                             </span>
                           </Badge>
                         )}
                       </div>
-                      <p className="text-[13px] text-[#66708f]">{fp.featureDescription}</p>
+                      <p className="text-[13px] text-[#6D6C6B]">{fp.featureDescription}</p>
 
                       <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
                         {PRIORITY_OPTIONS.map((opt) => {
@@ -1252,19 +1470,19 @@ export function ClientPortalPage() {
                               onClick={() =>
                                 setPriorities((prev) => ({ ...prev, [fp.id]: opt.value }))
                               }
-                              className={`br-glass-btn p-2.5 rounded-xl border text-left cursor-pointer ${
+                              className={`br-glass-btn p-2.5 rounded-lg border text-left cursor-pointer ${
                                 active
-                                  ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/25 shadow-[0_6px_16px_rgba(81,72,169,0.22)]'
-                                  : 'bg-white/75 text-[#171b3c] border-[#d6dbf3] hover:bg-white'
+                                  ? 'bg-[#1A1919] text-white border-white/25'
+                                  : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
                               }`}
                             >
-                              <div className="text-[12.5px] font-semibold">{opt.label}</div>
+                              <div className="text-[12.5px] font-semibold">{t(opt.labelKey)}</div>
                               <div
                                 className={`text-[10.5px] mt-0.5 ${
-                                  active ? 'text-[#c5beff]' : 'text-[#66708f]'
+                                  active ? 'text-[#E4F222]' : 'text-[#6D6C6B]'
                                 }`}
                               >
-                                {opt.hint}
+                                {t(opt.hintKey)}
                               </div>
                             </button>
                           );
@@ -1276,23 +1494,23 @@ export function ClientPortalPage() {
 
                 {/* Add custom feature */}
                 <Card padding="md" className="space-y-3 border-dashed">
-                  <div className="text-[14px] font-semibold text-[#171b3c]">
-                    Anything missing from this feature list? (Optional)
+                  <div className="text-[14px] font-semibold text-[#0C0A08]">
+                    {t('portal.missingFeatureTitle')}
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <input
                       type="text"
                       value={newFeatureTitle}
                       onChange={(e) => setNewFeatureTitle(e.target.value)}
-                      placeholder="Feature name"
-                      className="h-9 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                      placeholder={t('portal.featureNamePlaceholder')}
+                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                     />
                     <input
                       type="text"
                       value={newFeatureDesc}
                       onChange={(e) => setNewFeatureDesc(e.target.value)}
-                      placeholder="Short description (optional)"
-                      className="h-9 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                      placeholder={t('portal.featureDescPlaceholder')}
+                      className="h-9 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                     />
                   </div>
                   <Button
@@ -1302,7 +1520,7 @@ export function ClientPortalPage() {
                     leftIcon={<Plus className="h-3.5 w-3.5" />}
                     onClick={handleAddExtraFeature}
                   >
-                    Add Feature to List
+                    {t('portal.addFeature')}
                   </Button>
                   {additionalFeatures.length > 0 && (
                     <div className="flex flex-wrap gap-2 pt-1">
@@ -1321,31 +1539,31 @@ export function ClientPortalPage() {
             {step === 3 && (
               <Card padding="lg" className="space-y-5">
                 <div>
-                  <h2 className="text-[17px] font-semibold text-[#171b3c]">
-                    Budget & Launch Preferences
+                  <h2 className="text-[17px] font-semibold text-[#0C0A08]">
+                    {t('portal.budgetTitle')}
                   </h2>
-                  <p className="text-[13px] text-[#66708f] mt-0.5">
-                    Helps us align scope and phasing cleanly with your timeline and budget goals.
+                  <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                    {t('portal.budgetIntro')}
                   </p>
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#171b3c] mb-2">
-                    1. Approximate Total Budget
+                  <label className="block text-[13px] font-semibold text-[#0C0A08] mb-2">
+                    {t('portal.budgetRangeLabel')}
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                     {BUDGET_RANGES.map((range) => (
                       <button
-                        key={range}
+                        key={range.value}
                         type="button"
-                        onClick={() => setBudget((b) => ({ ...b, approximateBudget: range }))}
-                        className={`br-glass-btn p-2.5 rounded-xl border text-[13px] font-medium cursor-pointer ${
-                          budget.approximateBudget === range
-                            ? 'bg-gradient-to-r from-[#26264f] to-[#5148a9] text-white border-white/25 shadow-[0_6px_16px_rgba(81,72,169,0.22)]'
-                            : 'bg-white/75 text-[#171b3c] border-[#d6dbf3] hover:bg-white'
+                        onClick={() => setBudget((b) => ({ ...b, approximateBudget: range.value }))}
+                        className={`br-glass-btn p-2.5 rounded-lg border text-[13px] font-medium cursor-pointer ${
+                          budget.approximateBudget === range.value
+                            ? 'bg-[#1A1919] text-white border-white/25'
+                            : 'bg-white text-[#0C0A08] border-[#D2CECB] hover:bg-white'
                         }`}
                       >
-                        {range}
+                        {range.labelKey ? t(range.labelKey) : range.value}
                       </button>
                     ))}
                   </div>
@@ -1353,8 +1571,8 @@ export function ClientPortalPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
-                      2. Budget Flexibility
+                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                      {t('portal.flexibilityLabel')}
                     </label>
                     <select
                       value={budget.budgetFlexibility}
@@ -1364,29 +1582,29 @@ export function ClientPortalPage() {
                           budgetFlexibility: e.target.value as BudgetFlexibility,
                         }))
                       }
-                      className="w-full h-10 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                     >
-                      <option value="strict">Strict (Fixed cap)</option>
-                      <option value="somewhat_flexible">Somewhat flexible for key features</option>
-                      <option value="flexible">Flexible based on scope value</option>
-                      <option value="not_sure">Not sure yet</option>
+                      <option value="strict">{t('portal.flexStrict')}</option>
+                      <option value="somewhat_flexible">{t('portal.flexSomewhat')}</option>
+                      <option value="flexible">{t('portal.flexFlexible')}</option>
+                      <option value="not_sure">{t('portal.notSureYet')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
-                      3. Preferred Delivery Timeline
+                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                      {t('portal.timelineLabel')}
                     </label>
                     <select
                       value={budget.preferredTimeline}
                       onChange={(e) =>
                         setBudget((b) => ({ ...b, preferredTimeline: e.target.value }))
                       }
-                      className="w-full h-10 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                     >
-                      {TIMELINE_OPTIONS.map((t) => (
-                        <option key={t} value={t}>
-                          {t}
+                      {TIMELINE_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {t(opt.labelKey)}
                         </option>
                       ))}
                     </select>
@@ -1395,8 +1613,8 @@ export function ClientPortalPage() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
-                      4. Do you prefer a smaller first release (v1 + v2)?
+                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                      {t('portal.phaseLabel')}
                     </label>
                     <select
                       value={budget.willingToPhase}
@@ -1406,18 +1624,18 @@ export function ClientPortalPage() {
                           willingToPhase: e.target.value as PhasingWillingness,
                         }))
                       }
-                      className="w-full h-10 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                     >
-                      <option value="yes">Yes — launch a smaller core v1 first</option>
-                      <option value="open_to_it">Open to recommendations</option>
-                      <option value="no">No — everything must launch together</option>
-                      <option value="not_sure">Not sure yet</option>
+                      <option value="yes">{t('portal.phaseYes')}</option>
+                      <option value="open_to_it">{t('portal.openToRecommendations')}</option>
+                      <option value="no">{t('portal.phaseNo')}</option>
+                      <option value="not_sure">{t('portal.notSureYet')}</option>
                     </select>
                   </div>
 
                   <div>
-                    <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
-                      5. Can advanced features be developed later?
+                    <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                      {t('portal.laterLabel')}
                     </label>
                     <select
                       value={budget.essentialOverOptional}
@@ -1427,26 +1645,26 @@ export function ClientPortalPage() {
                           essentialOverOptional: e.target.value as PhasingWillingness,
                         }))
                       }
-                      className="w-full h-10 px-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                      className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                     >
-                      <option value="yes">Yes — focus on essential features first</option>
-                      <option value="open_to_it">Open to recommendations</option>
-                      <option value="no">No — advanced features are needed in v1</option>
-                      <option value="not_sure">Not sure yet</option>
+                      <option value="yes">{t('portal.laterYes')}</option>
+                      <option value="open_to_it">{t('portal.openToRecommendations')}</option>
+                      <option value="no">{t('portal.laterNo')}</option>
+                      <option value="not_sure">{t('portal.notSureYet')}</option>
                     </select>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[13px] font-semibold text-[#171b3c] mb-1.5">
-                    Additional Notes on Budget or Timeline (Optional)
+                  <label className="block text-[13px] font-semibold text-[#0C0A08] mb-1.5">
+                    {t('portal.notesLabel')}
                   </label>
                   <textarea
                     rows={2}
                     value={budget.additionalNotes ?? ''}
                     onChange={(e) => setBudget((b) => ({ ...b, additionalNotes: e.target.value }))}
-                    placeholder="Any fixed launch events, board dates, or grant deadlines?"
-                    className="w-full p-3 rounded-xl bg-white/80 border border-[#d6dbf3] text-[13px] text-[#171b3c] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+                    placeholder={t('portal.notesPlaceholder')}
+                    className="w-full p-3 rounded-lg bg-white border border-[#D2CECB] text-[13px] text-[#0C0A08] focus:outline-none focus:bg-white focus:border-[#1A1919]"
                   />
                 </div>
               </Card>
@@ -1464,8 +1682,8 @@ export function ClientPortalPage() {
                 />
                 {blueprintFeedback.length > 0 && (
                   <Card padding="md" className="space-y-2">
-                    <div className="text-[13px] font-semibold text-[#171b3c]">
-                      Your Recorded Blueprint Feedback ({blueprintFeedback.length})
+                    <div className="text-[13px] font-semibold text-[#0C0A08]">
+                      {t('portal.blueprintFeedbackTitle', { count: blueprintFeedback.length })}
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {blueprintFeedback.map((fb, idx) => (
@@ -1481,7 +1699,7 @@ export function ClientPortalPage() {
                               : 'dark'
                           }
                         >
-                          {fb.targetTitle}: {fb.clientAction.replace('_', ' ')}
+                          {fb.targetTitle}: {feedbackActionLabel(fb.clientAction)}
                         </Badge>
                       ))}
                     </div>
@@ -1494,24 +1712,24 @@ export function ClientPortalPage() {
             {((blueprintPayload && step === 5) || (!blueprintPayload && step === 4)) && (
               <Card padding="lg" className="space-y-5">
                 <div>
-                  <h2 className="text-[18px] font-semibold text-[#171b3c]">
-                    Review & Submit Your Responses
+                  <h2 className="text-[18px] font-semibold text-[#0C0A08]">
+                    {t('portal.reviewTitle')}
                   </h2>
-                  <p className="text-[13.5px] text-[#66708f] mt-0.5">
-                    Review your answers below before final submission. This one-time link will lock once submitted.
+                  <p className="text-[13.5px] text-[#6D6C6B] mt-0.5">
+                    {t('portal.reviewIntro')}
                   </p>
                 </div>
 
                 {submitError && (
-                  <div className="rounded-xl bg-[#FBEEED] border border-[#F2C6C4] p-3 text-[13px] text-[#A83834]">
+                  <div className="rounded-lg bg-[#FBEEED] border border-[#F2C6C4] p-3 text-[13px] text-[#A83834]">
                     {submitError}
                   </div>
                 )}
 
                 <div className={`grid grid-cols-1 gap-3 text-[13px] ${blueprintPayload ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
-                  <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3.5">
-                    <div className="text-[#66708f]">Questions Answered</div>
-                    <div className="text-[20px] font-semibold text-[#171b3c] tabular-nums mt-0.5">
+                  <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
+                    <div className="text-[#6D6C6B]">{t('portal.statQuestionsAnswered')}</div>
+                    <div className="text-[20px] font-semibold text-[#0C0A08] tabular-nums mt-0.5">
                       {
                         Object.values(responses).filter(
                           (r) => r.selectedOptions.length > 0 || r.textAnswer?.trim()
@@ -1520,30 +1738,30 @@ export function ClientPortalPage() {
                       / {payload.questions.length}
                     </div>
                   </div>
-                  <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3.5">
-                    <div className="text-[#66708f]">Must-Have Features</div>
-                    <div className="text-[20px] font-semibold text-[#171b3c] tabular-nums mt-0.5">
+                  <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
+                    <div className="text-[#6D6C6B]">{t('portal.statMustHave')}</div>
+                    <div className="text-[20px] font-semibold text-[#0C0A08] tabular-nums mt-0.5">
                       {Object.values(priorities).filter((p) => p === 'must_have').length +
                         additionalFeatures.filter((a) => a.clientPriority === 'must_have').length}
                     </div>
                   </div>
                   {blueprintPayload && (
-                    <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3.5">
-                      <div className="text-[#66708f]">Blueprint Reviews</div>
-                      <div className="text-[20px] font-semibold text-[#171b3c] tabular-nums mt-0.5">
-                        {blueprintFeedback.length} items
+                    <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
+                      <div className="text-[#6D6C6B]">{t('portal.statBlueprintReviews')}</div>
+                      <div className="text-[20px] font-semibold text-[#0C0A08] tabular-nums mt-0.5">
+                        {t('portal.blueprintItems', { count: blueprintFeedback.length })}
                       </div>
                     </div>
                   )}
-                  <div className="rounded-xl bg-[#f4f6ff]/80 border border-[#e6e9f7] p-3.5">
-                    <div className="text-[#66708f]">Budget & Timeline</div>
-                    <div className="text-[14px] font-semibold text-[#171b3c] mt-1">
-                      {budget.approximateBudget} · {budget.preferredTimeline}
+                  <div className="rounded-lg bg-[#F4F2F0] border border-[#E5E2DF] p-3.5">
+                    <div className="text-[#6D6C6B]">{t('portal.stepBudget')}</div>
+                    <div className="text-[14px] font-semibold text-[#0C0A08] mt-1">
+                      {budgetRangeLabel(budget.approximateBudget)} · {timelineLabel(budget.preferredTimeline)}
                     </div>
                   </div>
                 </div>
 
-                <div className="divide-y divide-[#e6e9f7] border border-[#e6e9f7] rounded-xl px-4 bg-white/50">
+                <div className="divide-y divide-[#E5E2DF] border border-[#E5E2DF] rounded-lg px-4 bg-white">
                   {payload.questions.map((q) => {
                     const ans = responses[q.id];
                     const txt =
@@ -1551,11 +1769,11 @@ export function ClientPortalPage() {
                       ans?.englishTranslation?.trim() ||
                       ans?.textAnswer?.trim() ||
                       ans?.originalTranscript?.trim() ||
-                      'Not answered';
+                      t('portal.notAnswered');
                     return (
                       <div key={q.id} className="py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-[13px]">
-                        <span className="text-[#66708f]">{q.prompt}</span>
-                        <span className="font-medium text-[#171b3c] shrink-0">
+                        <span className="text-[#6D6C6B]">{q.prompt}</span>
+                        <span className="font-medium text-[#0C0A08] shrink-0">
                           {txt}
                           {ans?.otherText ? ` (${ans.otherText})` : ''}
                         </span>
@@ -1567,9 +1785,14 @@ export function ClientPortalPage() {
             )}
 
             {/* Navigation Footer */}
-            {draftSavedMsg && (
+            {draftSaved && (
               <div className="text-right text-[12.5px] font-medium text-[#117A40]">
-                {draftSavedMsg}
+                {draftSaved.reviews !== null
+                  ? t('portal.progressSavedWithBlueprint', {
+                      count: draftSaved.answered,
+                      reviews: draftSaved.reviews,
+                    })
+                  : t('portal.progressSaved', { count: draftSaved.answered })}
               </div>
             )}
             <div className="flex flex-wrap items-center justify-between gap-3">
@@ -1580,7 +1803,7 @@ export function ClientPortalPage() {
                 leftIcon={<ArrowLeft className="h-4 w-4" />}
                 onClick={() => setStep((s) => (s > 1 ? ((s - 1) as 1 | 2 | 3 | 4 | 5) : s))}
               >
-                Back
+                {t('common.back')}
               </Button>
 
               <div className="flex items-center gap-2">
@@ -1591,7 +1814,7 @@ export function ClientPortalPage() {
                     disabled={savingDraft}
                     onClick={() => void handleSaveDraft()}
                   >
-                    {savingDraft ? 'Saving...' : 'Save Progress'}
+                    {savingDraft ? t('common.saving') : t('portal.saveProgress')}
                   </Button>
                 )}
 
@@ -1602,7 +1825,7 @@ export function ClientPortalPage() {
                     rightIcon={<ArrowRight className="h-4 w-4" />}
                     onClick={() => setStep((s) => ((s + 1) as 1 | 2 | 3 | 4 | 5))}
                   >
-                    Continue
+                    {t('common.continue')}
                   </Button>
                 ) : (
                   <Button
@@ -1620,14 +1843,20 @@ export function ClientPortalPage() {
                     onClick={() => void handleSubmit()}
                   >
                     {payload.status === 'used'
-                      ? 'Already Submitted'
+                      ? t('portal.alreadySubmitted')
                       : submitting
-                      ? 'Submitting & Updating Scope...'
-                      : 'Submit Clarification Form'}
+                      ? t('portal.submittingScope')
+                      : t('portal.submitForm')}
                   </Button>
                 )}
               </div>
             </div>
+          </div>
+        )}
+
+        {token && (payload || submittedResult) && accessCode.trim() && (
+          <div className="mt-6">
+            <ClientChangeRequestsPanel token={token} accessCode={accessCode} otpCode={otpCode} />
           </div>
         )}
       </main>

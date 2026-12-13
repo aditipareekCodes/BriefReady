@@ -1,410 +1,371 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  ExternalLink,
-  GitBranch,
-  GitCommitHorizontal,
-  GitPullRequest,
-  Link2,
-  Loader2,
-  RefreshCw,
-  UploadCloud,
-} from 'lucide-react';
-import { Badge } from '../components/ui/Badge';
+import { AlertTriangle, GitBranch, Loader2, RefreshCw, UploadCloud } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { EmptyState } from '../components/ui/EmptyState';
 import { HelpTip } from '../components/ui/HelpTip';
-import { MetricCard } from '../components/ui/MetricCard';
+import { GitHubConnectionCard } from '../components/github/GitHubConnectionCard';
+import { GitHubCoverageMetrics } from '../components/github/GitHubCoverageMetrics';
+import { GitHubNeedsReviewList } from '../components/github/GitHubNeedsReviewList';
+import { GitHubRequirementPanel } from '../components/github/GitHubRequirementPanel';
+import { GitHubSyncPanel } from '../components/github/GitHubSyncPanel';
+import { GitHubTraceabilityTable } from '../components/github/GitHubTraceabilityTable';
+import { errorMessage } from '../components/github/githubMeta';
 import { useBriefStore } from '../hooks/briefContext';
+import { translateErrorCode, useI18n } from '../i18n';
 import {
-  disconnectGitHubApi,
-  getGitHubAuthUrlApi,
-  getGitHubCoverageApi,
-  getGitHubStatusApi,
-  listGitHubReposApi,
-  pushGitHubIssuesApi,
-  selectGitHubRepoApi,
-  syncGitHubActivityApi,
-} from '../services/api';
+  assignGitHubWorkLink,
+  disconnectGitHubAccount,
+  disconnectGitHubRepository,
+  dismissGitHubWorkLink,
+  getGitHubAuthUrl,
+  getGitHubConnectionStatus,
+  getGitHubTraceability,
+  listGitHubRepositories,
+  pushApprovedRequirementsToGitHub,
+  selectGitHubRepository,
+  syncGitHubRepository,
+} from '../services/githubApi';
 import type {
-  GitHubCoverageDashboard,
-  GitHubIntegrationStatus,
-  GitHubRepoSummary,
-} from '../types/brief';
+  GitHubConnectionStatus,
+  GitHubRepoOption,
+  GitHubTraceabilityDashboard,
+} from '../types/github';
 
-const DEV_STATUS_BADGE = {
-  not_started: { label: 'Not Started', tone: 'neutral' as const },
-  in_progress: { label: 'In Progress', tone: 'warning' as const },
-  pr_opened: { label: 'PR Opened', tone: 'dark' as const },
-  merged: { label: 'Code Merged', tone: 'success' as const },
-};
+/** Background re-sync interval while the coverage page is open (the sync endpoint allows 6 requests a minute). */
+const AUTO_SYNC_MS = 5 * 60 * 1000;
+/** Upper bound for the back-off after consecutive failed background syncs. */
+const AUTO_SYNC_MAX_BACKOFF_MS = 60 * 60 * 1000;
 
 export function GitHubCoveragePage() {
   const { activeBrief, showToast } = useBriefStore();
+  const { t } = useI18n();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const [status, setStatus] = useState<GitHubIntegrationStatus | null>(null);
-  const [repos, setRepos] = useState<GitHubRepoSummary[]>([]);
-  const [dashboard, setDashboard] = useState<GitHubCoverageDashboard | null>(null);
-  const [selectedRepoFull, setSelectedRepoFull] = useState('');
-  const [loading, setLoading] = useState(true);
+  const [status, setStatus] = useState<GitHubConnectionStatus | null>(null);
+  const [dashboardState, setDashboard] = useState<GitHubTraceabilityDashboard | null>(null);
+  const [repos, setRepos] = useState<GitHubRepoOption[]>([]);
+  const [reposLoading, setReposLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [syncing, setSyncing] = useState(false);
+  const [selection, setSelection] = useState<{ briefId: string; requirementId: string } | null>(null);
+  const repoRequestId = useRef(0);
+  // One sync at a time (manual or background); background failures back off exponentially.
+  const syncInFlight = useRef(false);
+  const autoFailures = useRef(0);
+  const lastAutoAttempt = useRef(0);
+  const [autoTick, setAutoTick] = useState(0);
 
   const briefId = activeBrief?.id;
+  // Never show another project's data while the active project's dashboard is loading.
+  const dashboard = dashboardState && dashboardState.briefId === briefId ? dashboardState : null;
+  // Selection is scoped to the brief it was made in, so switching projects closes the panel.
+  const selectedReq = selection && selection.briefId === briefId ? selection.requirementId : null;
+  const setSelectedReq = (requirementId: string | null) =>
+    setSelection(requirementId && briefId ? { briefId, requirementId } : null);
 
+  // OAuth callback result (?github=connected | ?github=error&reason=<code>)
   useEffect(() => {
     const gState = searchParams.get('github');
     if (!gState) return;
     if (gState === 'connected') {
-      showToast('GitHub connected successfully.', 'success');
+      showToast(t('github.connectedToast'), 'success');
     } else if (gState === 'error') {
-      showToast(`GitHub connection failed: ${searchParams.get('reason') || 'denied'}`, 'error');
+      const code = searchParams.get('reason') || '';
+      showToast(t('github.connectionFailed', { reason: translateErrorCode(code) ?? code }), 'error');
     }
     const next = new URLSearchParams(searchParams);
     next.delete('github');
     next.delete('reason');
     setSearchParams(next, { replace: true });
-  }, [searchParams, setSearchParams, showToast]);
+  }, [searchParams, setSearchParams, showToast, t]);
 
-  const loadData = useCallback(async () => {
+  const loadDashboard = useCallback(async () => {
     if (!briefId) return;
-    setLoading(true);
+    setDashboard(await getGitHubTraceability(briefId));
+  }, [briefId]);
+
+  const loadAll = useCallback(async () => {
+    if (!briefId) return;
     try {
-      const [st, cov] = await Promise.all([getGitHubStatusApi(), getGitHubCoverageApi(briefId)]);
+      const [st, cov] = await Promise.all([getGitHubConnectionStatus(), getGitHubTraceability(briefId)]);
       setStatus(st);
       setDashboard(cov);
-      if (cov.repoMapping?.fullName) {
-        setSelectedRepoFull(cov.repoMapping.fullName);
-      }
-      if (st.connected) {
-        try {
-          const rList = await listGitHubReposApi();
-          setRepos(rList);
-        } catch {
-          setRepos([]);
-        }
-      } else {
-        setRepos([]);
-      }
+      setLoadError(null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to load GitHub coverage.', 'error');
-    } finally {
-      setLoading(false);
+      setLoadError(errorMessage(err, t('github.loadFailed')));
     }
-  }, [briefId, showToast]);
+  }, [briefId, t]);
 
   useEffect(() => {
-    void loadData();
-  }, [loadData]);
+    void loadAll();
+  }, [loadAll]);
+
+  const searchRepos = useCallback(
+    async (query: string) => {
+      const reqId = ++repoRequestId.current;
+      setReposLoading(true);
+      try {
+        const list = await listGitHubRepositories(query);
+        if (reqId === repoRequestId.current) setRepos(list);
+      } catch (err) {
+        if (reqId === repoRequestId.current) {
+          setRepos([]);
+          showToast(errorMessage(err, t('github.loadFailed')), 'error');
+          // A revoked token changes the connection state; refresh it.
+          setStatus(await getGitHubConnectionStatus().catch(() => null));
+        }
+      } finally {
+        if (reqId === repoRequestId.current) setReposLoading(false);
+      }
+    },
+    [showToast, t]
+  );
+
+  /** Runs a mutation, toasts the outcome and refreshes connection status (a 409 github_token_revoked changes it). */
+  const mutate = async <T,>(action: () => Promise<T>, success: string, after?: (result: T) => unknown) => {
+    setBusy(true);
+    try {
+      const result = await action();
+      if (after) await after(result);
+      showToast(success, 'success');
+    } catch (err) {
+      showToast(errorMessage(err, t('github.loadFailed')), 'error');
+      const st = await getGitHubConnectionStatus().catch(() => null);
+      if (st) setStatus(st);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const handleConnect = async () => {
     setBusy(true);
     try {
-      const { authUrl } = await getGitHubAuthUrlApi('/app/github');
-      window.location.href = authUrl;
+      const { authUrl } = await getGitHubAuthUrl('/app/github');
+      window.location.assign(authUrl);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Cannot start GitHub OAuth.', 'error');
-      setBusy(false);
-    }
-  };
-
-  const handleDisconnect = async () => {
-    setBusy(true);
-    try {
-      await disconnectGitHubApi();
-      showToast('GitHub disconnected.', 'info');
-      await loadData();
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to disconnect GitHub.', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handleBindRepo = async () => {
-    if (!briefId || !selectedRepoFull) return;
-    const match = repos.find((r) => r.fullName === selectedRepoFull);
-    const [owner, name] = selectedRepoFull.split('/');
-    if (!owner || !name) return;
-    setBusy(true);
-    try {
-      await selectGitHubRepoApi(briefId, {
-        repoOwner: owner,
-        repoName: name,
-        repoId: match?.id,
-        defaultBranch: match?.defaultBranch || 'main',
-      });
-      showToast(`Repository ${selectedRepoFull} linked to project.`, 'success');
-      await loadData();
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to bind repository.', 'error');
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const handlePushIssues = async () => {
-    if (!briefId) return;
-    setBusy(true);
-    try {
-      const cov = await pushGitHubIssuesApi(briefId);
-      setDashboard(cov);
-      showToast('Confirmed requirements pushed to GitHub Issues.', 'success');
-    } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to push GitHub Issues.', 'error');
-    } finally {
+      showToast(errorMessage(err, t('github.loadFailed')), 'error');
       setBusy(false);
     }
   };
 
   const handleSync = async () => {
     if (!briefId) return;
-    setBusy(true);
+    if (syncInFlight.current) {
+      showToast(t('github.syncAlreadyRunning'), 'info');
+      return;
+    }
+    syncInFlight.current = true;
+    setSyncing(true);
     try {
-      const cov = await syncGitHubActivityApi(briefId);
-      setDashboard(cov);
-      showToast('Synced commits, PRs, and issue states from GitHub.', 'success');
+      setDashboard(await syncGitHubRepository(briefId));
+      showToast(t('github.syncDone'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'GitHub sync failed.', 'error');
+      showToast(errorMessage(err, t('github.loadFailed')), 'error');
+      // The failed / partial run is recorded server-side: show it.
+      await Promise.all([
+        loadDashboard().catch(() => undefined),
+        getGitHubConnectionStatus().then(setStatus).catch(() => undefined),
+      ]);
     } finally {
-      setBusy(false);
+      syncInFlight.current = false;
+      setSyncing(false);
+      setAutoTick((n) => n + 1); // re-plan the background schedule from the new state
     }
   };
 
-  if (!activeBrief) {
+  // Keep coverage current even without webhooks: quietly re-sync stale data while this page is open and visible.
+  // Never overlaps another sync, pauses while the tab is hidden (resumes when it becomes visible), honours the
+  // server-reported GitHub rate-limit reset time and backs off exponentially after failures.
+  const repoMappingId = dashboard?.repoMapping?.id ?? null;
+  const lastSyncedAt = dashboard?.repoMapping?.lastSyncedAt ?? null;
+  const rateLimitedUntil = dashboard?.rateLimitedUntil ?? null;
+  const connected = Boolean(status?.connected);
+  useEffect(() => {
+    if (!briefId || !repoMappingId || !connected) return;
+    const last = lastSyncedAt ? Date.parse(lastSyncedAt) : Number.NaN;
+    const blocked = rateLimitedUntil ? Date.parse(rateLimitedUntil) : Number.NaN;
+    const backoff = Math.min(AUTO_SYNC_MS * 2 ** autoFailures.current, AUTO_SYNC_MAX_BACKOFF_MS);
+    const dueAt = Math.max(
+      Number.isFinite(last) ? last + AUTO_SYNC_MS : 0,
+      lastAutoAttempt.current ? lastAutoAttempt.current + backoff : 0,
+      Number.isFinite(blocked) ? blocked + 5000 : 0
+    );
+    let cancelled = false;
+    const quietSync = async () => {
+      if (cancelled || syncInFlight.current || document.visibilityState !== 'visible' || Date.now() < dueAt) return;
+      syncInFlight.current = true;
+      lastAutoAttempt.current = Date.now();
+      try {
+        const fresh = await syncGitHubRepository(briefId);
+        autoFailures.current = 0;
+        if (!cancelled) setDashboard(fresh);
+      } catch {
+        // Recorded server-side (sync runs / rate-limit reset); reload so the panel shows it, then back off.
+        autoFailures.current += 1;
+        if (!cancelled) await loadDashboard().catch(() => undefined);
+      } finally {
+        syncInFlight.current = false;
+        if (!cancelled) setAutoTick((n) => n + 1);
+      }
+    };
+    const timer = window.setTimeout(() => void quietSync(), Math.max(1000, dueAt - Date.now()));
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void quietSync();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [briefId, repoMappingId, connected, lastSyncedAt, rateLimitedUntil, autoTick, loadDashboard]);
+
+  if (!activeBrief || !briefId) {
     return (
       <EmptyState
         icon={<GitBranch className="h-6 w-6" />}
-        title="No active project selected"
-        description="Select a project to map confirmed requirements to GitHub Issues and track coverage."
+        title={t('common.noActiveProject')}
+        description={t('github.noProjectDescription')}
       />
     );
   }
+
+  const repo = dashboard?.repoMapping ?? null;
+  const loading = !dashboard && !loadError;
+  const refresh = async () => {
+    setRefreshing(true);
+    await loadAll();
+    setRefreshing(false);
+  };
+  const canUseGitHub = Boolean(status?.connected);
+  const unmappedCount = dashboard?.unmapped ?? 0;
+
+  const subtitle = t('github.pageSubtitle');
+  const nameIdx = subtitle.indexOf('{name}');
+  const subtitleBefore = nameIdx >= 0 ? subtitle.slice(0, nameIdx) : subtitle;
+  const subtitleAfter = nameIdx >= 0 ? subtitle.slice(nameIdx + '{name}'.length) : '';
 
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] font-semibold text-[#171b3c]">
-              GitHub Requirement Coverage Tracker
-            </h1>
-            <HelpTip
-              term="Traceable Development"
-              explanation="Converts confirmed BriefReady requirements (BR-XXX) into GitHub Issues idempotently and tracks commits/PRs referencing 'Closes BR-XXX'."
-            />
+            <h1 className="text-[24px] font-semibold text-[#0C0A08]">{t('github.pageTitle')}</h1>
+            <HelpTip term={t('github.helpTerm')} explanation={t('github.helpExplanation')} />
           </div>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Track real commits, PRs, and unlinked work against{' '}
-            <strong className="text-[#171b3c]">{activeBrief.name}</strong>.
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {subtitleBefore}
+            <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+            {subtitleAfter}
           </p>
         </div>
-
         <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="secondary"
             size="sm"
-            disabled={busy || !status?.connected || !dashboard?.repoMapping}
-            leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />}
-            onClick={() => void handleSync()}
+            disabled={refreshing || busy}
+            leftIcon={<RefreshCw className={`h-3.5 w-3.5 ${refreshing ? 'animate-spin' : ''}`} />}
+            onClick={() => void refresh()}
           >
-            Sync GitHub Activity
+            {t('github.refresh')}
           </Button>
           <Button
             variant="lime"
             size="sm"
-            disabled={busy || !status?.connected || !dashboard?.repoMapping}
+            disabled={busy || !canUseGitHub || !repo || unmappedCount === 0}
             leftIcon={<UploadCloud className="h-3.5 w-3.5" />}
-            onClick={() => void handlePushIssues()}
+            onClick={() => {
+              if (!repo || !window.confirm(t('github.pushIssuesConfirm', { repo: repo.fullName }))) return;
+              void mutate(() => pushApprovedRequirementsToGitHub(briefId), t('github.issuesPushed'), (d) => setDashboard(d));
+            }}
           >
-            Push Confirmed Issues
+            {t('github.pushIssues')}
           </Button>
         </div>
       </div>
 
-      {/* GitHub Connection Card */}
-      <Card padding="lg" className="space-y-4">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-[16px] font-semibold text-[#171b3c]">GitHub OAuth Connection</h2>
-              {loading ? (
-                <Badge tone="neutral">Checking...</Badge>
-              ) : status?.connected ? (
-                <Badge tone="success" dot>
-                  Connected (@{status.githubLogin || 'authorized'})
-                </Badge>
-              ) : status?.configured ? (
-                <Badge tone="warning" dot>
-                  Not Connected
-                </Badge>
-              ) : (
-                <Badge tone="error" dot>
-                  Credentials Not Configured
-                </Badge>
-              )}
-            </div>
-            <p className="text-[13px] text-[#66708f]">{status?.message}</p>
-          </div>
+      <GitHubConnectionCard
+        status={status}
+        repoMapping={repo}
+        repos={repos}
+        reposLoading={reposLoading}
+        busy={busy}
+        onConnect={() => void handleConnect()}
+        onDisconnectAccount={() => {
+          if (!window.confirm(t('github.disconnectAccountConfirm'))) return;
+          void mutate(() => disconnectGitHubAccount(), t('github.disconnectedToast'), async () => {
+            setRepos([]);
+            await loadAll();
+          });
+        }}
+        onSearchRepos={searchRepos}
+        onSelectRepo={(r) =>
+          void mutate(() => selectGitHubRepository(briefId, r), t('github.repoLinked', { repo: r.fullName }), () => loadDashboard())
+        }
+        onDisconnectRepo={() => {
+          if (!repo || !window.confirm(t('github.disconnectRepoConfirm', { repo: repo.fullName }))) return;
+          void mutate(() => disconnectGitHubRepository(briefId), t('github.repoDisconnected'), () => loadDashboard());
+        }}
+      />
 
-          {status?.connected ? (
-            <Button variant="secondary" size="sm" disabled={busy} onClick={() => void handleDisconnect()}>
-              Disconnect GitHub
-            </Button>
-          ) : (
-            <Button
-              variant="primary"
-              size="sm"
-              disabled={busy || !status?.configured}
-              onClick={() => void handleConnect()}
-            >
-              Connect GitHub
-            </Button>
-          )}
-        </div>
-
-        {status?.connected && (
-          <div className="pt-3 border-t border-[#e6e9f7] flex flex-col sm:flex-row gap-2.5 sm:items-center">
-            <select
-              value={selectedRepoFull}
-              onChange={(e) => setSelectedRepoFull(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-xl border border-[#e6e9f7] bg-white/85 text-[13px] text-[#171b3c]"
-            >
-              <option value="">Select authorized GitHub repository...</option>
-              {repos.map((r) => (
-                <option key={r.id} value={r.fullName}>
-                  {r.fullName} {r.private ? '(private)' : '(public)'}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="primary"
-              size="sm"
-              leftIcon={<Link2 className="h-3.5 w-3.5" />}
-              disabled={!selectedRepoFull || busy}
-              onClick={() => void handleBindRepo()}
-            >
-              Link Repository
-            </Button>
-          </div>
-        )}
-      </Card>
-
-      {loading || !dashboard ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Loading requirement coverage...</span>
+      {loading && !dashboard ? (
+        <Card padding="lg" className="flex items-center justify-center gap-2 py-12 text-[13.5px] text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+          <span>{t('github.loading')}</span>
         </Card>
-      ) : (
+      ) : loadError && !dashboard ? (
+        <Card padding="lg" className="flex flex-col items-center gap-3 py-10 text-center">
+          <AlertTriangle className="h-6 w-6 text-[#D9534F]" />
+          <p className="text-[13.5px] text-[#A83834]">{loadError}</p>
+          <Button variant="secondary" size="sm" disabled={refreshing} onClick={() => void refresh()}>
+            {t('github.retry')}
+          </Button>
+        </Card>
+      ) : dashboard ? (
         <>
-          <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-            <MetricCard
-              label="Confirmed Scope"
-              value={dashboard.totalConfirmedRequirements}
-              subtitle={`${dashboard.issuesCreated} issue(s) mapped`}
-              icon={<GitBranch className="h-4 w-4 text-[#7769d8]" />}
+          <GitHubCoverageMetrics dashboard={dashboard} />
+          <GitHubTraceabilityTable rows={dashboard.rows} selectedId={selectedReq} onOpen={setSelectedReq} />
+          {repo && (
+            <GitHubNeedsReviewList
+              items={dashboard.needsReview}
+              requirements={dashboard.rows}
+              busy={busy}
+              onAssign={(linkId, reqId) =>
+                void mutate(() => assignGitHubWorkLink(briefId, linkId, reqId), t('github.workLinked'), (d) => setDashboard(d))
+              }
+              onDismiss={(linkId) =>
+                void mutate(() => dismissGitHubWorkLink(briefId, linkId), t('github.linkDismissed'), (d) => setDashboard(d))
+              }
             />
-            <MetricCard
-              label="Not Started"
-              value={dashboard.notStarted}
-              subtitle="No commits yet"
-              icon={<Link2 className="h-4 w-4 text-[#7769d8]" />}
-            />
-            <MetricCard
-              label="In Progress"
-              value={dashboard.inProgress}
-              subtitle="Linked commits"
-              icon={<GitCommitHorizontal className="h-4 w-4 text-[#7769d8]" />}
-            />
-            <MetricCard
-              label="PR Opened"
-              value={dashboard.prOpened}
-              subtitle="In review"
-              icon={<GitPullRequest className="h-4 w-4 text-[#7769d8]" />}
-            />
-            <MetricCard
-              label="Merged"
-              value={dashboard.merged}
-              subtitle={`${dashboard.coveragePercent}% dev activity`}
-              icon={<CheckCircle2 className="h-4 w-4 text-[#7769d8]" />}
-            />
-          </div>
-
-          <Card padding="sm" className="bg-[#f7f8fd]/80 border-[#dde2f5] text-[12px] text-[#4c5577] flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 text-[#7769d8] shrink-0" />
-            <span>{dashboard.verificationDisclaimer}</span>
-          </Card>
-
-          {/* Linked Issues Table/Cards */}
-          <div className="space-y-3">
-            <h2 className="text-[16px] font-semibold text-[#171b3c]">
-              Mapped GitHub Issues ({dashboard.issueMappings.length})
-            </h2>
-            {dashboard.issueMappings.length === 0 ? (
-              <Card padding="md" className="text-[13px] text-[#66708f]">
-                No GitHub issues mapped yet. Connect GitHub, link a repository, and click Push Confirmed Issues.
-              </Card>
-            ) : (
-              dashboard.issueMappings.map((iss) => {
-                const badge = DEV_STATUS_BADGE[iss.devStatus];
-                return (
-                  <Card key={iss.id} padding="md" className="space-y-2">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md bg-[#eef0fc] text-[#5148a9] text-[11px] font-semibold">
-                          {iss.requirementCode}
-                        </span>
-                        <h3 className="text-[14px] font-semibold text-[#171b3c]">{iss.issueTitle}</h3>
-                        <Badge tone={badge.tone}>{badge.label}</Badge>
-                      </div>
-                      <a
-                        href={iss.githubIssueUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5148a9] hover:underline"
-                      >
-                        #{iss.githubIssueNumber} <ExternalLink className="h-3.5 w-3.5" />
-                      </a>
-                    </div>
-
-                    <div className="flex flex-wrap gap-4 text-[12px] text-[#66708f]">
-                      <span className="inline-flex items-center gap-1">
-                        <GitCommitHorizontal className="h-3.5 w-3.5" />
-                        {iss.linkedCommits.length} commit(s)
-                      </span>
-                      <span className="inline-flex items-center gap-1">
-                        <GitPullRequest className="h-3.5 w-3.5" />
-                        {iss.linkedPrs.length} pull request(s)
-                      </span>
-                    </div>
-                  </Card>
-                );
-              })
-            )}
-          </div>
-
-          {dashboard.recentEvents.length > 0 && (
-            <div className="space-y-2.5">
-              <h2 className="text-[16px] font-semibold text-[#171b3c]">
-                Recent GitHub Webhook Events &amp; Out-of-Scope Alerts
-              </h2>
-              {dashboard.recentEvents.map((ev) => (
-                <Card key={ev.id} padding="sm" className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 text-[12.5px] text-[#171b3c]">
-                    {ev.flaggedOutOfScope && <AlertTriangle className="h-4 w-4 text-[#d69e2e]" />}
-                    <span>{ev.payloadSummary}</span>
-                  </div>
-                  <Badge tone={ev.flaggedOutOfScope ? 'warning' : 'success'}>
-                    {ev.flaggedOutOfScope ? 'Unmatched / Check Scope' : ev.requirementCode || ev.eventType}
-                  </Badge>
-                </Card>
-              ))}
-            </div>
+          )}
+          {repo && (
+            <>
+              <GitHubSyncPanel dashboard={dashboard} canSync={canUseGitHub} syncing={syncing} onSync={() => void handleSync()} />
+              {canUseGitHub && <p className="text-[12px] text-[#6D6C6B]">{t('github.autoSyncNote')}</p>}
+            </>
           )}
         </>
+      ) : null}
+
+      {selectedReq && (
+        <GitHubRequirementPanel
+          key={selectedReq}
+          briefId={briefId}
+          requirementId={selectedReq}
+          hasRepo={Boolean(repo)}
+          canUseGitHub={canUseGitHub}
+          onClose={() => setSelectedReq(null)}
+          onChanged={() => {
+            void loadDashboard().catch(() => undefined);
+            // A revoked token (409 github_token_revoked) changes the connection state shown on the page.
+            void getGitHubConnectionStatus().then(setStatus).catch(() => undefined);
+          }}
+          notify={(message, tone) => showToast(message, tone)}
+        />
       )}
     </div>
   );

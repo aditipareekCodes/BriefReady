@@ -37,26 +37,44 @@ import type {
   AgreementVerifyResult,
   ApprovedBriefVersion,
 } from '../types/brief';
-import { formatShortDate } from '../utils/scoring';
+import { useI18n, type TranslationKey } from '../i18n';
 
-function getVersionStatusMeta(status: ApprovedBriefVersion['status']) {
+const SHORT_DATE: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  numberingSystem: 'latn',
+};
+
+function getVersionStatusMeta(status: ApprovedBriefVersion['status']): {
+  labelKey: TranslationKey;
+  tone: 'success' | 'neutral' | 'warning';
+} {
   if (status === 'approved') {
-    return { label: 'Mutually Approved', tone: 'success' as const };
+    return { labelKey: 'agreements.statusMutuallyApproved', tone: 'success' };
   }
   if (status === 'superseded') {
-    return { label: 'Superseded', tone: 'neutral' as const };
+    return { labelKey: 'agreements.statusSuperseded', tone: 'neutral' };
   }
-  return { label: 'Pending Approval', tone: 'warning' as const };
+  return { labelKey: 'agreements.statusPendingApproval', tone: 'warning' };
+}
+
+/** Split a translated sentence around a `{token}` placeholder so a JSX element can be placed there. */
+function splitAround(text: string, token: string): [string, string] {
+  const idx = text.indexOf(`{${token}}`);
+  if (idx < 0) return [text, ''];
+  return [text.slice(0, idx), text.slice(idx + token.length + 2)];
 }
 
 export function AgreementsTestsPage() {
   const { activeBrief, refreshBriefs, showToast } = useBriefStore();
+  const { t, formatDate } = useI18n();
   const [versions, setVersions] = useState<ApprovedBriefVersion[]>([]);
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
   const [tests, setTests] = useState<AcceptanceTestItem[]>([]);
   const [verifyResult, setVerifyResult] = useState<AgreementVerifyResult | null>(null);
   const [showNewVersionForm, setShowNewVersionForm] = useState(false);
-  const [changeNote, setChangeNote] = useState('Agreed scope snapshot for approval');
+  const [changeNote, setChangeNote] = useState(() => t('agreements.defaultChangeNote'));
   const [copiedVersionId, setCopiedVersionId] = useState<string | null>(null);
   const [testsExpanded, setTestsExpanded] = useState(false);
   const [loading, setLoading] = useState(true);
@@ -80,11 +98,11 @@ export function AgreementsTestsPage() {
       setTests(atList);
       setSelectedVersionId(vers[0]?.id ?? null);
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Unable to load agreement records.', 'error');
+      showToast(err instanceof Error ? err.message : t('agreements.loadFailed'), 'error');
     } finally {
       setLoading(false);
     }
-  }, [briefId, showToast]);
+  }, [briefId, showToast, t]);
 
   useEffect(() => {
     void loadAll();
@@ -101,7 +119,7 @@ export function AgreementsTestsPage() {
       : null;
 
   const verifiedTestsCount = useMemo(
-    () => tests.filter((t) => t.testStatus === 'verified_by_human').length,
+    () => tests.filter((test) => test.testStatus === 'verified_by_human').length,
     [tests]
   );
 
@@ -115,7 +133,7 @@ export function AgreementsTestsPage() {
   const handleCreateVersion = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!briefId) return;
-    const summary = changeNote.trim() || 'Agreement snapshot created for approval';
+    const summary = changeNote.trim() || t('agreements.fallbackChangeNote');
     setBusyAction('create-version');
     try {
       const created = await createAgreementVersionApi(briefId, summary);
@@ -125,12 +143,9 @@ export function AgreementsTestsPage() {
       setVerifyResult(null);
       setShowNewVersionForm(false);
       await refreshBriefs();
-      showToast(
-        `Created Agreement v${created.versionNumber} with a new SHA-256 fingerprint.`,
-        'success'
-      );
+      showToast(t('agreements.createdToast', { version: created.versionNumber }), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to create agreement version.', 'error');
+      showToast(err instanceof Error ? err.message : t('agreements.createFailed'), 'error');
     } finally {
       setBusyAction(null);
     }
@@ -151,16 +166,16 @@ export function AgreementsTestsPage() {
         const ok = document.execCommand('copy');
         document.body.removeChild(textarea);
         if (!ok) {
-          throw new Error('Clipboard write blocked');
+          throw new Error('Clipboard write blocked'); // i18n-ignore (internal, never shown)
         }
       }
       setCopiedVersionId(version.id);
-      showToast(`Copied SHA-256 fingerprint for v${version.versionNumber}.`, 'success');
+      showToast(t('agreements.copiedToast', { version: version.versionNumber }), 'success');
       window.setTimeout(() => {
         setCopiedVersionId((curr) => (curr === version.id ? null : curr));
       }, 2200);
     } catch {
-      showToast('Unable to copy automatically. Select and copy the fingerprint manually.', 'error');
+      showToast(t('agreements.copyFailed'), 'error');
     }
   };
 
@@ -172,12 +187,12 @@ export function AgreementsTestsPage() {
       setVerifyResult(res);
       showToast(
         res.integrityValid
-          ? `Version v${res.versionNumber} verified: Agreement Unchanged.`
-          : `Version v${res.versionNumber} warning: Agreement Modified!`,
+          ? t('agreements.verifiedToast', { version: res.versionNumber })
+          : t('agreements.modifiedToast', { version: res.versionNumber }),
         res.integrityValid ? 'success' : 'error'
       );
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Integrity verification failed.', 'error');
+      showToast(err instanceof Error ? err.message : t('agreements.verifyFailed'), 'error');
     } finally {
       setBusyAction(null);
     }
@@ -190,9 +205,9 @@ export function AgreementsTestsPage() {
       const updated = await approveAgreementApi(briefId, selectedVersion.id);
       setVersions((prev) => prev.map((v) => (v.id === updated.id ? updated : v)));
       await refreshBriefs();
-      showToast(`Freelancer approval recorded for v${updated.versionNumber}.`, 'success');
+      showToast(t('agreements.approvalRecorded', { version: updated.versionNumber }), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to record approval.', 'error');
+      showToast(err instanceof Error ? err.message : t('agreements.approvalFailed'), 'error');
     } finally {
       setBusyAction(null);
     }
@@ -204,9 +219,9 @@ export function AgreementsTestsPage() {
     try {
       const updated = await generateAcceptanceTestsApi(briefId, 'auto');
       setTests(updated);
-      showToast('Acceptance tests updated from project requirements.', 'success');
+      showToast(t('agreements.testsUpdated'), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Failed to generate acceptance tests.', 'error');
+      showToast(err instanceof Error ? err.message : t('agreements.testsGenerateFailed'), 'error');
     } finally {
       setBusyAction(null);
     }
@@ -216,9 +231,9 @@ export function AgreementsTestsPage() {
     if (!briefId) return;
     try {
       const updated = await toggleAcceptanceTestHumanVerifiedApi(briefId, testId);
-      setTests((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+      setTests((prev) => prev.map((test) => (test.id === updated.id ? updated : test)));
     } catch (err) {
-      showToast(err instanceof Error ? err.message : 'Could not update test status.', 'error');
+      showToast(err instanceof Error ? err.message : t('agreements.testStatusUpdateFailed'), 'error');
     }
   };
 
@@ -226,14 +241,16 @@ export function AgreementsTestsPage() {
     return (
       <EmptyState
         icon={<FileCheck2 className="h-6 w-6" />}
-        title="No active project selected"
-        description="Select a project brief to create and verify its SHA-256 Digital Fingerprint."
+        title={t('common.noActiveProject')}
+        description={t('agreements.noProjectDescription')}
       />
     );
   }
 
   const isBusy = busyAction !== null;
   const selectedStatusMeta = selectedVersion ? getVersionStatusMeta(selectedVersion.status) : null;
+  const [emptyBodyBefore, emptyBodyAfter] = splitAround(t('agreements.emptyBody'), 'name');
+  const [noTestsBefore, noTestsAfter] = splitAround(t('agreements.noTests'), 'action');
 
   return (
     <div className="space-y-6 max-w-5xl">
@@ -241,16 +258,16 @@ export function AgreementsTestsPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-[26px] sm:text-[28px] font-semibold tracking-tight text-[#171b3c]">
-              Digital Fingerprint
+            <h1 className="text-[26px] sm:text-[28px] font-semibold tracking-tight text-[#0C0A08]">
+              {t('agreements.pageTitle')}
             </h1>
             <HelpTip
-              term="SHA-256 Digital Fingerprint"
-              explanation="Creates a unique SHA-256 fingerprint from the saved project agreement snapshot so you can verify whether content changed. SHA-256 checks data integrity only; it is not legal notarization or proof of identity."
+              term={t('agreements.helpTerm')}
+              explanation={t('agreements.helpExplanation')}
             />
           </div>
-          <p className="text-[14px] text-[#66708f] mt-1">
-            Create and verify a unique digital identity for your project agreement.
+          <p className="text-[14px] text-[#6D6C6B] mt-1">
+            {t('agreements.pageSubtitle')}
           </p>
         </div>
 
@@ -262,30 +279,31 @@ export function AgreementsTestsPage() {
             leftIcon={<Plus className="h-3.5 w-3.5" />}
             onClick={() => setShowNewVersionForm((prev) => !prev)}
           >
-            {showNewVersionForm ? 'Cancel New Version' : 'New Version'}
+            {showNewVersionForm ? t('agreements.cancelNewVersion') : t('agreements.newVersion')}
           </Button>
         )}
       </div>
 
       {loading ? (
-        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-14 text-[#66708f]">
-          <Loader2 className="h-5 w-5 animate-spin text-[#7769d8]" />
-          <span>Loading agreement fingerprint and version history...</span>
+        <Card padding="lg" className="flex items-center justify-center gap-2.5 py-14 text-[#6D6C6B]">
+          <Loader2 className="h-5 w-5 animate-spin text-[#0C0A08]" />
+          <span>{t('agreements.loadingRecords')}</span>
         </Card>
       ) : !selectedVersion ? (
         /* Empty state when no agreement version exists yet */
         <Card padding="lg" className="space-y-4">
           <div className="flex items-start gap-3">
-            <div className="h-11 w-11 rounded-2xl bg-[#ece9ff] border border-[#cfc8fb] text-[#5148a9] flex items-center justify-center shrink-0">
+            <div className="h-11 w-11 rounded-xl bg-[#EEECE8] border border-[#D2CECB] text-[#0C0A08] flex items-center justify-center shrink-0">
               <Fingerprint className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-[17px] font-semibold text-[#171b3c]">
-                No Digital Fingerprint Created Yet
+              <h2 className="text-[17px] font-semibold text-[#0C0A08]">
+                {t('agreements.emptyTitle')}
               </h2>
-              <p className="text-[13.5px] text-[#66708f] mt-1">
-                Create version 1 for <strong className="text-[#171b3c]">{activeBrief.name}</strong>{' '}
-                to lock the current agreement snapshot and compute its SHA-256 digital fingerprint.
+              <p className="text-[13.5px] text-[#6D6C6B] mt-1">
+                {emptyBodyBefore}
+                <strong className="text-[#0C0A08]">{activeBrief.name}</strong>
+                {emptyBodyAfter}
               </p>
             </div>
           </div>
@@ -295,9 +313,9 @@ export function AgreementsTestsPage() {
               type="text"
               value={changeNote}
               onChange={(e) => setChangeNote(e.target.value)}
-              placeholder="Short version note (e.g., Initial agreed MVP scope)"
-              aria-label="Agreement version note"
-              className="flex-1 h-10 px-3.5 rounded-xl border border-[#d6dbf3] bg-white/85 text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:bg-white focus:border-[#7769d8]"
+              placeholder={t('agreements.notePlaceholder')}
+              aria-label={t('agreements.noteAriaLabel')}
+              className="flex-1 h-10 px-3.5 rounded-lg border border-[#D2CECB] bg-white text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919]"
             />
             <Button
               type="submit"
@@ -312,7 +330,7 @@ export function AgreementsTestsPage() {
                 )
               }
             >
-              Generate Digital Fingerprint (v1)
+              {t('agreements.generateFirst')}
             </Button>
           </form>
         </Card>
@@ -320,13 +338,15 @@ export function AgreementsTestsPage() {
         <>
           {/* Optional inline New Version creator (preserving prior approved versions) */}
           {showNewVersionForm && (
-            <Card padding="md" className="space-y-3 border-[#cfc8fb] bg-[#f8f7ff]/90">
+            <Card padding="md" className="space-y-3 border-[#D2CECB] bg-[#f8f7ff]/90">
               <div className="flex items-center justify-between gap-2">
-                <h2 className="text-[14px] font-semibold text-[#171b3c]">
-                  Create Version v{(versions[0]?.versionNumber ?? selectedVersion.versionNumber) + 1}
+                <h2 className="text-[14px] font-semibold text-[#0C0A08]">
+                  {t('agreements.createVersionTitle', {
+                    version: (versions[0]?.versionNumber ?? selectedVersion.versionNumber) + 1,
+                  })}
                 </h2>
-                <span className="text-[12px] text-[#66708f]">
-                  Previous approved versions stay preserved in history.
+                <span className="text-[12px] text-[#6D6C6B]">
+                  {t('agreements.historyPreserved')}
                 </span>
               </div>
               <form onSubmit={(e) => void handleCreateVersion(e)} className="flex flex-col sm:flex-row gap-2.5">
@@ -334,9 +354,9 @@ export function AgreementsTestsPage() {
                   type="text"
                   value={changeNote}
                   onChange={(e) => setChangeNote(e.target.value)}
-                  placeholder="Describe what changed in this agreement version"
-                  aria-label="New agreement version note"
-                  className="flex-1 h-9 px-3 rounded-xl border border-[#d6dbf3] bg-white text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                  placeholder={t('agreements.newNotePlaceholder')}
+                  aria-label={t('agreements.newNoteAriaLabel')}
+                  className="flex-1 h-9 px-3 rounded-lg border border-[#D2CECB] bg-white text-[13px] text-[#0C0A08] focus:outline-none focus:border-[#1A1919]"
                 />
                 <Button
                   type="submit"
@@ -351,7 +371,7 @@ export function AgreementsTestsPage() {
                     )
                   }
                 >
-                  Save New Version
+                  {t('agreements.saveNewVersion')}
                 </Button>
               </form>
             </Card>
@@ -361,37 +381,37 @@ export function AgreementsTestsPage() {
           <Card padding="md">
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#727b99]">
-                  Project Name
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                  {t('agreements.projectName')}
                 </p>
-                <p className="text-[15px] font-semibold text-[#171b3c] mt-1 truncate" title={activeBrief.name}>
+                <p className="text-[15px] font-semibold text-[#0C0A08] mt-1 truncate" title={activeBrief.name}>
                   {activeBrief.name}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#727b99]">
-                  Agreement Version
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                  {t('agreements.agreementVersion')}
                 </p>
-                <p className="text-[15px] font-semibold text-[#171b3c] mt-1">
+                <p className="text-[15px] font-semibold text-[#0C0A08] mt-1">
                   v{selectedVersion.versionNumber}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#727b99]">
-                  Creation Date
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                  {t('agreements.creationDate')}
                 </p>
-                <p className="text-[15px] font-medium text-[#171b3c] mt-1">
-                  {formatShortDate(selectedVersion.createdAt)}
+                <p className="text-[15px] font-medium text-[#0C0A08] mt-1">
+                  {formatDate(selectedVersion.createdAt, SHORT_DATE)}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#727b99]">
-                  Agreement Status
+                <p className="text-[11.5px] font-medium uppercase tracking-wider text-[#6D6C6B]">
+                  {t('agreements.agreementStatus')}
                 </p>
                 <div className="mt-1">
                   {selectedStatusMeta && (
                     <Badge tone={selectedStatusMeta.tone} dot>
-                      {selectedStatusMeta.label}
+                      {t(selectedStatusMeta.labelKey)}
                     </Badge>
                   )}
                 </div>
@@ -403,15 +423,15 @@ export function AgreementsTestsPage() {
           <Card dark padding="lg" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="h-11 w-11 rounded-2xl bg-[#7769d8]/25 border border-[#b5aeff]/35 flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-[#1A1919]/25 border border-[#B9B4B0] flex items-center justify-center shrink-0">
                   <Fingerprint className="h-6 w-6 text-[#d2cdff]" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#b5aeff]">
-                    SHA-256 Digital Fingerprint · v{selectedVersion.versionNumber}
+                  <span className="text-[11px] font-semibold uppercase tracking-widest text-[#E4F222]">
+                    {t('agreements.fingerprintEyebrow', { version: selectedVersion.versionNumber })}
                   </span>
                   <h2 className="text-[18px] font-semibold text-white">
-                    Unique Agreement Identity
+                    {t('agreements.uniqueIdentity')}
                   </h2>
                 </div>
               </div>
@@ -428,14 +448,16 @@ export function AgreementsTestsPage() {
                   )
                 }
               >
-                {copiedVersionId === selectedVersion.id ? 'Copied Fingerprint' : 'Copy Fingerprint'}
+                {copiedVersionId === selectedVersion.id
+                  ? t('agreements.copiedFingerprint')
+                  : t('agreements.copyFingerprint')}
               </Button>
             </div>
 
-            <div className="rounded-xl bg-[#0e1129]/80 border border-white/15 px-4 py-4">
+            <div className="rounded-lg bg-[#0e1129]/80 border border-white/15 px-4 py-4">
               <code
                 data-testid="sha256-fingerprint"
-                className="block font-mono text-[14px] sm:text-[17px] leading-relaxed text-[#ece9ff] break-all select-all"
+                className="block font-mono text-[14px] sm:text-[17px] leading-relaxed text-[#EEECE8] break-all select-all"
               >
                 {selectedVersion.sha256Hash}
               </code>
@@ -443,10 +465,10 @@ export function AgreementsTestsPage() {
 
             <div className="space-y-1">
               <p className="text-[13.5px] text-[#e4e7ff]">
-                Even a small change in agreement content produces a completely different fingerprint.
+                {t('agreements.smallChangeNote')}
               </p>
               <p className="text-[12px] text-[#9fa8d6]">
-                SHA-256 verifies whether stored agreement data is unchanged; it is not legal notarization or proof of identity.
+                {t('agreements.integrityDisclaimer')}
               </p>
             </div>
           </Card>
@@ -455,9 +477,9 @@ export function AgreementsTestsPage() {
           <Card padding="md" className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#171b3c]">Verify Integrity</h2>
-                <p className="text-[13px] text-[#66708f] mt-0.5">
-                  Recalculate the SHA-256 hash from the saved agreement snapshot and compare it with the original fingerprint.
+                <h2 className="text-[16px] font-semibold text-[#0C0A08]">{t('agreements.verifyIntegrity')}</h2>
+                <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                  {t('agreements.verifyDescription')}
                 </p>
               </div>
               <Button
@@ -473,13 +495,13 @@ export function AgreementsTestsPage() {
                   )
                 }
               >
-                Verify Integrity
+                {t('agreements.verifyIntegrity')}
               </Button>
             </div>
 
             {activeVerifyResult ? (
               <div
-                className={`rounded-xl border p-4 space-y-2.5 ${
+                className={`rounded-lg border p-4 space-y-2.5 ${
                   activeVerifyResult.integrityValid
                     ? 'bg-[#EAF7F0] border-[#BCE6CE]'
                     : 'bg-[#FBEEED] border-[#F2C6C4]'
@@ -498,35 +520,47 @@ export function AgreementsTestsPage() {
                       }`}
                     >
                       {activeVerifyResult.integrityValid
-                        ? 'Agreement Unchanged'
-                        : 'Agreement Modified'}
+                        ? t('agreements.agreementUnchanged')
+                        : t('agreements.agreementModified')}
                     </span>
                   </div>
-                  <span className="text-[12px] text-[#515a7c]">
-                    Checked {formatShortDate(activeVerifyResult.checkedAt)}
+                  <span className="text-[12px] text-[#4B4947]">
+                    {t('agreements.checkedAt', { date: formatDate(activeVerifyResult.checkedAt, SHORT_DATE) })}
                   </span>
                 </div>
 
                 <p className="text-[13px] text-[#283052]">{activeVerifyResult.note}</p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 pt-1 text-[11.5px] font-mono">
-                  <div className="rounded-lg bg-white/80 border border-black/10 px-3 py-2">
-                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#66708f] mb-0.5">
-                      Original Fingerprint
+                  <div className="rounded-lg bg-white border border-black/10 px-3 py-2">
+                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#6D6C6B] mb-0.5">
+                      {t('agreements.originalFingerprint')}
                     </span>
-                    <span className="break-all text-[#171b3c]">{activeVerifyResult.storedHash}</span>
+                    <span className="break-all text-[#0C0A08]">{activeVerifyResult.storedHash}</span>
                   </div>
-                  <div className="rounded-lg bg-white/80 border border-black/10 px-3 py-2">
-                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#66708f] mb-0.5">
-                      Recalculated Fingerprint
+                  <div className="rounded-lg bg-white border border-black/10 px-3 py-2">
+                    <span className="block font-sans text-[10.5px] font-semibold uppercase text-[#6D6C6B] mb-0.5">
+                      {t('agreements.recalculatedFingerprint')}
                     </span>
-                    <span className="break-all text-[#171b3c]">{activeVerifyResult.computedHash}</span>
+                    <span className="break-all text-[#0C0A08]">{activeVerifyResult.computedHash}</span>
                   </div>
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl bg-[#f7f8fd] border border-[#e6e9f7] px-3.5 py-2.5 text-[12.5px] text-[#66708f]">
-                Not checked yet for v{selectedVersion.versionNumber}. Click <strong>Verify Integrity</strong> to compute and compare the SHA-256 hash now.
+              <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] px-3.5 py-2.5 text-[12.5px] text-[#6D6C6B]">
+                {(() => {
+                  const [before, after] = splitAround(
+                    t('agreements.notCheckedYet', { version: selectedVersion.versionNumber }),
+                    'action'
+                  );
+                  return (
+                    <>
+                      {before}
+                      <strong>{t('agreements.verifyIntegrity')}</strong>
+                      {after}
+                    </>
+                  );
+                })()}
               </div>
             )}
           </Card>
@@ -535,11 +569,11 @@ export function AgreementsTestsPage() {
           <Card padding="md" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#171b3c]">
-                  Approval Status · v{selectedVersion.versionNumber}
+                <h2 className="text-[16px] font-semibold text-[#0C0A08]">
+                  {t('agreements.approvalStatusTitle', { version: selectedVersion.versionNumber })}
                 </h2>
-                <p className="text-[13px] text-[#66708f] mt-0.5">
-                  Both freelancer and client approvals are recorded with timestamps against this exact fingerprint.
+                <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+                  {t('agreements.approvalDescription')}
                 </p>
               </div>
               {!selectedVersion.freelancerApprovedAt && selectedVersion.status !== 'superseded' && (
@@ -556,7 +590,7 @@ export function AgreementsTestsPage() {
                     )
                   }
                 >
-                  Approve as Freelancer
+                  {t('agreements.approveAsFreelancer')}
                 </Button>
               )}
             </div>
@@ -564,52 +598,52 @@ export function AgreementsTestsPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {/* Freelancer Approval */}
               <div
-                className={`rounded-xl border p-4 ${
+                className={`rounded-lg border p-4 ${
                   selectedVersion.freelancerApprovedAt
                     ? 'bg-[#EAF7F0]/75 border-[#BCE6CE]'
                     : 'bg-[#FDF5E8]/75 border-[#F4D9AC]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] font-semibold text-[#171b3c]">
-                    Freelancer Approval
+                  <span className="text-[13.5px] font-semibold text-[#0C0A08]">
+                    {t('agreements.freelancerApproval')}
                   </span>
                   <Badge tone={selectedVersion.freelancerApprovedAt ? 'success' : 'warning'} dot>
-                    {selectedVersion.freelancerApprovedAt ? 'Approved' : 'Pending'}
+                    {selectedVersion.freelancerApprovedAt ? t('common.statusApproved') : t('common.statusPending')}
                   </Badge>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#414b70]">
+                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#4B4947]">
                   <Clock className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {selectedVersion.freelancerApprovedAt
-                      ? `Approved on ${formatShortDate(selectedVersion.freelancerApprovedAt)}`
-                      : 'Awaiting your approval'}
+                      ? t('agreements.approvedOn', { date: formatDate(selectedVersion.freelancerApprovedAt, SHORT_DATE) })
+                      : t('agreements.awaitingYourApproval')}
                   </span>
                 </div>
               </div>
 
               {/* Client Approval */}
               <div
-                className={`rounded-xl border p-4 ${
+                className={`rounded-lg border p-4 ${
                   selectedVersion.clientApprovedAt
                     ? 'bg-[#EAF7F0]/75 border-[#BCE6CE]'
                     : 'bg-[#FDF5E8]/75 border-[#F4D9AC]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13.5px] font-semibold text-[#171b3c]">
-                    Client Approval
+                  <span className="text-[13.5px] font-semibold text-[#0C0A08]">
+                    {t('agreements.clientApproval')}
                   </span>
                   <Badge tone={selectedVersion.clientApprovedAt ? 'success' : 'warning'} dot>
-                    {selectedVersion.clientApprovedAt ? 'Approved' : 'Pending'}
+                    {selectedVersion.clientApprovedAt ? t('common.statusApproved') : t('common.statusPending')}
                   </Badge>
                 </div>
-                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#414b70]">
+                <div className="mt-2 flex items-center gap-1.5 text-[12.5px] text-[#4B4947]">
                   <Clock className="h-3.5 w-3.5 shrink-0" />
                   <span>
                     {selectedVersion.clientApprovedAt
-                      ? `Approved on ${formatShortDate(selectedVersion.clientApprovedAt)}`
-                      : 'Pending client confirmation via Client Portal'}
+                      ? t('agreements.approvedOn', { date: formatDate(selectedVersion.clientApprovedAt, SHORT_DATE) })
+                      : t('agreements.pendingClientConfirmation')}
                   </span>
                 </div>
               </div>
@@ -620,12 +654,12 @@ export function AgreementsTestsPage() {
           <Card padding="md" className="space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
-                <h2 className="text-[16px] font-semibold text-[#171b3c] flex items-center gap-2">
-                  <History className="h-4 w-4 text-[#7769d8]" />
-                  Version History ({versions.length})
+                <h2 className="text-[16px] font-semibold text-[#0C0A08] flex items-center gap-2">
+                  <History className="h-4 w-4 text-[#0C0A08]" />
+                  {t('agreements.versionHistory', { count: versions.length })}
                 </h2>
-                <p className="text-[12.5px] text-[#66708f] mt-0.5">
-                  Any change creates a new version. Previously approved versions remain locked and never overwritten.
+                <p className="text-[12.5px] text-[#6D6C6B] mt-0.5">
+                  {t('agreements.versionHistoryDescription')}
                 </p>
               </div>
             </div>
@@ -646,32 +680,32 @@ export function AgreementsTestsPage() {
                         handleSelectVersion(v);
                       }
                     }}
-                    className={`rounded-xl border p-3.5 transition-all cursor-pointer ${
+                    className={`rounded-lg border p-3.5 transition-all cursor-pointer ${
                       isSelected
-                        ? 'bg-[#f4f2ff] border-[#7769d8] shadow-[0_4px_14px_rgba(119,105,216,0.12)]'
-                        : 'bg-white/70 border-[#e6e9f7] hover:bg-white hover:border-[#c9c3f5]'
+                        ? 'bg-[#f4f2ff] border-[#1A1919]'
+                        : 'bg-white border-[#E5E2DF] hover:bg-white hover:border-[#c9c3f5]'
                     }`}
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-lg bg-[#26264f] text-white text-[12px] font-semibold">
+                        <span className="px-2.5 py-0.5 rounded-lg bg-[#1A1919] text-white text-[12px] font-semibold">
                           v{v.versionNumber}
                         </span>
                         <Badge tone={statusMeta.tone} dot>
-                          {statusMeta.label}
+                          {t(statusMeta.labelKey)}
                         </Badge>
-                        {isSelected && <Badge tone="lime">Selected</Badge>}
-                        <span className="text-[12.5px] font-medium text-[#171b3c]">
+                        {isSelected && <Badge tone="lime">{t('agreements.selected')}</Badge>}
+                        <span className="text-[12.5px] font-medium text-[#0C0A08]">
                           {v.changeSummary}
                         </span>
                       </div>
-                      <span className="text-[12px] text-[#66708f]">
-                        {formatShortDate(v.createdAt)}
+                      <span className="text-[12px] text-[#6D6C6B]">
+                        {formatDate(v.createdAt, SHORT_DATE)}
                       </span>
                     </div>
 
                     <div className="mt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <code className="text-[11.5px] font-mono text-[#5148a9] break-all">
+                      <code className="text-[11.5px] font-mono text-[#0C0A08] break-all">
                         {v.sha256Hash}
                       </code>
                       <button
@@ -680,17 +714,17 @@ export function AgreementsTestsPage() {
                           e.stopPropagation();
                           void handleCopyFingerprint(v);
                         }}
-                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#5148a9] hover:text-[#26264f] shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[12px] font-medium text-[#0C0A08] hover:text-[#0C0A08] shrink-0 cursor-pointer"
                       >
                         {copiedVersionId === v.id ? (
                           <>
                             <Check className="h-3.5 w-3.5 text-[#117A40]" />
-                            <span>Copied</span>
+                            <span>{t('common.copied')}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="h-3.5 w-3.5" />
-                            <span>Copy</span>
+                            <span>{t('common.copy')}</span>
                           </>
                         )}
                       </button>
@@ -712,19 +746,19 @@ export function AgreementsTestsPage() {
           className="w-full flex items-center justify-between gap-3 text-left cursor-pointer"
         >
           <div className="flex items-center gap-2.5 flex-wrap">
-            <FlaskConical className="h-4 w-4 text-[#7769d8] shrink-0" />
-            <span className="text-[15.5px] font-semibold text-[#171b3c]">
-              Auto-Acceptance Tests ({tests.length})
+            <FlaskConical className="h-4 w-4 text-[#0C0A08] shrink-0" />
+            <span className="text-[15.5px] font-semibold text-[#0C0A08]">
+              {t('agreements.acceptanceTests', { count: tests.length })}
             </span>
             {tests.length > 0 && (
               <Badge tone={verifiedTestsCount === tests.length ? 'success' : 'neutral'}>
-                {verifiedTestsCount}/{tests.length} Human Verified
+                {t('agreements.humanVerifiedCount', { verified: verifiedTestsCount, total: tests.length })}
               </Badge>
             )}
           </div>
 
-          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#5148a9]">
-            <span>{testsExpanded ? 'Hide Tests' : 'Show Tests'}</span>
+          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#0C0A08]">
+            <span>{testsExpanded ? t('agreements.hideTests') : t('agreements.showTests')}</span>
             {testsExpanded ? (
               <ChevronUp className="h-4 w-4" />
             ) : (
@@ -734,10 +768,10 @@ export function AgreementsTestsPage() {
         </button>
 
         {testsExpanded && (
-          <div className="space-y-3 pt-2 border-t border-[#e6e9f7]">
+          <div className="space-y-3 pt-2 border-t border-[#E5E2DF]">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <p className="text-[13px] text-[#66708f]">
-                Given / When / Then checks generated from project requirements for human review.
+              <p className="text-[13px] text-[#6D6C6B]">
+                {t('agreements.testsDescription')}
               </p>
               <Button
                 variant="secondary"
@@ -752,85 +786,89 @@ export function AgreementsTestsPage() {
                 }
                 onClick={() => void handleRegenerateTests()}
               >
-                Regenerate Acceptance Tests
+                {t('agreements.regenerateTests')}
               </Button>
             </div>
 
             {tests.length === 0 ? (
-              <div className="rounded-xl bg-[#f7f8fd] border border-[#e6e9f7] p-4 text-[13px] text-[#66708f]">
-                No acceptance tests generated yet for this project. Click <strong>Regenerate Acceptance Tests</strong> to create them from your requirements.
+              <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-4 text-[13px] text-[#6D6C6B]">
+                {noTestsBefore}
+                <strong>{t('agreements.regenerateTests')}</strong>
+                {noTestsAfter}
               </div>
             ) : (
               <div className="space-y-3">
-                {tests.map((t) => (
+                {tests.map((test) => (
                   <div
-                    key={t.id}
-                    className="rounded-xl border border-[#e6e9f7] bg-white/80 p-4 space-y-2.5"
+                    key={test.id}
+                    className="rounded-lg border border-[#E5E2DF] bg-white p-4 space-y-2.5"
                   >
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-md bg-[#eef0fc] text-[#5148a9] text-[11px] font-semibold">
-                          {t.requirementCode}
+                        <span className="px-2 py-0.5 rounded-md bg-[#F4F2F0] text-[#0C0A08] text-[11px] font-semibold">
+                          {test.requirementCode}
                         </span>
-                        <h3 className="text-[14px] font-semibold text-[#171b3c]">
-                          {t.requirementTitle}
+                        <h3 className="text-[14px] font-semibold text-[#0C0A08]">
+                          {test.requirementTitle}
                         </h3>
                         <Badge
                           tone={
-                            t.testStatus === 'verified_by_human'
+                            test.testStatus === 'verified_by_human'
                               ? 'success'
-                              : t.testStatus === 'needs_clarification'
+                              : test.testStatus === 'needs_clarification'
                                 ? 'warning'
                                 : 'dark'
                           }
                         >
-                          {t.testStatus === 'verified_by_human'
-                            ? 'Human Verified'
-                            : t.testStatus === 'needs_clarification'
-                              ? 'Needs Clarification'
-                              : 'Ready for Verification'}
+                          {test.testStatus === 'verified_by_human'
+                            ? t('agreements.testStatusVerified')
+                            : test.testStatus === 'needs_clarification'
+                              ? t('agreements.testStatusNeedsClarification')
+                              : t('agreements.testStatusReady')}
                         </Badge>
                       </div>
 
                       <Button
-                        variant={t.testStatus === 'verified_by_human' ? 'secondary' : 'primary'}
+                        variant={test.testStatus === 'verified_by_human' ? 'secondary' : 'primary'}
                         size="sm"
                         leftIcon={
-                          t.testStatus === 'verified_by_human' ? (
+                          test.testStatus === 'verified_by_human' ? (
                             <CheckCircle2 className="h-3.5 w-3.5" />
                           ) : (
                             <ShieldAlert className="h-3.5 w-3.5" />
                           )
                         }
-                        onClick={() => void handleToggleHumanVerify(t.id)}
+                        onClick={() => void handleToggleHumanVerify(test.id)}
                       >
-                        {t.testStatus === 'verified_by_human' ? 'Verified' : 'Mark Human Verified'}
+                        {test.testStatus === 'verified_by_human'
+                          ? t('agreements.verified')
+                          : t('agreements.markHumanVerified')}
                       </Button>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-[12.5px]">
-                      <div className="rounded-xl bg-[#f7f8fd] border border-[#e6e9f7] p-2.5">
-                        <span className="text-[10px] font-bold uppercase text-[#5148a9] block">
-                          Given
+                      <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-2.5">
+                        <span className="text-[10px] font-bold uppercase text-[#0C0A08] block">
+                          {t('agreements.given')}
                         </span>
-                        <span className="text-[#171b3c]">{t.givenClause}</span>
+                        <span className="text-[#0C0A08]">{test.givenClause}</span>
                       </div>
-                      <div className="rounded-xl bg-[#f7f8fd] border border-[#e6e9f7] p-2.5">
-                        <span className="text-[10px] font-bold uppercase text-[#5148a9] block">
-                          When
+                      <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-2.5">
+                        <span className="text-[10px] font-bold uppercase text-[#0C0A08] block">
+                          {t('agreements.when')}
                         </span>
-                        <span className="text-[#171b3c]">{t.whenClause}</span>
+                        <span className="text-[#0C0A08]">{test.whenClause}</span>
                       </div>
-                      <div className="rounded-xl bg-[#f7f8fd] border border-[#e6e9f7] p-2.5">
-                        <span className="text-[10px] font-bold uppercase text-[#5148a9] block">
-                          Then
+                      <div className="rounded-lg bg-[#FAF9F7] border border-[#E5E2DF] p-2.5">
+                        <span className="text-[10px] font-bold uppercase text-[#0C0A08] block">
+                          {t('agreements.then')}
                         </span>
-                        <span className="text-[#171b3c]">{t.thenClause}</span>
+                        <span className="text-[#0C0A08]">{test.thenClause}</span>
                       </div>
                     </div>
 
-                    {t.clarificationNote && (
-                      <p className="text-[12px] text-[#9b6500]">{t.clarificationNote}</p>
+                    {test.clarificationNote && (
+                      <p className="text-[12px] text-[#9b6500]">{test.clarificationNote}</p>
                     )}
                   </div>
                 ))}

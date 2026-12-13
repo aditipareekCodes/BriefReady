@@ -4,11 +4,14 @@ import { AlertCircle, ArrowLeft, ArrowRight, Eye, EyeOff, Loader2, ShieldCheck }
 import { BrandLogo } from '../components/ui/BrandLogo';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import { useAuth } from '../hooks/authContext';
+import { useI18n } from '../i18n';
 
 export function RegisterPage() {
   const navigate = useNavigate();
   const { isAuthenticated, isAuthLoading, register } = useAuth();
+  const { t } = useI18n();
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
@@ -28,19 +31,19 @@ export function RegisterPage() {
     setError(null);
 
     if (fullName.trim().length < 2) {
-      setError('Please enter your full name.');
+      setError(t('auth.nameRequired'));
       return;
     }
     if (!email.trim().includes('@')) {
-      setError('Please enter a valid email address.');
+      setError(t('auth.emailInvalid'));
       return;
     }
     if (password.length < 8) {
-      setError('Password must be at least 8 characters long.');
+      setError(t('auth.passwordTooShort'));
       return;
     }
     if (password !== confirmPassword) {
-      setError('Passwords do not match.');
+      setError(t('auth.passwordMismatch'));
       return;
     }
 
@@ -55,30 +58,31 @@ export function RegisterPage() {
       });
       navigate('/app', { replace: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create account.');
+      setError(err instanceof Error ? err.message : t('auth.registerFailed'));
     } finally {
       setIsSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen br-app-bg text-[#171b3c] flex flex-col justify-between px-4 py-8 sm:px-6 relative overflow-hidden">
-      <div className="pointer-events-none absolute -top-24 -right-24 w-96 h-96 rounded-full bg-[#c9d2ff]/35 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-24 -left-24 w-96 h-96 rounded-full bg-[#d7d0ff]/35 blur-3xl" />
+    <div className="min-h-screen br-app-bg text-[#0C0A08] flex flex-col justify-between px-4 py-8 sm:px-6 relative overflow-hidden">
       <div className="max-w-md w-full mx-auto my-auto space-y-6 relative z-10">
-        <div className="flex items-center justify-between">
+        <div className="flex justify-end">
+          <LanguageSwitcher />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 rounded-xl border border-white/85 bg-white/70 px-3 py-1.5 text-[13px] font-medium text-[#414b70] shadow-xs hover:bg-white hover:text-[#171b3c] transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E2DF] bg-white px-3 py-1.5 text-[13px] font-medium text-[#4B4947] shadow-xs hover:bg-white hover:text-[#0C0A08] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            <span>Back to Home</span>
+            <span>{t('auth.backToHome')}</span>
           </Link>
           <Link
             to="/"
-            className="text-[13px] font-medium text-[#6258bb] hover:text-[#5148a9] hover:underline underline-offset-2"
+            className="text-[13px] font-medium text-[#0C0A08] hover:text-[#0C0A08] hover:underline underline-offset-2"
           >
-            Explore BriefReady
+            {t('auth.exploreBriefReady')}
           </Link>
         </div>
 
@@ -86,21 +90,21 @@ export function RegisterPage() {
           <Link to="/" className="hover:opacity-90 transition-opacity">
             <BrandLogo size="md" />
           </Link>
-          <p className="text-[13.5px] text-[#66708f]">
-            Create your private freelancer workspace on BriefReady
+          <p className="text-[13.5px] text-[#6D6C6B]">
+            {t('auth.registerSubtitle')}
           </p>
         </div>
 
         <Card padding="lg" className="space-y-5">
           <div>
-            <h1 className="text-[20px] font-semibold text-[#171b3c]">Create account</h1>
-            <p className="text-[13px] text-[#66708f] mt-0.5">
-              Clients never need an account — they verify via one-time invitation links you send.
+            <h1 className="text-[20px] font-semibold text-[#0C0A08]">{t('auth.createAccount')}</h1>
+            <p className="text-[13px] text-[#6D6C6B] mt-0.5">
+              {t('auth.registerDescription')}
             </p>
           </div>
 
           {error && (
-            <div className="rounded-xl bg-[#FBEEED] border border-[#F2C6C4] px-3.5 py-2.5 flex items-start gap-2.5 text-[13px] text-[#A83834]">
+            <div className="rounded-lg bg-[#FBEEED] border border-[#F2C6C4] px-3.5 py-2.5 flex items-start gap-2.5 text-[13px] text-[#A83834]">
               <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
               <span>{error}</span>
             </div>
@@ -108,8 +112,8 @@ export function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-3.5">
             <div>
-              <label htmlFor="reg-name" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
-                Full name
+              <label htmlFor="reg-name" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+                {t('auth.fullName')}
               </label>
               <input
                 id="reg-name"
@@ -117,15 +121,15 @@ export function RegisterPage() {
                 autoComplete="name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="Jordan Patel"
-                className="w-full h-10 px-3 rounded-xl bg-white/75 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:bg-white focus:border-[#7769d8] transition-colors"
+                placeholder="Jordan Patel" // i18n-ignore -- sample name
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="reg-email" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
-                Work email
+              <label htmlFor="reg-email" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+                {t('auth.workEmail')}
               </label>
               <input
                 id="reg-email"
@@ -133,29 +137,29 @@ export function RegisterPage() {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="jordan@northstar.studio"
-                className="w-full h-10 px-3 rounded-xl bg-white/75 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:bg-white focus:border-[#7769d8] transition-colors"
+                placeholder="jordan@northstar.studio" // i18n-ignore -- example address
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
                 required
               />
             </div>
 
             <div>
-              <label htmlFor="reg-studio" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
-                Studio or agency name <span className="font-normal text-[#66708f]">(optional)</span>
+              <label htmlFor="reg-studio" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+                {t('auth.studioName')} <span className="font-normal text-[#6D6C6B]">{t('auth.optionalSuffix')}</span>
               </label>
               <input
                 id="reg-studio"
                 type="text"
                 value={studioName}
                 onChange={(e) => setStudioName(e.target.value)}
-                placeholder="Northstar Product Studio"
-                className="w-full h-10 px-3 rounded-xl bg-white/75 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:bg-white focus:border-[#7769d8] transition-colors"
+                placeholder="Northstar Product Studio" // i18n-ignore -- sample studio name
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
               />
             </div>
 
             <div>
-              <label htmlFor="reg-password" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
-                Password
+              <label htmlFor="reg-password" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+                {t('auth.password')}
               </label>
               <div className="relative">
                 <input
@@ -164,15 +168,15 @@ export function RegisterPage() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimum 8 characters"
-                  className="w-full h-10 pl-3 pr-10 rounded-xl bg-white/75 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:bg-white focus:border-[#7769d8] transition-colors"
+                  placeholder={t('auth.passwordMinPlaceholder')}
+                  className="w-full h-10 pl-3 pr-10 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#66708f] hover:text-[#171b3c] cursor-pointer"
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6D6C6B] hover:text-[#0C0A08] cursor-pointer"
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -180,8 +184,8 @@ export function RegisterPage() {
             </div>
 
             <div>
-              <label htmlFor="reg-confirm" className="block text-[12.5px] font-semibold text-[#171b3c] mb-1">
-                Confirm password
+              <label htmlFor="reg-confirm" className="block text-[12.5px] font-semibold text-[#0C0A08] mb-1">
+                {t('auth.confirmPassword')}
               </label>
               <input
                 id="reg-confirm"
@@ -189,8 +193,8 @@ export function RegisterPage() {
                 autoComplete="new-password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Re-enter your password"
-                className="w-full h-10 px-3 rounded-xl bg-white/75 border border-[#d6dbf3] text-[13.5px] text-[#171b3c] placeholder:text-[#8a91aa] focus:outline-none focus:bg-white focus:border-[#7769d8] transition-colors"
+                placeholder={t('auth.confirmPasswordPlaceholder')}
+                className="w-full h-10 px-3 rounded-lg bg-white border border-[#D2CECB] text-[13.5px] text-[#0C0A08] placeholder:text-[#8E8C8A] focus:outline-none focus:bg-white focus:border-[#1A1919] transition-colors"
                 required
               />
             </div>
@@ -209,24 +213,24 @@ export function RegisterPage() {
                 )
               }
             >
-              {isSubmitting ? 'Creating workspace...' : 'Create workspace'}
+              {isSubmitting ? t('auth.creatingWorkspace') : t('auth.createWorkspace')}
             </Button>
           </form>
 
-          <div className="pt-3 border-t border-[#e6e9f7] text-center text-[13px] text-[#66708f]">
-            Already have an account?{' '}
+          <div className="pt-3 border-t border-[#E5E2DF] text-center text-[13px] text-[#6D6C6B]">
+            {t('auth.alreadyHaveAccount')}{' '}
             <Link
               to="/login"
-              className="font-semibold text-[#6258bb] hover:text-[#5148a9] hover:underline underline-offset-2"
+              className="font-semibold text-[#0C0A08] hover:text-[#0C0A08] hover:underline underline-offset-2"
             >
-              Sign in
+              {t('auth.signIn')}
             </Link>
           </div>
         </Card>
 
-        <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#66708f]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#7769d8]" />
-          <span>Private freelancer workspace · Your projects and client notes stay protected</span>
+        <div className="flex items-center justify-center gap-1.5 text-[12px] text-[#6D6C6B]">
+          <ShieldCheck className="h-3.5 w-3.5 text-[#0C0A08]" />
+          <span>{t('auth.registerPrivacyNote')}</span>
         </div>
       </div>
     </div>

@@ -88,7 +88,11 @@ python -m venv .venv
 .\.venv\Scripts\python.exe -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
-> **Database Migrations**: On startup, `init_db()` creates any newly added tables (55 tables total) and applies idempotent `ALTER TABLE` column migrations plus `BR-XXX` requirement code backfills on existing SQLite databases without erasing existing user data.
+> **Database Migrations**: On startup, `init_db()` creates any newly added tables and applies idempotent, additive `ALTER TABLE` column migrations plus `BR-XXX` requirement code backfills on existing SQLite databases without erasing existing user data. Back up the database before the first start on a new version.
+
+> **Behind a reverse proxy** (any hosted deployment): rate limits and audit logs use the connection's client address and never trust a client-sent `X-Forwarded-For`. Start uvicorn with `--proxy-headers --forwarded-allow-ips="<your proxy's IP>"` (or `FORWARDED_ALLOW_IPS`) so each user is limited separately instead of sharing the proxy's address.
+
+> **Tests** (`venv\Scripts\python.exe -m pytest -q tests`) never use the configured database: `tests/conftest.py` points app startup at a throwaway SQLite file.
 
 ### 3. Frontend Setup
 

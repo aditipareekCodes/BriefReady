@@ -58,38 +58,38 @@ class InvitationAuthError(BriefReadyError):
 
 
 class RateLimitError(BriefReadyError):
-    def __init__(self, message: str = "Too many requests. Please wait a moment and try again."):
+    def __init__(self, message: str = "Too many requests. Please wait a moment and try again.", code: str = "rate_limit_exceeded"):
         super().__init__(
             message=message,
             status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            code="rate_limit_exceeded",
+            code=code,
         )
 
 
 class AuthenticationError(BriefReadyError):
-    def __init__(self, message: str = "Authentication required. Please sign in."):
+    def __init__(self, message: str = "Authentication required. Please sign in.", code: str = "authentication_required"):
         super().__init__(
             message=message,
             status_code=status.HTTP_401_UNAUTHORIZED,
-            code="authentication_required",
+            code=code,
         )
 
 
 class AuthorizationError(BriefReadyError):
-    def __init__(self, message: str = "You do not have permission to access this resource."):
+    def __init__(self, message: str = "You do not have permission to access this resource.", code: str = "forbidden"):
         super().__init__(
             message=message,
             status_code=status.HTTP_403_FORBIDDEN,
-            code="forbidden",
+            code=code,
         )
 
 
 class ConflictError(BriefReadyError):
-    def __init__(self, message: str = "Resource conflict."):
+    def __init__(self, message: str = "Resource conflict.", code: str = "conflict"):
         super().__init__(
             message=message,
             status_code=status.HTTP_409_CONFLICT,
-            code="conflict",
+            code=code,
         )
 
 

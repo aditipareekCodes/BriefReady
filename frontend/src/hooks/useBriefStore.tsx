@@ -39,6 +39,7 @@ import {
   runLocalScopeComparison,
 } from '../utils/localAnalyzer';
 import { calculateBriefScores } from '../utils/scoring';
+import { translateNow, type TranslationKey } from '../i18n';
 import { useAuth } from './authContext';
 import {
   BriefStoreContext,
@@ -46,6 +47,12 @@ import {
   type BriefStoreContextValue,
   type CompareScopeInput,
 } from './briefContext';
+
+const SCENARIO_STATUS_KEYS: Record<ScopeScenario['status'], TranslationKey> = {
+  proposed: 'store.scenarioStatusProposed',
+  accepted: 'store.scenarioStatusAccepted',
+  rejected: 'store.scenarioStatusRejected',
+};
 
 function makeId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
@@ -66,7 +73,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
     activeMode: 'demo',
     modelName: 'demo-deterministic-v1',
     lastCheckedAt: new Date().toISOString(),
-    message: 'Connecting to BriefReady FastAPI backend...',
+    message: translateNow('store.connectingBackend'),
   }));
 
   const settings: WorkspaceSettings = useMemo(
@@ -117,8 +124,8 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
         lastCheckedAt: new Date().toISOString(),
         message:
           err instanceof Error
-            ? `${err.message} Running in local browser fallback.`
-            : 'FastAPI backend offline. Running in local browser fallback.',
+            ? translateNow('store.backendOfflineWithReason', { reason: err.message })
+            : translateNow('store.backendOffline'),
       });
     }
   }, []);
@@ -185,9 +192,9 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           preferredAnalysisMode: patch.preferredAnalysisMode ?? profile.preferredAnalysisMode,
           strictEvidenceCheck: patch.strictEvidenceCheck ?? profile.strictEvidenceCheck,
         });
-        showToast('Workspace settings saved.', 'success');
+        showToast(translateNow('store.settingsSaved'), 'success');
       } catch (err) {
-        showToast(err instanceof Error ? err.message : 'Unable to save settings.', 'error');
+        showToast(err instanceof Error ? err.message : translateNow('store.settingsSaveFailed'), 'error');
       }
     },
     [profile, showToast, updateProfile]
@@ -239,10 +246,10 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
       } catch (err) {
         if (err instanceof ApiError && err.isNetworkError) {
           mutateBriefLocally(briefId, localFallback);
-          showToast(`${successMsg} (offline local save)`, 'warning');
+          showToast(translateNow('store.offlineLocalSave', { message: successMsg }), 'warning');
           return;
         }
-        const msg = err instanceof Error ? err.message : 'Failed to save changes.';
+        const msg = err instanceof Error ? err.message : translateNow('store.saveFailed');
         setApiError(msg);
         showToast(msg, 'error');
         throw err;
@@ -260,14 +267,17 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
         setBriefs((prev) => [created, ...prev]);
         setActiveBriefId(created.id);
         showToast(
-          `Project "${created.name}" organized (${created.requirements.length} requirements found).`,
+          translateNow('store.projectOrganized', {
+            name: created.name,
+            count: created.requirements.length,
+          }),
           'success'
         );
         return created;
       } catch (err) {
         if (err instanceof ApiError && err.isNetworkError) {
           if (input.mode === 'gemini') {
-            const msg = 'Enhanced assistant could not be reached right now. Please switch to Automatic mode or try again.';
+            const msg = translateNow('store.enhancedAssistantUnavailable');
             setApiError(msg);
             throw new Error(msg);
           }
@@ -275,12 +285,12 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           setBriefs((prev) => [created, ...prev]);
           setActiveBriefId(created.id);
           showToast(
-            `Analyzed "${created.name}" using offline fallback. Changes are saved locally until your connection returns.`,
+            translateNow('store.analyzedOffline', { name: created.name }),
             'warning'
           );
           return created;
         }
-        const msg = err instanceof Error ? err.message : 'Unable to analyze this project. Check your notes and try again.';
+        const msg = err instanceof Error ? err.message : translateNow('store.analyzeFailed');
         setApiError(msg);
         showToast(msg, 'error');
         throw err;
@@ -305,7 +315,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
         briefId,
         () => updateBriefMetaApi(briefId, patch),
         (brief) => ({ ...brief, ...patch }),
-        'Project details updated.'
+        translateNow('store.projectDetailsUpdated')
       );
     },
     [syncMutation]
@@ -317,7 +327,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
         await deleteBriefApi(briefId);
       } catch (err) {
         if (!(err instanceof ApiError && err.isNetworkError)) {
-          const msg = err instanceof Error ? err.message : 'Failed to delete brief.';
+          const msg = err instanceof Error ? err.message : translateNow('store.deleteBriefFailed');
           showToast(msg, 'error');
           return;
         }
@@ -329,7 +339,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
         }
         return remaining;
       });
-      showToast('Project brief removed.', 'info');
+      showToast(translateNow('store.briefRemoved'), 'info');
     },
     [activeBriefId, setActiveBriefId, showToast]
   );
@@ -372,7 +382,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             ],
           };
         },
-        'Requirement added.'
+        translateNow('store.requirementAdded')
       );
     },
     [syncMutation]
@@ -395,7 +405,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           });
           return { ...brief, requirements: updatedReqs };
         },
-        'Requirement updated.'
+        translateNow('store.requirementUpdated')
       );
     },
     [syncMutation]
@@ -411,7 +421,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           requirements: brief.requirements.filter((r) => r.id !== reqId),
           evidence: brief.evidence.filter((e) => e.requirementId !== reqId),
         }),
-        'Requirement removed.',
+        translateNow('store.requirementRemoved'),
         'info'
       );
     },
@@ -429,7 +439,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             risk.id === riskId ? { ...risk, resolved: !risk.resolved } : risk
           ),
         }),
-        'Contradiction / risk status updated.'
+        translateNow('store.riskStatusUpdated')
       );
     },
     [syncMutation]
@@ -452,7 +462,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           );
           return { ...brief, decisions: updatedDecisions };
         },
-        'Decision marked as resolved.'
+        translateNow('store.decisionResolved')
       );
     },
     [syncMutation]
@@ -469,7 +479,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             dec.id === decisionId ? { ...dec, status: 'open', resolvedAnswer: undefined } : dec
           ),
         }),
-        'Decision reopened.',
+        translateNow('store.decisionReopened'),
         'info'
       );
     },
@@ -487,7 +497,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             dec.id === decisionId ? { ...dec, status: 'deferred' } : dec
           ),
         }),
-        'Decision deferred to Phase 2.',
+        translateNow('store.decisionDeferred'),
         'info'
       );
     },
@@ -505,7 +515,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             q.id === questionId ? { ...q, status: 'answered', confirmedAnswer: answer } : q
           ),
         }),
-        'Client response recorded.'
+        translateNow('store.clientResponseRecorded')
       );
     },
     [syncMutation]
@@ -522,7 +532,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             q.id === questionId && q.status === 'pending' ? { ...q, status: 'sent' } : q
           ),
         }),
-        'Question marked as sent.',
+        translateNow('store.questionMarkedSent'),
         'info'
       );
     },
@@ -538,7 +548,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           ...brief,
           questions: [...brief.questions, { ...question, id: makeId('q') }],
         }),
-        'Client question added.'
+        translateNow('store.clientQuestionAdded')
       );
     },
     [syncMutation]
@@ -555,7 +565,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           ...brief,
           scenarios: [scenario, ...brief.scenarios],
         }));
-        showToast(`Scope comparison generated for "${scenario.title}".`, 'success');
+        showToast(translateNow('store.scopeComparisonGenerated', { title: scenario.title }), 'success');
         return scenario;
       } catch (err) {
         if (err instanceof ApiError && err.isNetworkError) {
@@ -565,10 +575,10 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             ...brief,
             scenarios: [scenario, ...brief.scenarios],
           }));
-          showToast(`Scope comparison generated offline for "${scenario.title}".`, 'warning');
+          showToast(translateNow('store.scopeComparisonOffline', { title: scenario.title }), 'warning');
           return scenario;
         }
-        const msg = err instanceof Error ? err.message : 'Scope comparison failed.';
+        const msg = err instanceof Error ? err.message : translateNow('store.scopeComparisonFailed');
         showToast(msg, 'error');
         throw err;
       }
@@ -585,7 +595,9 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
           ...brief,
           scenarios: brief.scenarios.map((s) => (s.id === scenarioId ? { ...s, status } : s)),
         }),
-        `Scenario marked as ${status}.`
+        translateNow('store.scenarioMarked', {
+          status: SCENARIO_STATUS_KEYS[status] ? translateNow(SCENARIO_STATUS_KEYS[status]) : status,
+        })
       );
     },
     [syncMutation]
@@ -597,7 +609,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
         briefId,
         () => updateFinalBriefApi(briefId, finalBrief),
         (brief) => ({ ...brief, finalBrief }),
-        'Final Project Brief saved.'
+        translateNow('store.finalBriefSaved')
       );
     },
     [syncMutation]
@@ -618,7 +630,7 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
             brief.decisions
           ),
         }),
-        'Final Project Brief regenerated from latest requirements.'
+        translateNow('store.finalBriefRegenerated')
       );
     },
     [syncMutation]
@@ -629,10 +641,10 @@ export function BriefStoreProvider({ children }: { children: React.ReactNode }) 
       const restored = await resetDemoApi();
       setBriefs(restored);
       setActiveBriefId(restored[0]?.id ?? '');
-      showToast('Sample projects loaded into your workspace.', 'info');
+      showToast(translateNow('store.sampleProjectsLoaded'), 'info');
     } catch (err) {
       showToast(
-        err instanceof Error ? err.message : 'Could not load sample projects. Please try again.',
+        err instanceof Error ? err.message : translateNow('store.sampleProjectsFailed'),
         'error'
       );
     }
