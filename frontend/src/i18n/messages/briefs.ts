@@ -69,6 +69,12 @@ export default defineMessages(
     modeAuto: 'Automatic (Recommended)',
     modeGemini: 'Enhanced Smart Analysis',
     modeDemo: 'Standard Offline Analysis',
+    modeAutoDesc:
+      'Uses Enhanced Smart Analysis when connected, or falls back to Standard Offline Analysis automatically.',
+    modeGeminiDesc:
+      'Uses AI to deeply extract requirements, surface hidden ambiguities, and suggest tailored client questions.',
+    modeDemoDesc:
+      'Runs fast, rule-based requirement extraction locally in your browser with no external AI calls.',
     trustNote:
       'Every confirmed item stays linked to the original client message. Unclear items and missing details turn into questions for your client.',
     analyzingRequest: 'Analyzing Request...',
@@ -140,6 +146,12 @@ export default defineMessages(
       modeAuto: 'ऑटोमैटिक (अनुशंसित)',
       modeGemini: 'उन्नत स्मार्ट विश्लेषण',
       modeDemo: 'मानक ऑफ़लाइन विश्लेषण',
+      modeAutoDesc:
+        'कनेक्ट होने पर उन्नत स्मार्ट विश्लेषण का उपयोग करता है, वरना अपने-आप मानक ऑफ़लाइन विश्लेषण पर स्विच हो जाता है।',
+      modeGeminiDesc:
+        'आवश्यकताओं को गहराई से निकालने, छिपी अस्पष्टताओं को पकड़ने और क्लाइंट के लिए सटीक सवाल सुझाने के लिए AI का उपयोग करता है।',
+      modeDemoDesc:
+        'बिना किसी बाहरी AI कॉल के आपके ब्राउज़र में तेज़, नियम-आधारित निष्कर्षण चलाता है।',
       trustNote:
         'हर पुष्ट आइटम क्लाइंट के मूल संदेश से जुड़ा रहता है। अस्पष्ट आइटम और छूटी हुई जानकारी क्लाइंट के लिए सवाल बन जाती है।',
       analyzingRequest: 'अनुरोध का विश्लेषण हो रहा है...',
@@ -210,6 +222,12 @@ export default defineMessages(
       modeAuto: 'ऑटोमॅटिक (शिफारस केलेले)',
       modeGemini: 'प्रगत स्मार्ट विश्लेषण',
       modeDemo: 'मानक ऑफलाइन विश्लेषण',
+      modeAutoDesc:
+        'कनेक्ट असताना प्रगत स्मार्ट विश्लेषण वापरते, किंवा आपोआप मानक ऑफलाइन विश्लेषणावर स्विच होते.',
+      modeGeminiDesc:
+        'गरजा सखोलपणे काढण्यासाठी, लपलेल्या अस्पष्टता शोधण्यासाठी आणि क्लायंटसाठी योग्य प्रश्न सुचवण्यासाठी AI वापरते.',
+      modeDemoDesc:
+        'कोणत्याही बाह्य AI कॉलशिवाय तुमच्या ब्राउझरमध्ये जलद, नियम-आधारित विश्लेषण चालवते.',
       trustNote:
         'प्रत्येक निश्चित आयटम क्लायंटच्या मूळ संदेशाशी जोडलेला राहतो. अस्पष्ट आयटम आणि राहिलेले तपशील क्लायंटसाठी प्रश्न बनतात.',
       analyzingRequest: 'विनंतीचे विश्लेषण होत आहे...',

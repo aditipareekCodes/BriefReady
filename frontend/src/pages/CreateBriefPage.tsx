@@ -338,8 +338,12 @@ export function CreateBriefPage() {
                   <div className="text-[12.5px] font-semibold text-[#171b3c]">
                     {t('briefs.analysisMode')}
                   </div>
-                  <div className="text-[12px] text-[#66708f]">
-                    {t('briefs.analysisModeHint')}
+                  <div className="text-[12px] text-[#66708f] mt-0.5">
+                    {mode === 'gemini'
+                      ? t('briefs.modeGeminiDesc')
+                      : mode === 'demo'
+                      ? t('briefs.modeDemoDesc')
+                      : t('briefs.modeAutoDesc')}
                   </div>
                 </div>
                 <select
