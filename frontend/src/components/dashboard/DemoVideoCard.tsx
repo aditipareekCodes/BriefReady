@@ -19,7 +19,7 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
     >
       <Card padding="none" className="overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-          <div className="md:col-span-5 relative bg-gradient-to-br from-[#26264f] to-[#5148a9] aspect-video">
+          <div className="md:col-span-5 relative overflow-hidden w-full bg-gradient-to-br from-[#26264f] to-[#5148a9] aspect-video md:aspect-auto md:min-h-[200px]">
             {DEMO_VIDEO_CONFIGURED && DEMO_VIDEO.poster && (
               <img
                 src={DEMO_VIDEO.poster}
@@ -62,7 +62,7 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
             )}
           </div>
 
-          <div className="md:col-span-7 p-5 flex flex-col justify-center gap-2">
+          <div className="md:col-span-7 min-w-0 p-5 flex flex-col justify-center gap-2">
             <span className="text-[12px] font-semibold uppercase tracking-wider text-[#5148a9]">
               {t('dashboard.demoEyebrow')}
             </span>
