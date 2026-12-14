@@ -252,7 +252,7 @@ def classify_gemini_transcription_error(exc: Exception) -> TranscriptionError:
         return TranscriptionError(
             "transcription_quota_exceeded",
             "The Gemini API key in backend/.env (GEMINI_API_KEY) has exhausted its quota. "
-            "Wait for the quota to reset, enable billing, or use a different key. Your typed answer is unchanged.",
+            "Wait for the quota to reset, enable billing, or use a different key. Any text you already entered is kept.",
         )
     if any(tok in low for tok in ("429", "resource_exhausted", "rate limit", "quota")):
         return TranscriptionError(
@@ -334,7 +334,7 @@ def transcribe_with_whisper(
                 "transcription_quota_exceeded",
                 "The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. "
                 "Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. "
-                "Your typed answer is unchanged.",
+                "Any text you already entered is kept.",
             )
         raise TranscriptionError(
             "transcription_rate_limited",

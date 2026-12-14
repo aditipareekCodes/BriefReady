@@ -24,6 +24,7 @@ import { ScopeIntakeForm } from '../components/scope/ScopeIntakeForm';
 import { ScopeRequestDetail } from '../components/scope/ScopeRequestDetail';
 import { ScopeRequestTable } from '../components/scope/ScopeRequestTable';
 import { ScopeVersionsPanel } from '../components/scope/ScopeVersionsPanel';
+import { ScopeBaselineLockPanel } from '../components/scope/ScopeBaselineLockPanel';
 import { formatMoney, sectionTitleClass } from '../components/scope/scopeUi';
 import { useBriefStore } from '../hooks/briefContext';
 import { useI18n } from '../i18n';
@@ -170,10 +171,13 @@ export function ScopeCreepRadarPage() {
                   {tx(`scopeCreep.basis_${ref.basis}`, ref.basis, { version: ref.versionNumber ?? '' })}
                 </p>
                 {noBaseline ? (
-                  <p className="flex items-start gap-2 rounded-lg border border-[#F4D9AC] bg-[#FDF5E8] px-3 py-2 text-[13px] text-[#9E6814]">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                    {t('scopeCreep.basisWarnNone')}
-                  </p>
+                  <>
+                    <p className="flex items-start gap-2 rounded-lg border border-[#F4D9AC] bg-[#FDF5E8] px-3 py-2 text-[13px] text-[#9E6814]">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      {t('scopeCreep.basisWarnNone')}
+                    </p>
+                    <ScopeBaselineLockPanel briefId={activeBrief.id} onChanged={() => void loadAll()} />
+                  </>
                 ) : (
                   <p className="flex items-center gap-1.5 break-all text-[12px] text-[#66708f]">
                     <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-[#18A957]" aria-hidden="true" />

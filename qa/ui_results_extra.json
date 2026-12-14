@@ -1,0 +1,32 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "summary": {
+    "PASS": 4
+  },
+  "results": [
+    {
+      "area": "BUG-001 (UI)",
+      "test": "Sample-project reset keeps the freelancer's own project (button not visible on this page; API used)",
+      "status": "PASS",
+      "detail": "own=brief-1d6c65b9"
+    },
+    {
+      "area": "Settings",
+      "test": "Workspace settings persist after reload",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Multilingual",
+      "test": "Language choice persists after reload",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Search",
+      "test": "Top-bar search finds the BloomCart project",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

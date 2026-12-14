@@ -1,0 +1,810 @@
+{
+  "generatedAt": "2026-12-14T14:04:45.848253Z",
+  "scenario": "Arjun Mehta (freelancer) x Priya Sharma (BloomCart), INR 25,000 / 15 days - fictional data, isolated local QA DB",
+  "repository": {
+    "path": "C:/Users/saiki/Downloads/BriefReady-Push",
+    "branch": "feature/shruti-audio-fix",
+    "head": "9c2da4f",
+    "originMain": "8045432",
+    "committed": false
+  },
+  "featureMatrix": {
+    "total": 50,
+    "counts": {
+      "PASS": 34,
+      "BLOCKED": 7,
+      "NOT TESTED": 4,
+      "FAIL": 2,
+      "INTENTIONALLY DISABLED": 3
+    },
+    "features": [
+      {
+        "id": 1,
+        "feature": "Landing page",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 2,
+        "feature": "Registration",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 3,
+        "feature": "Login / logout / session persistence",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 4,
+        "feature": "Forgot password (OTP)",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 5,
+        "feature": "OTP email delivery",
+        "status": "BLOCKED",
+        "bugs": "EXT-04"
+      },
+      {
+        "id": 6,
+        "feature": "OTP expiry",
+        "status": "NOT TESTED",
+        "bugs": "—"
+      },
+      {
+        "id": 7,
+        "feature": "Security: CSRF, ownership",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 8,
+        "feature": "Project creation & requirement analysis",
+        "status": "PASS",
+        "bugs": "BUG-001, BUG-002 fixed; BUG-009 deferred"
+      },
+      {
+        "id": 9,
+        "feature": "Project Insights",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 10,
+        "feature": "Requirement Sources (evidence ledger)",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 11,
+        "feature": "Vague-Word Decoder",
+        "status": "PASS",
+        "bugs": "BUG-005 fixed"
+      },
+      {
+        "id": 12,
+        "feature": "Ambiguity Cost Meter",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 13,
+        "feature": "Feasibility & contradictions",
+        "status": "PASS",
+        "bugs": "BUG-014 fixed"
+      },
+      {
+        "id": 14,
+        "feature": "Open Decisions / assumption debt",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 15,
+        "feature": "Specific assumption list (domain, photos, gateway, GPS, hosting)",
+        "status": "NOT TESTED",
+        "bugs": "—"
+      },
+      {
+        "id": 16,
+        "feature": "Questions for Client (generation)",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 17,
+        "feature": "Client invitations",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 18,
+        "feature": "Client questionnaire (answers, skip, draft, submit)",
+        "status": "PASS",
+        "bugs": "BUG-003 fixed"
+      },
+      {
+        "id": 19,
+        "feature": "Client budget & timeline step",
+        "status": "PASS",
+        "bugs": "BUG-017, BUG-018 fixed"
+      },
+      {
+        "id": 20,
+        "feature": "Voice tools (dictate / record / upload UI, error handling)",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 21,
+        "feature": "Real transcription EN / HI / MR",
+        "status": "BLOCKED",
+        "bugs": "EXT-02"
+      },
+      {
+        "id": 22,
+        "feature": "Client Responses (freelancer review)",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 23,
+        "feature": "Clarity Loop / Clarification Tracker",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 24,
+        "feature": "Client Memory",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 25,
+        "feature": "Product blueprint (client portal)",
+        "status": "PASS",
+        "bugs": "BUG-012 fixed"
+      },
+      {
+        "id": 26,
+        "feature": "Scope Negotiator / Scope Priorities",
+        "status": "PASS",
+        "bugs": "BUG-010 deferred"
+      },
+      {
+        "id": 27,
+        "feature": "Project Readiness",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 28,
+        "feature": "Change requests (logging, freelancer actions)",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 29,
+        "feature": "Scope Creep Radar classification",
+        "status": "FAIL",
+        "bugs": "BUG-004 fixed; **BUG-020 open**"
+      },
+      {
+        "id": 30,
+        "feature": "Scope versions (Time Machine history)",
+        "status": "PASS",
+        "bugs": "BUG-004 fixed"
+      },
+      {
+        "id": 31,
+        "feature": "Meeting Copilot (pasted transcript)",
+        "status": "PASS",
+        "bugs": "BUG-013 open (wording)"
+      },
+      {
+        "id": 32,
+        "feature": "Meeting audio transcription",
+        "status": "BLOCKED",
+        "bugs": "EXT-02"
+      },
+      {
+        "id": 33,
+        "feature": "Google Calendar / Meet scheduling",
+        "status": "BLOCKED",
+        "bugs": "EXT-05; BUG-007 fixed"
+      },
+      {
+        "id": 34,
+        "feature": "Google Meet import",
+        "status": "BLOCKED",
+        "bugs": "EXT-05"
+      },
+      {
+        "id": 35,
+        "feature": "GitHub Coverage",
+        "status": "BLOCKED",
+        "bugs": "EXT-06"
+      },
+      {
+        "id": 36,
+        "feature": "Jira Backlog",
+        "status": "BLOCKED",
+        "bugs": "EXT-07"
+      },
+      {
+        "id": 37,
+        "feature": "Final Project Brief + Markdown export",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 38,
+        "feature": "Final Brief Print / PDF",
+        "status": "NOT TESTED",
+        "bugs": "—"
+      },
+      {
+        "id": 39,
+        "feature": "Dashboard overview",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 40,
+        "feature": "Product demo video on dashboard (new)",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 41,
+        "feature": "Global search",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 42,
+        "feature": "Settings (profile, workspace)",
+        "status": "PASS",
+        "bugs": "BUG-016 fixed"
+      },
+      {
+        "id": 43,
+        "feature": "Language switch EN / HI / MR",
+        "status": "PASS",
+        "bugs": "—"
+      },
+      {
+        "id": 44,
+        "feature": "Hindi / Marathi completeness",
+        "status": "FAIL",
+        "bugs": "**BUG-008 open (partial fix)**"
+      },
+      {
+        "id": 45,
+        "feature": "Sample projects (load / reset)",
+        "status": "PASS",
+        "bugs": "BUG-001 fixed"
+      },
+      {
+        "id": 46,
+        "feature": "Responsive layout",
+        "status": "PASS",
+        "bugs": "BUG-006 fixed"
+      },
+      {
+        "id": 47,
+        "feature": "Product tour",
+        "status": "NOT TESTED",
+        "bugs": "—"
+      },
+      {
+        "id": 48,
+        "feature": "Agreement & Tests",
+        "status": "INTENTIONALLY DISABLED",
+        "bugs": "—"
+      },
+      {
+        "id": 49,
+        "feature": "Expectation Match / Design Alignment page",
+        "status": "INTENTIONALLY DISABLED",
+        "bugs": "—"
+      },
+      {
+        "id": 50,
+        "feature": "Change Tracker page",
+        "status": "INTENTIONALLY DISABLED",
+        "bugs": "—"
+      }
+    ]
+  },
+  "bugs": {
+    "total": 20,
+    "bySeverity": {
+      "CRITICAL": 1,
+      "MEDIUM": 8,
+      "HIGH": 3,
+      "LOW": 8
+    },
+    "fixedAndVerified": [
+      "BUG-001",
+      "BUG-002",
+      "BUG-003",
+      "BUG-004",
+      "BUG-005",
+      "BUG-006",
+      "BUG-007",
+      "BUG-012",
+      "BUG-013",
+      "BUG-014",
+      "BUG-015",
+      "BUG-016",
+      "BUG-017",
+      "BUG-018",
+      "BUG-019"
+    ],
+    "openOrNeedsApproval": [
+      "BUG-008",
+      "BUG-020"
+    ],
+    "deferred": [
+      "BUG-009",
+      "BUG-010",
+      "BUG-011"
+    ],
+    "list": [
+      {
+        "id": "BUG-001",
+        "title": "\"Load sample projects\" deleted the freelancer's own projects",
+        "severity": "CRITICAL",
+        "status": "FIXED AND VERIFIED"
+      },
+      {
+        "id": "BUG-002",
+        "title": "User's own project labelled \"Sample / DEMO\" on the dashboard",
+        "severity": "MEDIUM",
+        "status": "FIXED AND VERIFIED"
+      },
+      {
+        "id": "BUG-003",
+        "title": "An empty questionnaire submission consumed the one-time invitation",
+        "severity": "HIGH",
+        "status": "FIXED AND VERIFIED"
+      },
+      {
+        "id": "BUG-004",
+        "title": "Scope Creep Radar cannot classify requests while Agreement & Tests is hidden",
+        "severity": "HIGH",
+        "status": "FIXED AND VERIFIED (Option 1 approved by the project owner)"
+      },
+      {
+        "id": "BUG-005",
+        "title": "Vague-Word Decoder missed most vague phrases",
+        "severity": "MEDIUM",
+        "status": "FIXED AND VERIFIED"
+      },
+      {
+        "id": "BUG-006",
+        "title": "Meetings page overflowed horizontally on mobile",
+        "severity": "LOW",
+        "status": "FIXED AND VERIFIED"
+      },
+      {
+        "id": "BUG-007",
+        "title": "Invalid meeting date returned \"Google not configured\" (503)",
+        "severity": "LOW",
+        "status": "FIXED AND VERIFIED"
+      },
+      {
+        "id": "BUG-008",
+        "title": "Hardcoded English in the Hindi / Marathi UI",
+        "severity": "LOW",
+        "status": "OPEN (partially fixed)"
+      },
+      {
+        "id": "BUG-009",
+        "title": "Deterministic (no-Gemini) extraction splits the request into sentences",
+        "severity": "MEDIUM",
+        "status": "DEFERRED"
+      },
+      {
+        "id": "BUG-010",
+        "title": "Scope compare reports the MVP as \"removed\"",
+        "severity": "LOW",
+        "status": "DEFERRED"
+      },
+      {
+        "id": "BUG-011",
+        "title": "Anonymous pages log a 401 from `/api/auth/me`",
+        "severity": "LOW",
+        "status": "DEFERRED"
+      },
+      {
+        "id": "BUG-012",
+        "title": "Blueprint for any consumer store used a coffee-wholesale template",
+        "severity": "MEDIUM",
+        "status": "FIXED AND VERIFIED (new)"
+      },
+      {
+        "id": "BUG-013",
+        "title": "Meeting transcription error says \"Your typed answer is unchanged\"",
+        "severity": "LOW",
+        "status": "FIXED (wording)"
+      },
+      {
+        "id": "BUG-014",
+        "title": "Feasibility treated \"works on mobile\" as native apps and ignored client follow-ups",
+        "severity": "MEDIUM",
+        "status": "FIXED AND VERIFIED (new)"
+      },
+      {
+        "id": "BUG-015",
+        "title": "`.gitignore` files contain a pasted PowerShell command",
+        "severity": "LOW",
+        "status": "FIXED"
+      },
+      {
+        "id": "BUG-016",
+        "title": "Settings form labels not associated with their inputs",
+        "severity": "LOW",
+        "status": "FIXED AND VERIFIED (new)"
+      },
+      {
+        "id": "BUG-017",
+        "title": "Pre-selected USD budget/timeline overwrote the project's budget and deadline",
+        "severity": "HIGH",
+        "status": "FIXED AND VERIFIED (new)"
+      },
+      {
+        "id": "BUG-018",
+        "title": "Budget ranges are offered in US dollars only",
+        "severity": "MEDIUM",
+        "status": "FIXED AND VERIFIED"
+      },
+      {
+        "id": "BUG-019",
+        "title": "Concurrent requests failed with HTTP 500 \"database is locked\" (SQLite)",
+        "severity": "MEDIUM",
+        "status": "FIXED AND VERIFIED (new)"
+      },
+      {
+        "id": "BUG-020",
+        "title": "With a locked baseline, a colour change is classified \"out of scope\"",
+        "severity": "MEDIUM",
+        "status": "OPEN (new, found after the BUG-004 fix)"
+      }
+    ]
+  },
+  "suites": {
+    "apiEndToEnd": {
+      "file": "api_results_final.json",
+      "checks": 152,
+      "counts": {
+        "PASS": 138,
+        "BLOCKED": 9,
+        "NOT TESTED": 2,
+        "FAIL": 3
+      },
+      "byFeature": {
+        "4.1 Authentication": {
+          "PASS": 18,
+          "BLOCKED": 1,
+          "NOT TESTED": 1
+        },
+        "4.2 Project Creation & Requirement Analysis": {
+          "PASS": 13
+        },
+        "4.3 Evidence Ledger": {
+          "PASS": 3
+        },
+        "4.4 Vague-Word Decoder": {
+          "PASS": 5
+        },
+        "4.5 Ambiguity Cost Meter": {
+          "PASS": 3
+        },
+        "4.6 Feasibility & Contradictions": {
+          "PASS": 5
+        },
+        "4.7 Assumption Debt / Open Decisions": {
+          "PASS": 3,
+          "NOT TESTED": 1
+        },
+        "4.11 Scope Negotiator": {
+          "PASS": 3
+        },
+        "4.13 Client Memory": {
+          "PASS": 6
+        },
+        "Security": {
+          "PASS": 1
+        },
+        "4.8 Client Invitation & Questionnaire": {
+          "PASS": 15
+        },
+        "4.9 Voice & Audio": {
+          "PASS": 8,
+          "BLOCKED": 3
+        },
+        "4.10 Clarity Loop": {
+          "PASS": 5
+        },
+        "4.14 Blueprint / Design Alignment": {
+          "PASS": 6
+        },
+        "4.16 Scope Creep Radar": {
+          "PASS": 12,
+          "FAIL": 2
+        },
+        "4.15 Scope Versions (Time Machine)": {
+          "PASS": 1,
+          "FAIL": 1
+        },
+        "4.17 Agreement & Tests (flag OFF in UI)": {
+          "PASS": 2
+        },
+        "4.21 Meeting Copilot": {
+          "PASS": 11,
+          "BLOCKED": 1
+        },
+        "4.20 Google Calendar / Meet": {
+          "BLOCKED": 2,
+          "PASS": 1
+        },
+        "4.18 GitHub Coverage": {
+          "PASS": 3,
+          "BLOCKED": 1
+        },
+        "4.19 Jira Backlog": {
+          "PASS": 2,
+          "BLOCKED": 1
+        },
+        "4.22 Final Brief": {
+          "PASS": 10
+        },
+        "4.23 Dashboard": {
+          "PASS": 2
+        }
+      },
+      "notPassing": [
+        {
+          "area": "4.1 Authentication",
+          "test": "Real email delivery of OTP",
+          "status": "BLOCKED",
+          "detail": "SMTP_HOST not configured locally and no authorized test mailbox was provided."
+        },
+        {
+          "area": "4.1 Authentication",
+          "test": "OTP expiry",
+          "status": "NOT TESTED",
+          "detail": "Requires waiting for the OTP TTL or clock manipulation; covered by backend unit tests (test_otp_password_reset.py)."
+        },
+        {
+          "area": "4.7 Assumption Debt / Open Decisions",
+          "test": "Specific assumptions (domain, photos, gateway account, GPS devices, hosting) surfaced",
+          "status": "NOT TESTED",
+          "detail": "Assumption list is generated by the engine; see api_artifacts/07_decisions.json for which of these appeared."
+        },
+        {
+          "area": "4.9 Voice & Audio",
+          "test": "Real transcription (en)",
+          "status": "BLOCKED",
+          "detail": "HTTP 503 transcription_quota_exceeded: The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. Your typed answer is unchanged."
+        },
+        {
+          "area": "4.9 Voice & Audio",
+          "test": "Real transcription (hi)",
+          "status": "BLOCKED",
+          "detail": "HTTP 503 transcription_quota_exceeded: The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. Your typed answer is unchanged."
+        },
+        {
+          "area": "4.9 Voice & Audio",
+          "test": "Real transcription (mr)",
+          "status": "BLOCKED",
+          "detail": "HTTP 503 transcription_quota_exceeded: The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. Your typed answer is unchanged."
+        },
+        {
+          "area": "4.16 Scope Creep Radar",
+          "test": "Native Android+iOS app flagged OUT_OF_SCOPE",
+          "status": "FAIL",
+          "detail": "C=AMBIGUOUS"
+        },
+        {
+          "area": "4.16 Scope Creep Radar",
+          "test": "Loyalty points flagged OUT_OF_SCOPE",
+          "status": "FAIL",
+          "detail": "B=AMBIGUOUS"
+        },
+        {
+          "area": "4.15 Scope Versions (Time Machine)",
+          "test": "Version 1/2/3 history with diffs",
+          "status": "FAIL",
+          "detail": "0 version(s). Versions are created from approved agreements/change requests; with Agreement & Tests hidden no baseline version is created through the UI."
+        },
+        {
+          "area": "4.21 Meeting Copilot",
+          "test": "Meeting audio upload transcription (real provider)",
+          "status": "BLOCKED",
+          "detail": "upload HTTP 202; final status=failed; transcription_quota_exceeded: The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. Your "
+        },
+        {
+          "area": "4.20 Google Calendar / Meet",
+          "test": "Google OAuth status",
+          "status": "BLOCKED",
+          "detail": "HTTP 200 {\"configured\": false, \"connected\": false, \"googleEmail\": null, \"status\": \"unconfigured\", \"redirectUri\": \"http://127.0.0.1:8000/api/integrations/google/callback\", \"message\": \"Google Cloud OAuth credent"
+        },
+        {
+          "area": "4.20 Google Calendar / Meet",
+          "test": "Schedule meeting (Calendar + Meet link)",
+          "status": "BLOCKED",
+          "detail": "HTTP 503 {\"error\":\"google_oauth_not_configured\",\"detail\":\"Google Calendar integration requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env.\"}"
+        },
+        {
+          "area": "4.18 GitHub Coverage",
+          "test": "OAuth connection / sync with authorized test repo/project",
+          "status": "BLOCKED",
+          "detail": "No OAuth client credentials configured and no authorized test repository/project provided."
+        },
+        {
+          "area": "4.19 Jira Backlog",
+          "test": "OAuth connection / sync with authorized test repo/project",
+          "status": "BLOCKED",
+          "detail": "No OAuth client credentials configured and no authorized test repository/project provided."
+        }
+      ]
+    },
+    "uiRegression": {
+      "file": "ui_results_regression.json",
+      "checks": 97,
+      "counts": {
+        "PASS": 93,
+        "FAIL": 4
+      },
+      "byArea": {
+        "Auth": {
+          "PASS": 2
+        },
+        "Project": {
+          "PASS": 2
+        },
+        "Layout:desktop": {
+          "PASS": 24
+        },
+        "Layout:tablet": {
+          "PASS": 24
+        },
+        "Layout:mobile": {
+          "PASS": 24
+        },
+        "Flags": {
+          "PASS": 2
+        },
+        "i18n:hi": {
+          "FAIL": 3,
+          "PASS": 5
+        },
+        "i18n:mr": {
+          "PASS": 7,
+          "FAIL": 1
+        },
+        "Invitation": {
+          "PASS": 1
+        },
+        "Client portal": {
+          "PASS": 2
+        }
+      },
+      "notPassing": [
+        {
+          "area": "i18n:hi",
+          "test": "/app",
+          "status": "FAIL",
+          "detail": "English UI words in nav/headings/buttons/labels: Project"
+        },
+        {
+          "area": "i18n:hi",
+          "test": "/app/analysis",
+          "status": "FAIL",
+          "detail": "English UI words in nav/headings/buttons/labels: Requirement, Project"
+        },
+        {
+          "area": "i18n:hi",
+          "test": "/app/questions",
+          "status": "FAIL",
+          "detail": "English UI words in nav/headings/buttons/labels: Requirement"
+        },
+        {
+          "area": "i18n:mr",
+          "test": "/app/analysis",
+          "status": "FAIL",
+          "detail": "English UI words in nav/headings/buttons/labels: Requirement, Project"
+        }
+      ]
+    },
+    "uiExtra": {
+      "file": "ui_results_extra.json",
+      "checks": 4,
+      "counts": {
+        "PASS": 4
+      }
+    },
+    "dashboardVideo": {
+      "file": "ui_results_dashboard_video.json",
+      "checks": 48,
+      "counts": {
+        "PASS": 48
+      }
+    },
+    "recordedWalkthrough": {
+      "file": "recordings/recording_log.json",
+      "steps": 20,
+      "counts": {
+        "PASS": 20
+      },
+      "transcription": "BLOCKED (provider quota)",
+      "clarityLedgerLoadMs": 1013
+    },
+    "backendPytest": {
+      "file": "backend_pytest_final.txt",
+      "result": "212 passed in 916.08s (0:15:16)",
+      "note": "full suite before the final round"
+    },
+    "backendPytestFinalRoundTargeted": {
+      "file": "backend_pytest_targeted.txt",
+      "result": "36 passed (QA regressions, master lifecycle, client portal, scope creep radar, scope governance) + 14 passed (audio/voice)"
+    },
+    "frontendStatic": {
+      "tsc": "exit 0, no output",
+      "build": "built",
+      "lintWarnings": 39,
+      "lintErrors": 0,
+      "i18nParity": "OK",
+      "hardcodedEnglishStrings": 76
+    }
+  },
+  "beforeFixes": {
+    "apiEndToEnd": {
+      "PASS": 130,
+      "BLOCKED": 8,
+      "NOT TESTED": 2,
+      "FAIL": 8
+    },
+    "uiExploration": {
+      "PASS": 88,
+      "FAIL": 9
+    },
+    "backendPytest": "201 passed in 938.33s (0:15:38)",
+    "hardcodedEnglishStrings": 87
+  },
+  "demoVideo": {
+    "path": "qa/demo/BriefReady_Product_Demo.mp4",
+    "duration": "5:45",
+    "seconds": 345.73,
+    "captions": 40,
+    "chapters": [
+      "Opening",
+      "Scene 1: Initial client request",
+      "Scene 2: AI requirement intelligence",
+      "Scene 3: Client collaboration",
+      "Scene 3: Client completes the questionnaire (client browser)",
+      "Scene 4: Clarity loop",
+      "Scene 5: Scope negotiation",
+      "Scene 6: Scope creep detection",
+      "Scene 7: Meeting Copilot",
+      "Scene 8: Development integrations",
+      "Scene 9: Final project brief",
+      "Closing"
+    ]
+  },
+  "deployedSite": {
+    "url": "https://brief-ready-sand.vercel.app",
+    "checks": "read-only GET only",
+    "findings": [
+      "Serves origin/main without these fixes",
+      "/api/health: demo mode, geminiConfigured=false",
+      "Agreement & Tests hidden by flag"
+    ]
+  }
+}

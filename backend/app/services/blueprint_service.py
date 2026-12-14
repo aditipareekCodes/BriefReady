@@ -366,13 +366,20 @@ class BlueprintService:
             "custom": "Custom Interactive Web Application",
         }
         product_type_label = domain_labels.get(domain, "Custom Web Application")
+        # The commerce template below was written for B2B wholesale (contract pricing, Net-30). Consumer stores
+        # (e.g. flowers & gifts) get a neutral retail variant so the client never sees unrelated sample content.
+        is_wholesale = any(k in raw_low for k in ["wholesale", "net-30", "net 30", "roastery", "contract pric", "b2b", "sku"])
+        if domain == "ecommerce" and not is_wholesale:
+            product_type_label = "Online Store & Ordering Platform"
 
         # Extract roles strictly from project requirements/text + optional AI-suggested admin
         roles: list[dict] = []
         has_admin = any(k in raw_low for k in ["admin", "ops", "staff", "manager", "driver", "seller", "instructor", "therapist", "doctor"])
         has_customer = any(k in raw_low for k in ["cafe", "customer", "client", "member", "student", "patient", "buyer", "user"])
 
-        if domain == "ecommerce":
+        if domain == "ecommerce" and not is_wholesale:
+            roles.append({"id": "role-buyer", "name": "Customer", "description": "Browse products, add to cart, check out, and follow order status.", "entryScreenId": ""})
+        elif domain == "ecommerce":
             roles.append({"id": "role-buyer", "name": "Buyer / Account", "description": "Browse catalog, view pricing, and place/track orders.", "entryScreenId": ""})
         elif domain == "booking":
             roles.append({"id": "role-client", "name": "Member / Guest", "description": "Browse services/classes, pick timeslots, and confirm bookings.", "entryScreenId": ""})
@@ -516,7 +523,99 @@ class BlueprintService:
         tracking_req = find_req("track", "map", "status", "history", "order", "pass", "booking", "appointment")
         admin_req = find_req("admin", "inventory", "sku", "export", "csv", "triage", "queue", "manage", "driver")
 
-        if domain == "ecommerce":
+        if domain == "ecommerce" and not is_wholesale:
+            pay_methods = [
+                label
+                for pattern, label in (
+                    (r"\bupi\b", "UPI"),
+                    (r"\b(cards?|online payments?|payment gateway)\b", "Card / online payment"),
+                    (r"\b(cash on delivery|cod)\b", "Cash on Delivery"),
+                    (r"\b(wallets?|paytm|gpay|phonepe)\b", "Wallet"),
+                )
+                if re.search(pattern, raw_low)
+            ] or ["Payment method to be confirmed"]
+            sample_products = [
+                {"id": f"prd-{i}", "title": f"Sample product {i}", "category": "Category to be confirmed", "price": "Price set by client", "stock": "In stock"}
+                for i in (1, 2, 3)
+            ]
+            s_home = add_screen(
+                slug="storefront-home",
+                title="Storefront Home",
+                layout_type="landing",
+                role_ids=[primary_role_id],
+                purpose=f"Landing page for {brief.name} where customers discover featured products and start shopping.",
+                req=auth_req or brief.requirements[0] if brief.requirements else None,
+                sample_data={
+                    "isSimulated": True,
+                    "headline": f"{brief.name} — Online Store",
+                    "items": [{"title": p["title"], "subtitle": "Featured (sample)", "status": p["price"], "meta": p["stock"]} for p in sample_products],
+                },
+            )
+            s_catalog = add_screen(
+                slug="catalog-listing",
+                title="Product Catalog",
+                layout_type="catalog",
+                role_ids=[primary_role_id],
+                purpose="Browse products with search and category filters.",
+                req=pricing_req,
+                sample_data={"isSimulated": True, "items": sample_products},
+            )
+            s_detail = add_screen(
+                slug="item-details",
+                title="Product Detail & Add to Cart",
+                layout_type="detail",
+                role_ids=[primary_role_id],
+                purpose="View product photos, description and price, then add the item to the cart.",
+                req=pricing_req,
+                sample_data={"isSimulated": True, "items": [{"title": "Sample product 1", "subtitle": "Description provided by client", "status": "Price set by client"}]},
+            )
+            s_checkout = add_screen(
+                slug="order-checkout",
+                title="Cart, Checkout & Payment",
+                layout_type="checkout",
+                role_ids=[primary_role_id],
+                purpose="Review the cart, enter delivery details and choose a payment method.",
+                req=payment_req,
+                sample_data={"isSimulated": True, "items": [{"title": "Simulated Order #1001", "subtitle": "2 items in cart", "status": "Simulated Total"}]},
+            )
+            s_track = add_screen(
+                slug="order-tracking",
+                title="Order Status",
+                layout_type="workflow",
+                role_ids=[primary_role_id],
+                purpose="Show the customer the current stage of their order.",
+                req=tracking_req,
+                force_ai_suggested=tracking_req is None,
+                sample_data={
+                    "isSimulated": True,
+                    "steps": ["Order Placed", "Confirmed", "Out for Delivery", "Delivered"],
+                    "items": [{"title": "Order #1001", "subtitle": "Delivery date to be confirmed", "status": "Confirmed"}],
+                },
+            )
+
+            s_home["elements"] = [
+                make_el(el_type="hero_banner", label="Featured Products Banner", desc="Highlights featured products and links to the catalog.", req=pricing_req, target_screen_id=s_catalog["id"]),
+                make_el(el_type="action_button", label="Shop Now", desc="Opens the product catalog.", req=pricing_req, target_screen_id=s_catalog["id"]),
+                make_el(el_type="action_button", label="Track My Order", desc="Opens order status for an existing order.", req=tracking_req, target_screen_id=s_track["id"], force_ai=tracking_req is None),
+            ]
+            s_catalog["elements"] = [
+                make_el(el_type="search_filter", label="Search & Category Filters", desc="Filter products by category or keyword.", req=pricing_req),
+                make_el(el_type="data_card", label="Product Cards", desc="Click a product to view its details.", req=pricing_req, target_screen_id=s_detail["id"]),
+                make_el(el_type="action_button", label="View Cart & Checkout", desc="Jump to the simulated cart and checkout.", req=payment_req, target_screen_id=s_checkout["id"]),
+            ]
+            s_detail["elements"] = [
+                make_el(el_type="tab_group", label="Description / Delivery Info Tabs", desc="Switch between product description and delivery information.", req=pricing_req, options=["Description", "Delivery"]),
+                make_el(el_type="action_button", label="Add to Cart & Checkout", desc="Adds the item to the simulated cart and opens checkout.", req=payment_req or pricing_req, target_screen_id=s_checkout["id"]),
+            ]
+            s_checkout["elements"] = [
+                make_el(el_type="form_field", label="Payment Method Selector", desc="Payment methods taken from the client's request and answers.", req=payment_req, options=pay_methods),
+                make_el(el_type="action_button", label="Place Simulated Order", desc="Confirms the simulated order and opens Order Status.", req=payment_req, target_screen_id=s_track["id"]),
+            ]
+            s_track["elements"] = [
+                make_el(el_type="workflow_step", label="Order Status Timeline", desc="Shows order stages; live courier/GPS tracking is not assumed.", req=tracking_req, force_ai=tracking_req is None),
+            ]
+
+        elif domain == "ecommerce":
             s_home = add_screen(
                 slug="overview-home",
                 title="Wholesale Portal Overview",

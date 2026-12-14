@@ -26,6 +26,7 @@ import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
 import { LanguageSwitcher } from '../components/ui/LanguageSwitcher';
 import { ClientChangeRequestsPanel } from '../components/portal/ClientChangeRequestsPanel';
+import { ClientScopeBaselinePanel } from '../components/portal/ClientScopeBaselinePanel';
 import { useI18n, type TranslationKey } from '../i18n';
 import {
   evaluateConversationalNextApi,
@@ -85,6 +86,22 @@ const TIMELINE_OPTIONS: Array<{ value: string; labelKey: TranslationKey }> = [
   { value: '3-6 months', labelKey: 'portal.timeline3to6Months' },
   { value: 'Flexible / Not sure yet', labelKey: 'portal.timelineFlexible' },
 ];
+
+// Exact budget (BUG-018): stored in the same `approximateBudget` text field as the ranges, e.g. "₹25,000" or "$300",
+// so existing range values and the backend schema stay unchanged.
+type BudgetCurrency = 'INR' | 'USD';
+const CURRENCY_SYMBOL: Record<BudgetCurrency, string> = { INR: '₹', USD: '$' };
+
+function formatExactBudget(currency: BudgetCurrency, digits: string): string {
+  const n = Number(digits);
+  return `${CURRENCY_SYMBOL[currency]}${n.toLocaleString(currency === 'INR' ? 'en-IN' : 'en-US')}`;
+}
+
+function parseExactBudget(value: string): { currency: BudgetCurrency; digits: string } | null {
+  const m = /^\s*(₹|\$)\s*([\d,]+)\s*$/.exec(value || '');
+  if (!m) return null;
+  return { currency: m[1] === '₹' ? 'INR' : 'USD', digits: m[2].replace(/,/g, '') };
+}
 
 const CATEGORY_LABEL_KEYS: Record<QuestionnaireCategory, TranslationKey> = {
   objectives: 'portal.categoryObjectives',
@@ -188,14 +205,28 @@ export function ClientPortalPage() {
   const [newFeatureTitle, setNewFeatureTitle] = useState('');
   const [newFeatureDesc, setNewFeatureDesc] = useState('');
 
+  // Start undecided: a pre-selected range would be submitted as the client's answer
+  // if they simply press Continue, and would replace the budget/deadline on the brief.
   const [budget, setBudget] = useState<BudgetPreference>({
-    approximateBudget: '$10,000 - $20,000',
-    budgetFlexibility: 'somewhat_flexible',
-    preferredTimeline: '1-2 months',
+    approximateBudget: 'Not sure yet',
+    budgetFlexibility: 'not_sure',
+    preferredTimeline: 'Flexible / Not sure yet',
     willingToPhase: 'open_to_it',
     essentialOverOptional: 'yes',
     additionalNotes: '',
   });
+  const [exactBudget, setExactBudget] = useState('');
+  const [budgetCurrency, setBudgetCurrency] = useState<BudgetCurrency>('INR');
+
+  const applyExactBudget = (digits: string, currency: BudgetCurrency) => {
+    const clean = digits.replace(/\D/g, '').slice(0, 12);
+    setExactBudget(clean);
+    setBudgetCurrency(currency);
+    setBudget((b) => ({
+      ...b,
+      approximateBudget: clean && Number(clean) > 0 ? formatExactBudget(currency, clean) : 'Not sure yet',
+    }));
+  };
 
   const [submitting, setSubmitting] = useState(false);
   const [savingDraft, setSavingDraft] = useState(false);
@@ -329,6 +360,11 @@ export function ClientPortalPage() {
 
       if (data.existingBudgetPreference) {
         setBudget(data.existingBudgetPreference);
+        const exact = parseExactBudget(data.existingBudgetPreference.approximateBudget);
+        if (exact) {
+          setExactBudget(exact.digits);
+          setBudgetCurrency(exact.currency);
+        }
       }
       if (data.preferredLanguage) {
         // Only a default: never overrides a language the client already picked explicitly.
@@ -1609,7 +1645,10 @@ export function ClientPortalPage() {
                       <button
                         key={range.value}
                         type="button"
-                        onClick={() => setBudget((b) => ({ ...b, approximateBudget: range.value }))}
+                        onClick={() => {
+                          setExactBudget('');
+                          setBudget((b) => ({ ...b, approximateBudget: range.value }));
+                        }}
                         className={`br-glass-btn p-2.5 rounded-lg border text-[13px] font-medium cursor-pointer ${
                           budget.approximateBudget === range.value
                             ? 'bg-[#20254b] text-white border-white/25'
@@ -1620,6 +1659,36 @@ export function ClientPortalPage() {
                       </button>
                     ))}
                   </div>
+                  <div className="mt-3 grid grid-cols-[110px_1fr] gap-2">
+                    <div>
+                      <label htmlFor="portal-budget-currency" className="block text-[12px] font-medium text-[#66708f] mb-1">
+                        {t('portal.budgetCurrencyLabel')}
+                      </label>
+                      <select
+                        id="portal-budget-currency"
+                        value={budgetCurrency}
+                        onChange={(e) => applyExactBudget(exactBudget, e.target.value as BudgetCurrency)}
+                        className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                      >
+                        <option value="INR">INR (₹)</option>
+                        <option value="USD">USD ($)</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label htmlFor="portal-budget-exact" className="block text-[12px] font-medium text-[#66708f] mb-1">
+                        {t('portal.budgetExactLabel')}
+                      </label>
+                      <input
+                        id="portal-budget-exact"
+                        inputMode="numeric"
+                        value={exactBudget}
+                        onChange={(e) => applyExactBudget(e.target.value, budgetCurrency)}
+                        placeholder={t('portal.budgetExactPlaceholder')}
+                        className="w-full h-10 px-3 rounded-lg bg-white border border-[#d5daf0] text-[13px] text-[#171b3c] focus:outline-none focus:border-[#7769d8]"
+                      />
+                    </div>
+                  </div>
+                  <p className="mt-1 text-[12px] text-[#66708f]">{t('portal.budgetExactHint')}</p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1908,7 +1977,8 @@ export function ClientPortalPage() {
         )}
 
         {token && (payload || submittedResult) && accessCode.trim() && (
-          <div className="mt-6">
+          <div className="mt-6 space-y-6">
+            <ClientScopeBaselinePanel token={token} accessCode={accessCode} otpCode={otpCode} />
             <ClientChangeRequestsPanel token={token} accessCode={accessCode} otpCode={otpCode} />
           </div>
         )}

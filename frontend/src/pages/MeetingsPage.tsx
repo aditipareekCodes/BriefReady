@@ -598,7 +598,7 @@ export function MeetingsPage() {
                 clientId: <code>GOOGLE_CLIENT_ID</code>,
                 clientSecret: <code>GOOGLE_CLIENT_SECRET</code>,
                 envFile: <code>backend/.env</code>, // i18n-ignore (file path)
-                redirectUri: <code className="font-mono">{googleStatus.redirectUri}</code>,
+                redirectUri: <code className="font-mono break-all">{googleStatus.redirectUri}</code>,
               })}
             </p>
           </div>

@@ -1,0 +1,297 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "fallback": "http://127.0.0.1:5174",
+  "summary": {
+    "PASS": 48
+  },
+  "results": [
+    {
+      "area": "video:desktop",
+      "test": "Card shown on the empty dashboard (first-time user)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Card shown on the populated dashboard",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Title \"Watch Product Demo\"",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Duration displayed",
+      "status": "PASS",
+      "detail": "5:45 PRODUCT DEMO Watch Product Demo See how a vague client request becomes a clear, client-confirmed project brief, usi"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Thumbnail lazy-loaded",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Thumbnail image loads",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "No horizontal overflow",
+      "status": "PASS",
+      "detail": "overflowPx=0"
+    },
+    {
+      "area": "video:desktop",
+      "test": "No video bytes requested before the user presses play",
+      "status": "PASS",
+      "detail": "mp4 requests=0"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Accessible play button with duration in its name",
+      "status": "PASS",
+      "detail": "Play the product demo video (5:45)"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Opens an accessible modal dialog (aria-modal)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Focus moves to the Close button",
+      "status": "PASS",
+      "detail": "Close video"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Native controls (play/pause, volume, fullscreen), no autoplay, preload=none",
+      "status": "PASS",
+      "detail": "{\"controls\":true,\"autoplay\":false,\"preload\":\"none\",\"paused\":true,\"tracks\":1,\"kind\":\"captions\",\"src\":\"http://127.0.0.1:5173/demo/BriefReady_Product_Demo.mp4\"}"
+    },
+    {
+      "area": "video:desktop",
+      "test": "English captions track available",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Video actually plays (time advances) and pauses",
+      "status": "PASS",
+      "detail": "{\"t1\":2.4657,\"pausedOk\":true,\"vol\":0.4,\"w\":1920,\"h\":1080,\"duration\":345.76}"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Volume control works",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Video is 1920x1080, 5:45",
+      "status": "PASS",
+      "detail": "345.76"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Fullscreen works",
+      "status": "PASS",
+      "detail": "true"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Video requested only after opening the player",
+      "status": "PASS",
+      "detail": "mp4 requests=1"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Modal fits the viewport",
+      "status": "PASS",
+      "detail": "overflowPx=0"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Escape closes the dialog",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "Focus returns to the play button",
+      "status": "PASS",
+      "detail": "Play the product demo video (5:45)"
+    },
+    {
+      "area": "video:desktop",
+      "test": "Clicking the backdrop closes the dialog",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:desktop",
+      "test": "No console errors",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Card shown on the empty dashboard (first-time user)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Card shown on the populated dashboard",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Title \"Watch Product Demo\"",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Duration displayed",
+      "status": "PASS",
+      "detail": "5:45 PRODUCT DEMO Watch Product Demo See how a vague client request becomes a clear, client-confirmed project brief, usi"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Thumbnail lazy-loaded",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Thumbnail image loads",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "No horizontal overflow",
+      "status": "PASS",
+      "detail": "overflowPx=0"
+    },
+    {
+      "area": "video:mobile",
+      "test": "No video bytes requested before the user presses play",
+      "status": "PASS",
+      "detail": "mp4 requests=0"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Accessible play button with duration in its name",
+      "status": "PASS",
+      "detail": "Play the product demo video (5:45)"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Opens an accessible modal dialog (aria-modal)",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Focus moves to the Close button",
+      "status": "PASS",
+      "detail": "Close video"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Native controls (play/pause, volume, fullscreen), no autoplay, preload=none",
+      "status": "PASS",
+      "detail": "{\"controls\":true,\"autoplay\":false,\"preload\":\"none\",\"paused\":true,\"tracks\":1,\"kind\":\"captions\",\"src\":\"http://127.0.0.1:5173/demo/BriefReady_Product_Demo.mp4\"}"
+    },
+    {
+      "area": "video:mobile",
+      "test": "English captions track available",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Video actually plays (time advances) and pauses",
+      "status": "PASS",
+      "detail": "{\"t1\":2.5216,\"pausedOk\":true,\"vol\":0.4,\"w\":1920,\"h\":1080,\"duration\":345.76}"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Volume control works",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Video is 1920x1080, 5:45",
+      "status": "PASS",
+      "detail": "345.76"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Fullscreen works",
+      "status": "PASS",
+      "detail": "true"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Video requested only after opening the player",
+      "status": "PASS",
+      "detail": "mp4 requests=1"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Modal fits the viewport",
+      "status": "PASS",
+      "detail": "overflowPx=0"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Escape closes the dialog",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "Focus returns to the play button",
+      "status": "PASS",
+      "detail": "Play the product demo video (5:45)"
+    },
+    {
+      "area": "video:mobile",
+      "test": "Clicking the backdrop closes the dialog",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:mobile",
+      "test": "No console errors",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "video:fallback",
+      "test": "Shows \"available soon\" note",
+      "status": "PASS",
+      "detail": "PRODUCT DEMO Watch Product Demo The product demo video will be available here soon."
+    },
+    {
+      "area": "video:fallback",
+      "test": "No play button and no <video> element",
+      "status": "PASS",
+      "detail": ""
+    }
+  ]
+}

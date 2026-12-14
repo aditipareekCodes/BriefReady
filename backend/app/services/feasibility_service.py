@@ -295,18 +295,26 @@ class FeasibilityService:
             deadline_days = int(payload.deadline_days_override)
             deadline_quote = f"Configured deadline: {deadline_days} days"
 
-        lower = (brief.raw_client_request or "").lower()
         reqs: list[RequirementRecord] = list(brief.requirements)
+        # Read the original request plus requirements the client stated later (or the freelancer edited), so that
+        # follow-ups such as "live GPS tracking" or "a mobile application" are estimated too. AI-inferred items are
+        # excluded so the engine does not estimate its own guesses.
+        followups = " ".join(
+            f"{r.title} {r.explanation or ''}" for r in reqs if (r.origin or "client_stated") in ("client_stated", "user_edited")
+        )
+        lower = f"{brief.raw_client_request or ''} {followups}".lower()
         req_codes_all = [r.requirement_code or r.id for r in reqs]
         req_titles = [r.title for r in reqs]
 
-        # Platform & subsystem heuristics
+        # Platform & subsystem heuristics. "Works on mobile" means a responsive website, not native apps:
+        # native platforms are only assumed when the client asks for an app or names the platform.
+        mobile_app = re.search(r"\b(mobile|native|phone)\s+(app|apps|application|applications)\b|\bapp store\b|\bplay store\b", lower)
         platforms: list[str] = []
         if any(k in lower for k in ["web", "website", "portal", "dashboard"]):
             platforms.append("Web")
-        if "android" in lower or "mobile" in lower:
+        if re.search(r"\bandroid\b", lower) or mobile_app:
             platforms.append("Android")
-        if "ios" in lower or "iphone" in lower or "mobile" in lower:
+        if re.search(r"\b(ios|iphone|ipad)\b", lower) or mobile_app:
             platforms.append("iOS")
         if not platforms:
             platforms.append("Web")

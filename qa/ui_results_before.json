@@ -1,0 +1,620 @@
+{
+  "base": "http://127.0.0.1:5173",
+  "label": "before",
+  "results": [
+    {
+      "area": "Auth",
+      "test": "Register through UI lands in workspace",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5173/app"
+    },
+    {
+      "area": "Project",
+      "test": "Empty create form stays on page (validation)",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5173/app/new"
+    },
+    {
+      "area": "Project",
+      "test": "Create BloomCart project via UI",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5173/app/analysis in 454 ms"
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app",
+      "status": "PASS",
+      "detail": "path=/app overflowPx=0 textLen=2575 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/briefs",
+      "status": "PASS",
+      "detail": "path=/app/briefs overflowPx=0 textLen=483 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/new",
+      "status": "PASS",
+      "detail": "path=/app/new overflowPx=0 textLen=575 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/analysis",
+      "status": "PASS",
+      "detail": "path=/app/analysis overflowPx=0 textLen=2462 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/evidence",
+      "status": "PASS",
+      "detail": "path=/app/evidence overflowPx=0 textLen=3186 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/feasibility",
+      "status": "PASS",
+      "detail": "path=/app/feasibility overflowPx=0 textLen=3875 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/ambiguity-cost",
+      "status": "PASS",
+      "detail": "path=/app/ambiguity-cost overflowPx=0 textLen=3053 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/vague-decoder",
+      "status": "PASS",
+      "detail": "path=/app/vague-decoder overflowPx=0 textLen=3993 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/assumption-debt",
+      "status": "PASS",
+      "detail": "path=/app/assumption-debt overflowPx=0 textLen=1181 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/questions",
+      "status": "PASS",
+      "detail": "path=/app/questions overflowPx=0 textLen=1625 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/clarity-loop",
+      "status": "PASS",
+      "detail": "path=/app/clarity-loop overflowPx=0 textLen=3349 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/scope-negotiator",
+      "status": "PASS",
+      "detail": "path=/app/scope-negotiator overflowPx=0 textLen=3662 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/health-check",
+      "status": "PASS",
+      "detail": "path=/app/health-check overflowPx=0 textLen=918 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/scope-creep",
+      "status": "PASS",
+      "detail": "path=/app/scope-creep overflowPx=0 textLen=2276 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/final-brief",
+      "status": "PASS",
+      "detail": "path=/app/final-brief overflowPx=0 textLen=4515 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/github",
+      "status": "PASS",
+      "detail": "path=/app/github overflowPx=0 textLen=2909 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/jira",
+      "status": "PASS",
+      "detail": "path=/app/jira overflowPx=0 textLen=780 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/client-portal",
+      "status": "PASS",
+      "detail": "path=/app/client-portal overflowPx=0 textLen=362 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/client-responses",
+      "status": "PASS",
+      "detail": "path=/app/client-responses overflowPx=0 textLen=506 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/client-memory",
+      "status": "PASS",
+      "detail": "path=/app/client-memory overflowPx=0 textLen=559 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/meetings",
+      "status": "PASS",
+      "detail": "path=/app/meetings overflowPx=0 textLen=1194 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/settings",
+      "status": "PASS",
+      "detail": "path=/app/settings overflowPx=0 textLen=1234 unlabeledInputs=8 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "/app/profile",
+      "status": "PASS",
+      "detail": "path=/app/profile overflowPx=0 textLen=398 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app",
+      "status": "PASS",
+      "detail": "path=/app overflowPx=0 textLen=2575 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/briefs",
+      "status": "PASS",
+      "detail": "path=/app/briefs overflowPx=0 textLen=483 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/new",
+      "status": "PASS",
+      "detail": "path=/app/new overflowPx=0 textLen=575 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/analysis",
+      "status": "PASS",
+      "detail": "path=/app/analysis overflowPx=0 textLen=2462 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/evidence",
+      "status": "PASS",
+      "detail": "path=/app/evidence overflowPx=0 textLen=3186 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/feasibility",
+      "status": "PASS",
+      "detail": "path=/app/feasibility overflowPx=0 textLen=3875 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/ambiguity-cost",
+      "status": "PASS",
+      "detail": "path=/app/ambiguity-cost overflowPx=0 textLen=3053 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/vague-decoder",
+      "status": "PASS",
+      "detail": "path=/app/vague-decoder overflowPx=0 textLen=3993 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/assumption-debt",
+      "status": "PASS",
+      "detail": "path=/app/assumption-debt overflowPx=0 textLen=1181 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/questions",
+      "status": "PASS",
+      "detail": "path=/app/questions overflowPx=0 textLen=1625 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/clarity-loop",
+      "status": "PASS",
+      "detail": "path=/app/clarity-loop overflowPx=0 textLen=3349 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/scope-negotiator",
+      "status": "PASS",
+      "detail": "path=/app/scope-negotiator overflowPx=0 textLen=3662 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/health-check",
+      "status": "PASS",
+      "detail": "path=/app/health-check overflowPx=0 textLen=918 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/scope-creep",
+      "status": "PASS",
+      "detail": "path=/app/scope-creep overflowPx=0 textLen=2276 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/final-brief",
+      "status": "PASS",
+      "detail": "path=/app/final-brief overflowPx=0 textLen=4515 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/github",
+      "status": "PASS",
+      "detail": "path=/app/github overflowPx=0 textLen=2909 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/jira",
+      "status": "PASS",
+      "detail": "path=/app/jira overflowPx=0 textLen=780 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/client-portal",
+      "status": "PASS",
+      "detail": "path=/app/client-portal overflowPx=0 textLen=362 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/client-responses",
+      "status": "PASS",
+      "detail": "path=/app/client-responses overflowPx=0 textLen=506 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/client-memory",
+      "status": "PASS",
+      "detail": "path=/app/client-memory overflowPx=0 textLen=559 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/meetings",
+      "status": "PASS",
+      "detail": "path=/app/meetings overflowPx=0 textLen=1194 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/settings",
+      "status": "PASS",
+      "detail": "path=/app/settings overflowPx=0 textLen=1234 unlabeledInputs=8 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "/app/profile",
+      "status": "PASS",
+      "detail": "path=/app/profile overflowPx=0 textLen=398 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app",
+      "status": "PASS",
+      "detail": "path=/app overflowPx=0 textLen=2575 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/briefs",
+      "status": "PASS",
+      "detail": "path=/app/briefs overflowPx=0 textLen=483 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/new",
+      "status": "PASS",
+      "detail": "path=/app/new overflowPx=0 textLen=575 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/analysis",
+      "status": "PASS",
+      "detail": "path=/app/analysis overflowPx=0 textLen=2462 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/evidence",
+      "status": "PASS",
+      "detail": "path=/app/evidence overflowPx=0 textLen=3186 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/feasibility",
+      "status": "PASS",
+      "detail": "path=/app/feasibility overflowPx=0 textLen=3875 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/ambiguity-cost",
+      "status": "PASS",
+      "detail": "path=/app/ambiguity-cost overflowPx=0 textLen=3053 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/vague-decoder",
+      "status": "PASS",
+      "detail": "path=/app/vague-decoder overflowPx=0 textLen=3993 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/assumption-debt",
+      "status": "PASS",
+      "detail": "path=/app/assumption-debt overflowPx=0 textLen=1181 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/questions",
+      "status": "PASS",
+      "detail": "path=/app/questions overflowPx=0 textLen=1625 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/clarity-loop",
+      "status": "PASS",
+      "detail": "path=/app/clarity-loop overflowPx=0 textLen=3349 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/scope-negotiator",
+      "status": "PASS",
+      "detail": "path=/app/scope-negotiator overflowPx=0 textLen=3662 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/health-check",
+      "status": "PASS",
+      "detail": "path=/app/health-check overflowPx=0 textLen=918 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/scope-creep",
+      "status": "PASS",
+      "detail": "path=/app/scope-creep overflowPx=0 textLen=2276 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/final-brief",
+      "status": "PASS",
+      "detail": "path=/app/final-brief overflowPx=0 textLen=4515 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/github",
+      "status": "PASS",
+      "detail": "path=/app/github overflowPx=0 textLen=2909 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/jira",
+      "status": "PASS",
+      "detail": "path=/app/jira overflowPx=0 textLen=780 unlabeledInputs=4 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/client-portal",
+      "status": "PASS",
+      "detail": "path=/app/client-portal overflowPx=0 textLen=362 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/client-responses",
+      "status": "PASS",
+      "detail": "path=/app/client-responses overflowPx=0 textLen=506 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/client-memory",
+      "status": "PASS",
+      "detail": "path=/app/client-memory overflowPx=0 textLen=559 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/meetings",
+      "status": "FAIL",
+      "detail": "path=/app/meetings overflowPx=75 textLen=1194 unlabeledInputs=1 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/settings",
+      "status": "PASS",
+      "detail": "path=/app/settings overflowPx=0 textLen=1234 unlabeledInputs=8 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "/app/profile",
+      "status": "PASS",
+      "detail": "path=/app/profile overflowPx=0 textLen=398 unlabeledInputs=2 iconBtnsNoName=0 errors="
+    },
+    {
+      "area": "Flags",
+      "test": "Agreement & Tests direct URL redirects",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5173/app"
+    },
+    {
+      "area": "Flags",
+      "test": "Agreement & Tests not in sidebar",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Auth",
+      "test": "Session persists after refresh",
+      "status": "PASS",
+      "detail": "http://127.0.0.1:5173/app/analysis"
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Requirement"
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app/analysis",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Requirement, Project"
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app/questions",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Requirement"
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app/scope-creep",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app/final-brief",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app/meetings",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app/settings",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Analysis"
+    },
+    {
+      "area": "i18n:hi",
+      "test": "/app/client-portal",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Requirement"
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app/analysis",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Requirement, Project"
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app/questions",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Requirement"
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app/scope-creep",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app/final-brief",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app/meetings",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app/settings",
+      "status": "FAIL",
+      "detail": "English UI words in nav/headings/buttons/labels: Analysis"
+    },
+    {
+      "area": "i18n:mr",
+      "test": "/app/client-portal",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Invitation",
+      "test": "Create invitation from workspace session",
+      "status": "PASS",
+      "detail": "HTTP 201"
+    },
+    {
+      "area": "Client portal",
+      "test": "Wrong access code shows an error",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "area": "Client portal",
+      "test": "Access code opens questionnaire",
+      "status": "PASS",
+      "detail": "9 textareas"
+    },
+    {
+      "area": "Layout:desktop",
+      "test": "client portal questionnaire",
+      "status": "PASS",
+      "detail": "overflowPx=0"
+    },
+    {
+      "area": "Layout:tablet",
+      "test": "client portal questionnaire",
+      "status": "PASS",
+      "detail": "overflowPx=0"
+    },
+    {
+      "area": "Layout:mobile",
+      "test": "client portal questionnaire",
+      "status": "PASS",
+      "detail": "overflowPx=0"
+    }
+  ],
+  "errors": [
+    {
+      "type": "console",
+      "url": "http://127.0.0.1:5173/register",
+      "msg": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "type": "console",
+      "url": "http://127.0.0.1:5173/register",
+      "msg": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "type": "console",
+      "url": "http://127.0.0.1:5173/client-portal/<token-redacted>",
+      "msg": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "type": "console",
+      "url": "http://127.0.0.1:5173/client-portal/<token-redacted>",
+      "msg": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    },
+    {
+      "type": "http",
+      "url": "http://127.0.0.1:5173/client-portal/<token-redacted>",
+      "msg": "401 POST /api/client-portal/<token-redacted>/verify"
+    },
+    {
+      "type": "console",
+      "url": "http://127.0.0.1:5173/client-portal/<token-redacted>",
+      "msg": "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+    }
+  ]
+}

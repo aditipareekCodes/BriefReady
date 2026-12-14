@@ -426,7 +426,9 @@ class ExtractionService:
             created_at=now,
             updated_at=now,
             status="needs_clarification" if (decisions or verified_risks) else "in_review",
-            is_demo=True,
+            # A user-created project analysed without Gemini is still the user's own project, not a seeded sample:
+            # `analysis_mode` records the engine, `is_demo` is reserved for seeded sample projects.
+            is_demo=False,
             analysis_mode="demo",
             raw_client_request=raw,
             project_context=payload.project_context,

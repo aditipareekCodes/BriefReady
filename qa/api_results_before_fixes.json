@@ -1,0 +1,1061 @@
+{
+  "base": "http://127.0.0.1:8000",
+  "runAt": "2026-12-14T15:15:59",
+  "summary": {
+    "PASS": 130,
+    "BLOCKED": 8,
+    "NOT TESTED": 2,
+    "FAIL": 8
+  },
+  "results": [
+    {
+      "feature": "4.1 Authentication",
+      "test": "Registration required-field / format validation rejects bad input",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Registration rejects mismatched password confirmation",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Freelancer registration (Arjun Mehta)",
+      "status": "PASS",
+      "detail": "HTTP 201",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Duplicate registration rejected",
+      "status": "PASS",
+      "detail": "HTTP 409 {\"error\":\"account_exists\",\"detail\":\"An account with this email address already exists.\"}",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Session /me after registration",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Protected API rejects anonymous access",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Login with incorrect password rejected",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Login with correct password",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Logout invalidates session",
+      "status": "PASS",
+      "detail": "logout 200, me after 401",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "CSRF token required for state-changing requests",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Profile edit persists (title, skills, hourly rate INR)",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Forgot-password request accepted (generic response)",
+      "status": "PASS",
+      "detail": "HTTP 200; keys=['accepted', 'devOtpPreview', 'message', 'otpExpiresInSeconds', 'resendAvailableInSeconds']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Forgot-password for unknown email gives same generic response (no enumeration)",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Incorrect reset OTP rejected",
+      "status": "PASS",
+      "detail": "HTTP 400",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Correct reset OTP accepted (DEV_OTP_PREVIEW local only)",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Password reset with verified token",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Password reset signs out existing sessions",
+      "status": "PASS",
+      "detail": "/me on old session HTTP 401",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Login with the new password after reset",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "Real email delivery of OTP",
+      "status": "BLOCKED",
+      "detail": "SMTP_HOST not configured locally and no authorized test mailbox was provided.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.1 Authentication",
+      "test": "OTP expiry",
+      "status": "NOT TESTED",
+      "detail": "Requires waiting for the OTP TTL or clock manipulation; covered by backend unit tests (test_otp_password_reset.py).",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Empty project rejected by validation",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Create BloomCart project and run analysis",
+      "status": "PASS",
+      "detail": "HTTP 201 {\"id\":\"brief-2408a0f0\",\"name\":\"BloomCart — Online Flower and Gift Delivery Platform\",\"clientId\":\"cli-f7d72d2e\",\"clientName\":\"Priya Sharma\",\"clientEmail\":\"priya.sharma+qa1797241537@bloomcart-qa.test\",\"",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Analysis mode",
+      "status": "PASS",
+      "detail": "analysisMode=demo (Gemini not configured => deterministic demo engine)",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Requirements extracted with categories",
+      "status": "PASS",
+      "detail": "9 requirements; categories={'confirmed': 6, 'unclear': 2, 'missing': 1}",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Expected BloomCart requirement themes present",
+      "status": "PASS",
+      "detail": "covered=10/10 missing=[]",
+      "evidence": {
+        "coverage": {
+          "catalog/browse": true,
+          "orders/cart": true,
+          "payments": true,
+          "delivery tracking": true,
+          "admin dashboard": true,
+          "responsive": true,
+          "notifications": true,
+          "security": true,
+          "budget": true,
+          "timeline": true
+        }
+      }
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Confirmed requirements carry source evidence (grounding)",
+      "status": "PASS",
+      "detail": "ungrounded confirmed=[]",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Stable unique requirement IDs",
+      "status": "PASS",
+      "detail": "sample=['req-bd2b6058', 'req-37b9e52d', 'req-50847f5a', 'req-5987d017']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "No duplicate requirement titles",
+      "status": "PASS",
+      "detail": "duplicates=[]",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Project + description persisted",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Edit requirement",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Add manual requirement",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Empty manual requirement rejected",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "evidence": {}
+    },
+    {
+      "feature": "4.2 Project Creation & Requirement Analysis",
+      "test": "Project readiness / health-check computed",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.3 Evidence Ledger",
+      "test": "Evidence quotes are verbatim from client request",
+      "status": "PASS",
+      "detail": "8/8 verbatim",
+      "evidence": {}
+    },
+    {
+      "feature": "4.3 Evidence Ledger",
+      "test": "Client-stated vs AI-inferred/user-edited origins distinguished",
+      "status": "PASS",
+      "detail": "origins=['ai_inferred', 'client_stated', 'user_edited']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.3 Evidence Ledger",
+      "test": "Payment requirement linked to 'make online payments' evidence",
+      "status": "PASS",
+      "detail": "['I want a modern website where customers can browse flowers and gifts, place orders, make online payments and track their deliveries.']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.4 Vague-Word Decoder",
+      "test": "Vague-term scan runs",
+      "status": "PASS",
+      "detail": "HTTP 200; 3 terms: ['modern', 'attractive', 'fast']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.4 Vague-Word Decoder",
+      "test": "Detects the client's vague phrases",
+      "status": "FAIL",
+      "detail": "found ['modern', 'fast'] of ['modern', 'premium', 'fast', 'secur', 'perfect', 'popular', 'smooth']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.4 Vague-Word Decoder",
+      "test": "Each vague term has measurable interpretation options",
+      "status": "PASS",
+      "detail": "3/3 with options",
+      "evidence": {}
+    },
+    {
+      "feature": "4.4 Vague-Word Decoder",
+      "test": "Resolve a vague term with an interpretation",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.4 Vague-Word Decoder",
+      "test": "Resolve with no choice is rejected",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "evidence": {}
+    },
+    {
+      "feature": "4.5 Ambiguity Cost Meter",
+      "test": "Ambiguity recalculation runs",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.5 Ambiguity Cost Meter",
+      "test": "Costs framed as risk ranges (best/worst case), not guaranteed figures",
+      "status": "PASS",
+      "detail": "looked for best/worst/range wording",
+      "evidence": {}
+    },
+    {
+      "feature": "4.6 Feasibility & Contradictions",
+      "test": "Feasibility check runs on ₹25,000 / 15 days",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.6 Feasibility & Contradictions",
+      "test": "Budget/deadline conflicts detected for full scope",
+      "status": "PASS",
+      "detail": "conflicts=['BUDGET_CONFLICT', 'DEADLINE_CONFLICT', 'DEPENDENCY_CONFLICT']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.6 Feasibility & Contradictions",
+      "test": "Realistic alternatives (trade-off options) proposed",
+      "status": "PASS",
+      "detail": "7 trade-off options",
+      "evidence": {}
+    },
+    {
+      "feature": "4.6 Feasibility & Contradictions",
+      "test": "Expanded scope (GPS/AI/app/scale) increases detected conflicts",
+      "status": "PASS",
+      "detail": "before=3 after=3 types=['BUDGET_CONFLICT', 'DEADLINE_CONFLICT', 'DEPENDENCY_CONFLICT']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.6 Feasibility & Contradictions",
+      "test": "Each conflict explains its reason",
+      "status": "PASS",
+      "detail": "3/3 explained",
+      "evidence": {}
+    },
+    {
+      "feature": "4.7 Assumption Debt / Open Decisions",
+      "test": "Open decisions / assumptions listed separately from confirmed requirements",
+      "status": "PASS",
+      "detail": "1 decisions; brief keys with 'debt': []",
+      "evidence": {}
+    },
+    {
+      "feature": "4.7 Assumption Debt / Open Decisions",
+      "test": "Resolving a decision updates its state",
+      "status": "PASS",
+      "detail": "HTTP 200; debt None -> None",
+      "evidence": {}
+    },
+    {
+      "feature": "4.7 Assumption Debt / Open Decisions",
+      "test": "Reopen decision",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.7 Assumption Debt / Open Decisions",
+      "test": "Specific assumptions (domain, photos, gateway account, GPS devices, hosting) surfaced",
+      "status": "NOT TESTED",
+      "detail": "Assumption list is generated by the engine; see api_artifacts/07_decisions.json for which of these appeared.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.11 Scope Negotiator",
+      "test": "MVP / scope scenarios generated",
+      "status": "FAIL",
+      "detail": "0 scenarios: []",
+      "evidence": {}
+    },
+    {
+      "feature": "4.11 Scope Negotiator",
+      "test": "Compare proposed extras against MVP",
+      "status": "PASS",
+      "detail": "HTTP 201 keys=['addedRequirements', 'affectedComponents', 'consequenceSummary', 'createdAt', 'dependencies', 'estimatedDebtDelta', 'id', 'modifiedRequirements', 'newDecisionsRequired', 'originalSummary']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.11 Scope Negotiator",
+      "test": "Comparing a change does not silently change requirements",
+      "status": "PASS",
+      "detail": "14 -> 14",
+      "evidence": {}
+    },
+    {
+      "feature": "4.13 Client Memory",
+      "test": "Create client profile (Priya Sharma / BloomCart)",
+      "status": "PASS",
+      "detail": "HTTP 201",
+      "evidence": {}
+    },
+    {
+      "feature": "4.13 Client Memory",
+      "test": "Store 5 confirmed client preferences",
+      "status": "PASS",
+      "detail": "5/5 stored",
+      "evidence": {}
+    },
+    {
+      "feature": "4.13 Client Memory",
+      "test": "Preferences persisted on client profile",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.13 Client Memory",
+      "test": "Another freelancer cannot read Priya's memories (isolation)",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "evidence": {}
+    },
+    {
+      "feature": "Security",
+      "test": "Another freelancer cannot read Arjun's project (IDOR)",
+      "status": "PASS",
+      "detail": "HTTP 403",
+      "evidence": {}
+    },
+    {
+      "feature": "4.13 Client Memory",
+      "test": "Other freelancer's client list does not include Priya",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.13 Client Memory",
+      "test": "Extract memory suggestions from the brief",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Submitting with required questions unanswered is rejected (throwaway invitation)",
+      "status": "FAIL",
+      "detail": "HTTP 200 {\"submitted\":true,\"submittedAt\":\"2026-12-14T09:45:48.901384Z\",\"projectName\":\"BloomCart — Online Flower and Gift Delivery Platform\",\"answeredQuestions\":0,\"mismat",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Generate client invitation (link + access code)",
+      "status": "PASS",
+      "detail": "HTTP 201",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Portal metadata loads for valid token",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Portal is associated with the BloomCart project",
+      "status": "PASS",
+      "detail": "projectName=BloomCart — Online Flower and Gift Delivery Platform",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Invalid invitation token rejected",
+      "status": "PASS",
+      "detail": "HTTP 404",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Invalid access code rejected",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Valid access code opens questionnaire",
+      "status": "PASS",
+      "detail": "16 questions",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Generated questions are project-specific",
+      "status": "PASS",
+      "detail": "possibly generic: ['Which materials or assets will your team provide before build starts?', 'How should users sign in to the application?']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Save questionnaire draft",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Draft answers persist after re-opening portal",
+      "status": "PASS",
+      "detail": "looked for first drafted answer in re-verified payload",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Voice capabilities endpoint",
+      "status": "PASS",
+      "detail": "provider=whisper serverTranscriptionAvailable=True",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Unsupported file format rejected (PDF)",
+      "status": "PASS",
+      "detail": "HTTP 415 audio_unsupported_type",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Empty audio rejected",
+      "status": "PASS",
+      "detail": "HTTP 400 audio_empty",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Corrupted WAV rejected",
+      "status": "PASS",
+      "detail": "HTTP 400 invalid_audio",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Audio upload requires valid access code",
+      "status": "PASS",
+      "detail": "HTTP 401",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Real transcription (en)",
+      "status": "BLOCKED",
+      "detail": "HTTP 503 transcription_quota_exceeded: The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. Your typed answer is unchanged.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Real transcription (hi)",
+      "status": "BLOCKED",
+      "detail": "HTTP 503 transcription_quota_exceeded: The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. Your typed answer is unchanged.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Real transcription (mr)",
+      "status": "BLOCKED",
+      "detail": "HTTP 503 transcription_quota_exceeded: The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. Your typed answer is unchanged.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Provider quota/config error is actionable (not 'retry shortly')",
+      "status": "PASS",
+      "detail": "HTTP 503 transcription_quota_exceeded",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Edited Hindi transcript analysed (language detection)",
+      "status": "PASS",
+      "detail": "HTTP 200 lang=hi",
+      "evidence": {}
+    },
+    {
+      "feature": "4.9 Voice & Audio",
+      "test": "Edited Marathi transcript analysed (language detection)",
+      "status": "PASS",
+      "detail": "HTTP 200 lang=mr",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Client submits questionnaire",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Re-submitting a used invitation is blocked",
+      "status": "PASS",
+      "detail": "HTTP 409",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Freelancer sees submitted invitation status",
+      "status": "PASS",
+      "detail": "statuses=['used', 'used']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Freelancer sees client answers on the brief",
+      "status": "PASS",
+      "detail": "looked for 'Thane' answer text",
+      "evidence": {}
+    },
+    {
+      "feature": "4.8 Client Invitation & Questionnaire",
+      "test": "Freelancer reviews and approves client updates",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.10 Clarity Loop",
+      "test": "Clarity loop state loads",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.10 Clarity Loop",
+      "test": "Evaluate client answers",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.10 Clarity Loop",
+      "test": "Answers classified (resolved / needs follow-up)",
+      "status": "FAIL",
+      "detail": "0 items; statuses={}",
+      "evidence": {}
+    },
+    {
+      "feature": "4.5 Ambiguity Cost Meter",
+      "test": "Ambiguity changes after client clarification",
+      "status": "PASS",
+      "detail": "worst-case before=30.0 after=46.4",
+      "evidence": {}
+    },
+    {
+      "feature": "4.14 Blueprint / Design Alignment",
+      "test": "Generate blueprint from clarified requirements",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.14 Blueprint / Design Alignment",
+      "test": "Blueprint has screens for the MVP (catalog/cart/checkout/admin)",
+      "status": "PASS",
+      "detail": "screens=['Wholesale Portal Overview', 'Contract Catalog & Pricing', 'Product Detail & Quick Reorder', 'Checkout & Payment Selection', 'Order History & Shipment Tracking', 'Admin & Operations Dashboard']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.14 Blueprint / Design Alignment",
+      "test": "Blueprint does not include deferred Android app / GPS as MVP screens",
+      "status": "PASS",
+      "detail": "checked screen names",
+      "evidence": {}
+    },
+    {
+      "feature": "4.14 Blueprint / Design Alignment",
+      "test": "Edit a blueprint screen",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.14 Blueprint / Design Alignment",
+      "test": "Sync blueprint into final brief",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Scope radar summary loads",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Analyze request A_color",
+      "status": "PASS",
+      "detail": "HTTP 201 -> AMBIGUOUS; baseline=None",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Analyze request B_loyalty",
+      "status": "PASS",
+      "detail": "HTTP 201 -> AMBIGUOUS; baseline=None",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Analyze request C_native",
+      "status": "PASS",
+      "detail": "HTTP 201 -> AMBIGUOUS; baseline=None",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Analyze request D_vague",
+      "status": "PASS",
+      "detail": "HTTP 201 -> AMBIGUOUS; baseline=None",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Native Android+iOS app flagged OUT_OF_SCOPE",
+      "status": "FAIL",
+      "detail": "C=AMBIGUOUS",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Loyalty points flagged OUT_OF_SCOPE",
+      "status": "FAIL",
+      "detail": "B=AMBIGUOUS",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Vague 'better and more advanced' flagged AMBIGUOUS",
+      "status": "PASS",
+      "detail": "D=AMBIGUOUS",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Colour change not mis-classified as new out-of-scope feature",
+      "status": "PASS",
+      "detail": "A=AMBIGUOUS",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "New requests are not auto-approved into requirements",
+      "status": "PASS",
+      "detail": "requirements count unchanged check below (15)",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Baseline available without the hidden Agreement page",
+      "status": "PASS",
+      "detail": "HTTP 200; basis=no_approved_baseline (approved_agreement requires the hidden Agreement & Tests flow)",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Freelancer can reject/defer an out-of-scope request",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Re-analyze is guarded until the client answers the clarification",
+      "status": "PASS",
+      "detail": "HTTP 409 {\"error\":\"change_request_no_client_answer\",\"detail\":\"The client has not answered yet; there is nothing new to re-analyse.\"}",
+      "evidence": {}
+    },
+    {
+      "feature": "4.16 Scope Creep Radar",
+      "test": "Requirements unchanged after analyses (no silent approval)",
+      "status": "PASS",
+      "detail": "15 -> 15",
+      "evidence": {}
+    },
+    {
+      "feature": "4.15 Scope Versions (Time Machine)",
+      "test": "Scope version history endpoint",
+      "status": "PASS",
+      "detail": "HTTP 200; versions=0",
+      "evidence": {}
+    },
+    {
+      "feature": "4.15 Scope Versions (Time Machine)",
+      "test": "Version 1/2/3 history with diffs",
+      "status": "FAIL",
+      "detail": "0 version(s). Versions are created from approved agreements/change requests; with Agreement & Tests hidden no baseline version is created through the UI.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.17 Agreement & Tests (flag OFF in UI)",
+      "test": "Agreement backend API still available (code preserved)",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.17 Agreement & Tests (flag OFF in UI)",
+      "test": "Acceptance-test backend API still available",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Create meeting record for transcript import",
+      "status": "PASS",
+      "detail": "HTTP 201 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Transcript import without participant consent is refused",
+      "status": "PASS",
+      "detail": "HTTP 422",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Paste transcript with consent",
+      "status": "PASS",
+      "detail": "HTTP 202 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Copilot extracts items from transcript",
+      "status": "PASS",
+      "detail": "5 items",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Extracted: same-day/Thane-Mulund decision",
+      "status": "PASS",
+      "detail": "",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Extracted: 2 PM cutoff",
+      "status": "PASS",
+      "detail": "",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Extracted: Android app → phase two (scope)",
+      "status": "PASS",
+      "detail": "",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Extracted: order status instead of GPS",
+      "status": "PASS",
+      "detail": "",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Extracted: payment gateway dependency/action",
+      "status": "PASS",
+      "detail": "",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Duplicate transcript import handled",
+      "status": "PASS",
+      "detail": "HTTP 202",
+      "evidence": {}
+    },
+    {
+      "feature": "4.21 Meeting Copilot",
+      "test": "Meeting audio upload transcription (real provider)",
+      "status": "PASS",
+      "detail": "HTTP 202 {\"id\":\"mtr-fbe087ad\",\"meetingId\":\"mtg-3624ea7a\",\"briefId\":\"brief-2408a0f0\",\"processingStatus\":\"queued\",\"sourceType\":\"audio_upload\",\"language\":\"en\",\"originalFilename\":\"call.wav\",\"fileMime\":\"audio/wav\",\"fileSizeBytes\":1924",
+      "evidence": {}
+    },
+    {
+      "feature": "4.20 Google Calendar / Meet",
+      "test": "Google OAuth status",
+      "status": "BLOCKED",
+      "detail": "HTTP 200 {\"configured\": false, \"connected\": false, \"googleEmail\": null, \"status\": \"unconfigured\", \"redirectUri\": \"http://127.0.0.1:8000/api/integrations/google/callback\", \"message\": \"Google Cloud OAuth credent",
+      "evidence": {}
+    },
+    {
+      "feature": "4.20 Google Calendar / Meet",
+      "test": "Invalid meeting date rejected with a validation error (before integration checks)",
+      "status": "FAIL",
+      "detail": "HTTP 503 {\"error\":\"google_oauth_not_configured\",\"detail\":\"Google Calendar integration requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env.\"}",
+      "evidence": {}
+    },
+    {
+      "feature": "4.20 Google Calendar / Meet",
+      "test": "Schedule meeting (Calendar + Meet link)",
+      "status": "BLOCKED",
+      "detail": "HTTP 503 {\"error\":\"google_oauth_not_configured\",\"detail\":\"Google Calendar integration requires GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET in backend/.env.\"}",
+      "evidence": {}
+    },
+    {
+      "feature": "4.18 GitHub Coverage",
+      "test": "Integration status endpoint",
+      "status": "PASS",
+      "detail": "HTTP 200 {\"configured\": false, \"connected\": false, \"status\": \"unconfigured\", \"githubLogin\": null, \"githubName\": null, \"callbackUrl\": \"http://127.0.0.1:8000/api/integrations/github/callback\", \"webhookUrl\": \"htt",
+      "evidence": {}
+    },
+    {
+      "feature": "4.18 GitHub Coverage",
+      "test": "OAuth connection / sync with authorized test repo/project",
+      "status": "BLOCKED",
+      "detail": "No OAuth client credentials configured and no authorized test repository/project provided.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.19 Jira Backlog",
+      "test": "Integration status endpoint",
+      "status": "PASS",
+      "detail": "HTTP 200 {\"configured\": true, \"oauthConfigured\": false, \"connected\": false, \"authMode\": null, \"accountEmail\": null, \"siteName\": null, \"siteUrl\": null, \"status\": \"disconnected\", \"callbackUrl\": \"http://127.0.0.1",
+      "evidence": {}
+    },
+    {
+      "feature": "4.19 Jira Backlog",
+      "test": "OAuth connection / sync with authorized test repo/project",
+      "status": "BLOCKED",
+      "detail": "No OAuth client credentials configured and no authorized test repository/project provided.",
+      "evidence": {}
+    },
+    {
+      "feature": "4.18 GitHub Coverage",
+      "test": "Coverage endpoint works without a connected repo (empty state)",
+      "status": "PASS",
+      "detail": "HTTP 200 {\"briefId\":\"brief-2408a0f0\",\"briefName\":\"BloomCart — Online Flower and Gift Delivery Platform\",\"repoMapping\":null,\"totalApproved\":11,\"notStarted\":11,\"",
+      "evidence": {}
+    },
+    {
+      "feature": "4.18 GitHub Coverage",
+      "test": "Unsigned/invalid webhook rejected",
+      "status": "PASS",
+      "detail": "HTTP 503",
+      "evidence": {}
+    },
+    {
+      "feature": "4.19 Jira Backlog",
+      "test": "Jira brief state endpoint (not connected)",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Regenerate final brief",
+      "status": "PASS",
+      "detail": "HTTP 200 ",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Section present: projectOverview",
+      "status": "PASS",
+      "detail": "479 items/chars",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Section present: objectives",
+      "status": "PASS",
+      "detail": "4 items/chars",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Section present: deliverables",
+      "status": "PASS",
+      "detail": "11 items/chars",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Section present: outOfScope",
+      "status": "PASS",
+      "detail": "2 items/chars",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Section present: acceptanceCriteria",
+      "status": "PASS",
+      "detail": "11 items/chars",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Section present: assumptionsAndLimitations",
+      "status": "PASS",
+      "detail": "4 items/chars",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Mentions budget ₹25,000 or 15-day timeline",
+      "status": "PASS",
+      "detail": "",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Deferred Android app not listed as a deliverable",
+      "status": "PASS",
+      "detail": "deliverables=['Requirement 1: Hi, I run a flower and gift business called BloomCart. (must have)', 'Requirement 2: I want a modern website where customers can browse ... (must have)', 'Requirement 3: The website should look premium, attractive and pro... (must have)', 'Requirement 4: It should work perfectly on mobile and desktop. (must have)', 'Requirement 5: I also want an admin dashboard where I can manage p... (must have)', 'Requirement 6: I need fast delivery functionality, good security, ... (must have)']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.22 Final Brief",
+      "test": "Edit final brief persists",
+      "status": "PASS",
+      "detail": "HTTP 200",
+      "evidence": {}
+    },
+    {
+      "feature": "4.23 Dashboard",
+      "test": "Brief list reflects actual requirement count",
+      "status": "PASS",
+      "detail": "list keys=['analysisMode', 'budgetRange', 'clientEmail', 'clientId', 'clientName', 'createdAt', 'decisions', 'evidence', 'finalBrief', 'id', 'isDemo', 'name']",
+      "evidence": {}
+    },
+    {
+      "feature": "4.23 Dashboard",
+      "test": "Health endpoint / AI mode",
+      "status": "PASS",
+      "detail": "demo geminiConfigured=False",
+      "evidence": {}
+    }
+  ]
+}

@@ -39,7 +39,7 @@ _MEASURABLE_BYPASS_RE = re.compile(
 _VAGUE_CATALOG: list[dict] = [
     {
         "term": "modern design",
-        "pattern": re.compile(r"\b(modern(?:\s+design|\s+ui|\s+look)?|attractive(?:\s+design)?|sleek)\b", re.IGNORECASE),
+        "pattern": re.compile(r"\b(modern(?:\s+design|\s+ui|\s+look)?|premium(?:\s+design|\s+look|\s+feel)?|attractive(?:\s+design)?|sleek)\b", re.IGNORECASE),
         "category": "design_expectations",
         "why": "Subjective aesthetics mean very different layouts, animation levels, and typography density to different people.",
         "question": "Which concrete visual direction best reflects your expectation for the interface?",
@@ -87,7 +87,7 @@ _VAGUE_CATALOG: list[dict] = [
     },
     {
         "term": "secure",
-        "pattern": re.compile(r"\b(secure(?:\s+payment|\s+login|\s+app)?|safe|protected)\b", re.IGNORECASE),
+        "pattern": re.compile(r"\b((?:good\s+|strong\s+|high\s+)?security|secure(?:\s+payment|\s+login|\s+app)?|safe|protected)\b", re.IGNORECASE),
         "category": "security_expectations",
         "why": "'Secure' could mean basic HTTPS + hashed passwords, gateway-hosted tokenization, or full enterprise compliance audits.",
         "question": "Which concrete security & payment handling scope do you require for launch?",
@@ -106,6 +106,60 @@ _VAGUE_CATALOG: list[dict] = [
                 "Dedicated external security penetration test / compliance audit (Phase 2 scope)",
                 "Requires formal third-party audit documentation beyond standard application security.",
                 "External penetration testing scoped as separate milestone after MVP.",
+            ),
+        ],
+    },
+    {
+        "term": "works perfectly / smoothly",
+        "pattern": re.compile(
+            r"\b(works?\s+(?:perfectly|smoothly|flawlessly|seamlessly)|(?:everything\s+)?works?\s+fine|perfectly|smoothly|flawless(?:ly)?|bug-?free|seamless(?:ly)?)\b",
+            re.IGNORECASE,
+        ),
+        "category": "quality_expectations",
+        "why": "'Works perfectly' has no testable definition: it does not say which devices, browsers, flows or defect levels are acceptable at handover.",
+        "question": "How should we define 'working smoothly' so both sides can verify it at handover?",
+        "options": [
+            (
+                "Agreed acceptance checklist for each core flow on named devices/browsers",
+                "Every MVP flow (browse, cart, checkout, order status, admin) is tested against a written checklist before handover.",
+                "All acceptance tests pass on latest Chrome, Safari (iOS) and one Android device before sign-off.",
+            ),
+            (
+                "Checklist plus a fixed post-launch bug-fix window",
+                "Adds a defined support period for defects found after launch.",
+                "Acceptance checklist passes + 14-day post-launch window for fixing reported defects (no new features).",
+            ),
+            (
+                "Best-effort testing without a written checklist",
+                "Faster start, but 'done' remains open to interpretation.",
+                "Developer smoke-tests main flows; no formal acceptance criteria agreed.",
+            ),
+        ],
+    },
+    {
+        "term": "similar to popular websites",
+        "pattern": re.compile(
+            r"\b((?:something\s+)?(?:similar\s+to|like)\s+(?:popular|famous|big|other|top)\s+(?:shopping\s+|e-?commerce\s+)?(?:websites?|sites?|apps?|platforms?)|like\s+(?:amazon|flipkart|swiggy|zomato|myntra))\b",
+            re.IGNORECASE,
+        ),
+        "category": "reference_expectations",
+        "why": "Comparing to popular platforms implies features (accounts, wishlists, reviews, recommendations, live tracking) that large teams built over years; it is unclear which ones are expected.",
+        "question": "Which specific features from popular shopping websites do you expect in the first version?",
+        "options": [
+            (
+                "Core shopping flow only: catalog, cart, checkout, order status",
+                "Matches the familiar purchase flow without platform-scale extras.",
+                "MVP limited to product catalog, cart, checkout and order status updates.",
+            ),
+            (
+                "Core flow plus 2-3 named extras (e.g. wishlist, reviews, coupons)",
+                "Client lists the exact extras so they can be estimated.",
+                "Core flow + client-named extras, each estimated separately before approval.",
+            ),
+            (
+                "Share a reference website and mark the features to copy",
+                "A concrete reference avoids guessing.",
+                "Client provides one reference URL with the expected features highlighted.",
             ),
         ],
     },
