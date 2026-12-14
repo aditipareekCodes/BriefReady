@@ -1434,6 +1434,12 @@ export interface JiraIntegrationStatus {
   message: string;
 }
 
+export interface JiraSite {
+  id: string;
+  name: string;
+  url: string;
+}
+
 export interface JiraProjectSummary {
   id: string;
   key: string;
