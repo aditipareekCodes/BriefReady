@@ -37,6 +37,7 @@ import { ScopeCreepRadarPage } from './pages/ScopeCreepRadarPage';
 import { ScopeNegotiatorPage } from './pages/ScopeNegotiatorPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { VagueWordDecoderPage } from './pages/VagueWordDecoderPage';
+import { ENABLE_AGREEMENTS } from './config/features';
 
 function RequireAuth({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isAuthLoading } = useAuth();
@@ -100,7 +101,11 @@ export function App() {
               <Route path="meetings" element={<MeetingsPage />} />
               <Route path="scope-negotiator" element={<ScopeNegotiatorPage />} />
               <Route path="health-check" element={<HealthCheckPage />} />
-              <Route path="agreements" element={<AgreementsTestsPage />} />
+              {/* Hidden while ENABLE_AGREEMENTS is false (see src/config/features.ts); direct URLs go to the overview. */}
+              <Route
+                path="agreements"
+                element={ENABLE_AGREEMENTS ? <AgreementsTestsPage /> : <Navigate to="/app" replace />}
+              />
               <Route path="scope-creep" element={<ScopeCreepRadarPage />} />
               <Route path="github" element={<GitHubCoveragePage />} />
               <Route path="jira" element={<JiraBacklogPage />} />
