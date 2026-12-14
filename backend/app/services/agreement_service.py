@@ -1,3 +1,4 @@
+import copy
 import hashlib
 import json
 import uuid
@@ -20,6 +21,8 @@ from ..schemas import (
     AgreementApprovalItemSchema,
     AgreementVerifyResponse,
     ApprovedBriefVersionSchema,
+    TestIntegrityRequest,
+    TestIntegrityResponse,
 )
 from .gemini_service import GeminiService
 
@@ -122,6 +125,7 @@ class AgreementService:
                 )
                 for a in rec.approvals
             ],
+            last_verified_at=rec.last_verified_at,
             created_at=rec.created_at,
         )
 
@@ -145,7 +149,9 @@ class AgreementService:
         )
 
     @staticmethod
-    def build_canonical_snapshot(brief: BriefRecord, version_number: int) -> dict:
+    def build_canonical_snapshot(
+        brief: BriefRecord, version_number: int, *, agreement_id: Optional[str] = None
+    ) -> dict:
         confirmed = []
         unresolved = []
         for idx, r in enumerate(brief.requirements):
@@ -163,7 +169,8 @@ class AgreementService:
                 confirmed.append(entry)
             else:
                 unresolved.append({**entry, "category": r.category})
-        return {
+        final_brief = dict(brief.final_brief_json or {})
+        snapshot = {
             "briefId": brief.id,
             "versionNumber": version_number,
             "projectName": brief.name,
@@ -173,8 +180,11 @@ class AgreementService:
             "targetDeadline": brief.target_deadline,
             "confirmedRequirements": confirmed,
             "unresolvedItemsSeparate": unresolved,
-            "finalBrief": dict(brief.final_brief_json or {}),
+            "finalBrief": final_brief,
         }
+        if agreement_id:
+            snapshot["agreementId"] = agreement_id
+        return snapshot
 
     @staticmethod
     def list_versions(db: Session, brief_id: str) -> list[ApprovedBriefVersionSchema]:
@@ -204,7 +214,8 @@ class AgreementService:
             ).all()
         )
         next_num = (existing[0].version_number + 1) if existing else 1
-        snapshot = AgreementService.build_canonical_snapshot(brief, next_num)
+        version_id = _uid("agv")
+        snapshot = AgreementService.build_canonical_snapshot(brief, next_num, agreement_id=version_id)
         sha = compute_canonical_sha256(snapshot)
 
         # Preserve prior approved versions intact; mark previous pending snapshots superseded
@@ -213,7 +224,7 @@ class AgreementService:
                 prev.status = "superseded"
 
         rec = ApprovedBriefVersionRecord(
-            id=_uid("agv"),
+            id=version_id,
             brief_id=brief.id,
             freelancer_id=freelancer_id,
             version_number=next_num,
@@ -285,21 +296,144 @@ class AgreementService:
         return AgreementService.version_to_schema(version)
 
     @staticmethod
-    def verify_version_integrity(version: ApprovedBriefVersionRecord) -> AgreementVerifyResponse:
+    def verify_version_integrity(
+        version: ApprovedBriefVersionRecord,
+        *,
+        db: Optional[Session] = None,
+        brief: Optional[BriefRecord] = None,
+    ) -> AgreementVerifyResponse:
         computed = compute_canonical_sha256(version.canonical_snapshot_json or {})
         valid = computed == version.sha256_hash
+        checked_at = _now_iso()
+        if db is not None:
+            version.last_verified_at = checked_at
+            db.commit()
+            db.refresh(version)
+
+        snapshot = dict(version.canonical_snapshot_json or {})
+        project_name = (brief.name if brief is not None else None) or str(snapshot.get("projectName") or "")
+        ver_status = (
+            version.status
+            if version.status in {"pending_signatures", "approved", "superseded"}
+            else "pending_signatures"
+        )
+        if valid:
+            note = (
+                "SHA-256 matches the mutually approved agreement snapshot. No content modifications detected. "
+                "Note: SHA-256 verifies data integrity only, not legal notarization or biometric identity."
+                if ver_status == "approved"
+                else "SHA-256 matches the saved draft snapshot (pending mutual approval). "
+                "Note: Draft agreements are not yet mutually approved."
+            )
+        else:
+            note = (
+                "WARNING: Recalculated SHA-256 hash does not match the stored fingerprint! "
+                "Agreement contents differ from the approved snapshot."
+            )
         return AgreementVerifyResponse(
             version_id=version.id,
             version_number=version.version_number,
             stored_hash=version.sha256_hash,
             computed_hash=computed,
             integrity_valid=valid,
+            checked_at=checked_at,
+            note=note,
+            project_name=project_name or None,
+            agreement_status=ver_status,  # type: ignore[arg-type]
+            freelancer_approved_at=version.freelancer_approved_at,
+            client_approved_at=version.client_approved_at,
+            last_verified_at=version.last_verified_at or checked_at,
+            change_summary=version.change_summary,
+            approvals=[
+                AgreementApprovalItemSchema(
+                    id=a.id,
+                    version_id=a.version_id,
+                    user_id=a.user_id,
+                    user_role=a.user_role if a.user_role in {"freelancer", "client"} else "freelancer",  # type: ignore[arg-type]
+                    actor_name=a.actor_name,
+                    approval_status=a.approval_status,
+                    document_hash=a.document_hash,
+                    approved_at=a.approved_at,
+                )
+                for a in version.approvals
+            ],
+        )
+
+    @staticmethod
+    def test_version_integrity(
+        version: ApprovedBriefVersionRecord,
+        payload: TestIntegrityRequest,
+    ) -> TestIntegrityResponse:
+        """
+        Compute a SHA-256 fingerprint for a temporary, non-persisted demonstration copy of an
+        agreement snapshot so users can verify how even minor edits invalidate the fingerprint
+        without ever modifying real agreement data.
+        """
+        temp_snapshot = copy.deepcopy(version.canonical_snapshot_json or {})
+        modified_fields: list[str] = []
+
+        if payload.budget_range is not None and payload.budget_range.strip():
+            val = payload.budget_range.strip()
+            if val != (temp_snapshot.get("budgetRange") or ""):
+                temp_snapshot["budgetRange"] = val
+                modified_fields.append("budgetRange")
+
+        if payload.target_deadline is not None and payload.target_deadline.strip():
+            val = payload.target_deadline.strip()
+            if val != (temp_snapshot.get("targetDeadline") or ""):
+                temp_snapshot["targetDeadline"] = val
+                modified_fields.append("targetDeadline")
+
+        if payload.deliverable is not None and payload.deliverable.strip():
+            val = payload.deliverable.strip()
+            final_brief = dict(temp_snapshot.get("finalBrief") or {})
+            deliverables = list(final_brief.get("deliverables") or [])
+            if deliverables:
+                if val != deliverables[0]:
+                    deliverables[0] = val
+                    modified_fields.append("deliverables")
+            else:
+                deliverables = [val]
+                modified_fields.append("deliverables")
+            final_brief["deliverables"] = deliverables
+            temp_snapshot["finalBrief"] = final_brief
+
+        if payload.requirement_title is not None and payload.requirement_title.strip():
+            val = payload.requirement_title.strip()
+            reqs = list(temp_snapshot.get("confirmedRequirements") or [])
+            if reqs:
+                first = dict(reqs[0])
+                if val != (first.get("title") or ""):
+                    first["title"] = val
+                    reqs[0] = first
+                    modified_fields.append("confirmedRequirements")
+            else:
+                reqs = [{"code": "DEMO-001", "title": val}]
+                modified_fields.append("confirmedRequirements")
+            temp_snapshot["confirmedRequirements"] = reqs
+
+        modified_hash = compute_canonical_sha256(temp_snapshot)
+        integrity_valid = modified_hash == version.sha256_hash
+        if integrity_valid:
+            explanation = (
+                "No fields differed from the saved agreement snapshot, so the demonstration copy produces "
+                "the exact same SHA-256 fingerprint. Edit a budget, timeline, deliverable, or requirement to see it change."
+            )
+        else:
+            explanation = (
+                f"Changing {', '.join(modified_fields)} in the temporary demonstration copy altered the canonical "
+                "JSON payload, producing a completely different SHA-256 fingerprint. The actual saved agreement remains untouched."
+            )
+        return TestIntegrityResponse(
+            version_id=version.id,
+            version_number=version.version_number,
+            original_hash=version.sha256_hash,
+            modified_hash=modified_hash,
+            integrity_valid=integrity_valid,
+            is_demo_test=True,
+            modified_fields=modified_fields,
+            explanation=explanation,
             checked_at=_now_iso(),
-            note=(
-                "SHA-256 matches stored canonical snapshot cleanly. Note: SHA-256 verifies data integrity only, not statutory legal notarization."
-                if valid
-                else "WARNING: Canonical snapshot hash does not match stored fingerprint! Document was modified outside versioned workflow."
-            ),
         )
 
     @staticmethod

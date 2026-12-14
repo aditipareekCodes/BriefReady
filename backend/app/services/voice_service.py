@@ -14,134 +14,25 @@ from ..schemas import (
     FreelancerVoiceQuestionsResponse,
     VoiceQuestionSuggestionSchema,
 )
+from .audio_transcription_service import (
+    ACCEPTED_AUDIO_EXTENSIONS,
+    ALLOWED_AUDIO_MIME_TYPES,
+    EXTENSION_ALIASES as _EXTENSION_ALIASES,
+    MAX_VOICE_AUDIO_BYTES as MAX_AUDIO_BYTES,
+    MAX_VOICE_RECORDING_SECONDS as MAX_DURATION_SECONDS,
+    MAX_VOICE_UPLOAD_SECONDS as MAX_UPLOAD_DURATION_SECONDS,
+    MIME_ALIASES as _MIME_ALIASES,
+    PROVIDER_MIME as _PROVIDER_MIME,
+    SUPPORTED_FORMAT_LABEL,
+    TranscriptionError,
+    audio_error as _audio_error,
+    classify_gemini_transcription_error,
+    resolve_audio_container,
+    sniff_audio_container,
+    transcribe_with_whisper,
+    validate_audio_bytes,
+)
 from .gemini_service import GeminiService
-
-MAX_AUDIO_BYTES = 10 * 1024 * 1024  # 10 MB
-MAX_DURATION_SECONDS = 120.0
-MAX_UPLOAD_DURATION_SECONDS = 300.0
-
-# Browser-reported MIME types (which vary by OS/browser) mapped to a canonical container.
-_MIME_ALIASES = {
-    "audio/webm": "webm",
-    "video/webm": "webm",  # Chrome reports .webm files as video/webm
-    "audio/wav": "wav",
-    "audio/x-wav": "wav",
-    "audio/wave": "wav",
-    "audio/vnd.wave": "wav",
-    "audio/mpeg": "mp3",
-    "audio/mp3": "mp3",
-    "audio/mpeg3": "mp3",
-    "audio/x-mpeg-3": "mp3",
-    "audio/ogg": "ogg",
-    "audio/opus": "ogg",
-    "application/ogg": "ogg",
-    "audio/mp4": "mp4",
-    "audio/m4a": "mp4",
-    "audio/x-m4a": "mp4",
-    "video/mp4": "mp4",  # MP4 voice memos / screen recordings with audio
-    "audio/aac": "aac",
-    "audio/x-aac": "aac",
-    "audio/aacp": "aac",
-    "audio/flac": "flac",
-    "audio/x-flac": "flac",
-}
-_EXTENSION_ALIASES = {
-    "webm": "webm", "weba": "webm", "wav": "wav", "wave": "wav", "mp3": "mp3", "ogg": "ogg", "oga": "ogg",
-    "opus": "ogg", "m4a": "mp4", "mp4": "mp4", "aac": "aac", "flac": "flac",
-}
-# MIME types sent to the transcription provider for each container.
-_PROVIDER_MIME = {
-    "webm": "audio/webm",
-    "wav": "audio/wav",
-    "mp3": "audio/mp3",
-    "ogg": "audio/ogg",
-    "mp4": "audio/mp4",
-    "aac": "audio/aac",
-    "flac": "audio/flac",
-}
-# Kept for backwards compatibility with callers/tests that import it.
-ALLOWED_AUDIO_MIME_TYPES = set(_MIME_ALIASES)
-ACCEPTED_AUDIO_EXTENSIONS = sorted({f".{ext}" for ext in _EXTENSION_ALIASES})
-SUPPORTED_FORMAT_LABEL = "MP3, WAV, M4A, WebM, OGG, AAC, FLAC or MP4 audio"
-
-
-def _audio_error(message: str, code: str, status_code: int = 400) -> BriefReadyError:
-    return BriefReadyError(message, status_code=status_code, code=code)
-
-
-def sniff_audio_container(data: bytes) -> Optional[str]:
-    """Identify the audio container from magic bytes so a renamed non-audio file is rejected."""
-    head = data[:16]
-    if len(head) < 4:
-        return None
-    if head[:4] == b"RIFF" and data[8:12] == b"WAVE":
-        return "wav"
-    if head[:4] == b"OggS":
-        return "ogg"
-    if head[:4] == b"\x1a\x45\xdf\xa3":
-        return "webm"
-    if head[:4] == b"fLaC":
-        return "flac"
-    if len(data) >= 12 and data[4:8] == b"ftyp":
-        return "mp4"
-    if head[:3] == b"ID3":
-        return "mp3"
-    if head[0] == 0xFF and (head[1] & 0xF6) == 0xF0:  # ADTS AAC sync word (layer bits 00)
-        return "aac"
-    if head[0] == 0xFF and (head[1] & 0xE0) == 0xE0:  # MPEG audio frame sync
-        return "mp3"
-    return None
-
-
-def resolve_audio_container(mime_type: Optional[str], filename: Optional[str] = None) -> Optional[str]:
-    base = (mime_type or "").split(";")[0].strip().lower()
-    if base in _MIME_ALIASES:
-        return _MIME_ALIASES[base]
-    if filename and "." in filename:
-        return _EXTENSION_ALIASES.get(filename.rsplit(".", 1)[-1].strip().lower())
-    return None
-
-
-def validate_audio_bytes(
-    data: Optional[bytes],
-    *,
-    mime_type: Optional[str],
-    filename: Optional[str] = None,
-    duration_seconds: Optional[float] = None,
-    max_duration: float = MAX_DURATION_SECONDS,
-    max_bytes: int = MAX_AUDIO_BYTES,
-) -> tuple[bytes, str]:
-    """
-    Validate raw audio (size, declared type, actual container via magic bytes, duration) and return the
-    bytes plus the MIME type to send to the transcription provider. Audio is only ever held in memory.
-    """
-    if data is None or len(data) == 0:
-        raise _audio_error("The audio recording is empty.", "audio_empty")
-    if len(data) > max_bytes:
-        raise _audio_error(
-            f"Audio file exceeds maximum size limit of {max_bytes // (1024 * 1024)} MB.", "audio_too_large", 413
-        )
-    if duration_seconds is not None and duration_seconds > max_duration:
-        raise _audio_error(
-            f"Audio recording exceeds maximum allowed duration of {int(max_duration)} seconds.",
-            "audio_too_long",
-        )
-    declared = resolve_audio_container(mime_type, filename)
-    base_mime = (mime_type or "").split(";")[0].strip().lower()
-    if declared is None and base_mime and base_mime != "application/octet-stream":
-        raise _audio_error(
-            f"Unsupported audio type '{base_mime}'. Use {SUPPORTED_FORMAT_LABEL}.",
-            "audio_unsupported_type",
-            415,
-        )
-    sniffed = sniff_audio_container(data)
-    if sniffed is None:
-        raise _audio_error(
-            f"The file does not look like a supported audio recording. Use {SUPPORTED_FORMAT_LABEL}.",
-            "audio_unsupported_type",
-            415,
-        )
-    return data, _PROVIDER_MIME[sniffed]
 
 
 _DEVANAGARI_RE = re.compile(r"[\u0900-\u097F]")
@@ -469,7 +360,7 @@ class VoiceService:
 
     @property
     def server_transcription_available(self) -> bool:
-        return bool(self.gemini.settings.is_gemini_configured)
+        return bool(self.gemini.settings.is_gemini_configured or (self.gemini.settings.openai_api_key or "").strip())
 
     def transcribe_client_voice_answer(
         self,
@@ -479,8 +370,9 @@ class VoiceService:
         audio_mime: Optional[str] = None,
     ) -> ClientVoiceAnswerResponse:
         """
-        Transcribe (when Gemini is configured) or analyse an edited transcript. Raw `audio_bytes` may be
-        passed directly by the multipart upload route (already validated); otherwise base64 is decoded.
+        Transcribe (when Gemini or OpenAI Whisper is configured) or analyse an edited transcript.
+        Raw `audio_bytes` may be passed directly by the multipart upload route (already validated);
+        otherwise base64 is decoded. Audio bytes are always discarded immediately after processing.
         """
         if audio_bytes is not None:
             clean_mime = audio_mime
@@ -492,7 +384,7 @@ class VoiceService:
             if not self.server_transcription_available and payload.mode != "gemini":
                 audio_bytes = None
                 raise _audio_error(
-                    "Server-side audio transcription is not available because GEMINI_API_KEY is not configured. "
+                    "Audio transcription is not configured on this server (set GEMINI_API_KEY or OPENAI_API_KEY). "
                     "Use live dictation in your browser or type your answer instead.",
                     "transcription_unavailable",
                     503,
@@ -515,11 +407,25 @@ class VoiceService:
                     preferred_language=payload.preferred_language,
                 )
                 audio_bytes = None
-                english_final = user_eng_override or out.english_translation.strip() or out.original_transcript.strip()
+                orig_text = out.original_transcript.strip()
+                if not orig_text:
+                    return ClientVoiceAnswerResponse(
+                        question_id=payload.question_id,
+                        original_transcript="",
+                        english_translation="",
+                        detected_language="unknown",
+                        transcript_confidence="unclear",
+                        confidence_reason=out.confidence_reason or "We couldn't detect speech in this recording.",
+                        needs_retry=True,
+                        extracted_requirement=None,
+                        matched_options=[],
+                        analysis_mode="gemini",
+                    )
+                english_final = user_eng_override or out.english_translation.strip() or orig_text
                 is_unclear = out.transcript_confidence == "unclear"
                 return ClientVoiceAnswerResponse(
                     question_id=payload.question_id,
-                    original_transcript=out.original_transcript.strip(),
+                    original_transcript=orig_text,
                     english_translation=english_final,
                     detected_language=out.detected_language,
                     transcript_confidence=out.transcript_confidence,
@@ -532,16 +438,32 @@ class VoiceService:
             except (GeminiUnavailableError, GeminiAPIError) as exc:
                 if audio_bytes is not None and not transcript_text:
                     audio_bytes = None
-                    raise _audio_error(
-                        "Audio transcription failed at the speech service. Please type or edit your answer instead.",
-                        "transcription_failed",
-                        502,
-                    ) from exc
+                    mapped = classify_gemini_transcription_error(exc)
+                    status_code = 503 if mapped.code == "transcription_not_configured" else 429 if mapped.code == "transcription_rate_limited" else 502
+                    raise _audio_error(mapped.message, mapped.code, status_code) from exc
+
+        # Whisper fallback when Gemini is not configured (or mode != 'gemini') and OPENAI_API_KEY is set
+        whisper_key = (self.gemini.settings.openai_api_key or "").strip()
+        if audio_bytes is not None and not transcript_text and whisper_key and payload.mode != "gemini":
+            try:
+                wres = transcribe_with_whisper(
+                    audio=audio_bytes,
+                    mime=clean_mime or "audio/webm",
+                    language=payload.preferred_language if payload.preferred_language in {"en", "hi", "mr"} else None,
+                    api_key=whisper_key,
+                )
+                transcript_text = wres.raw_text
+            except TranscriptionError as exc:
+                audio_bytes = None
+                status_code = 429 if exc.code == "transcription_rate_limited" else 502
+                raise _audio_error(exc.message, exc.code, status_code) from exc
+            finally:
+                audio_bytes = None
 
         if audio_bytes is not None and not transcript_text:
             audio_bytes = None
             raise _audio_error(
-                "Server-side audio transcription is not available because GEMINI_API_KEY is not configured. Please type or edit your answer instead.",
+                "Audio transcription is not configured on this server (set GEMINI_API_KEY or OPENAI_API_KEY). Please type or edit your answer instead.",
                 "transcription_unavailable",
                 503,
             )

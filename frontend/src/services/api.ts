@@ -64,6 +64,7 @@ import type {
   ScopeScenario,
   SessionSummary,
   SupportedLanguage,
+  TestIntegrityResult,
   VagueTermItem,
   VerifyResetOtpResponse,
   VoiceCapabilities,
@@ -827,7 +828,7 @@ export function transcribeClientVoiceAnswerApi(
     durationSeconds?: number;
     transcriptOverride?: string;
     englishTranslationOverride?: string;
-    preferredLanguage: SupportedLanguage;
+    preferredLanguage: SupportedLanguage | 'auto';
     mode?: 'auto' | 'demo' | 'gemini';
   }
 ): Promise<ClientVoiceAnswerResponse> {
@@ -867,7 +868,7 @@ export function uploadClientVoiceAnswerApi(
     otpCode?: string;
     questionId: string;
     questionText?: string;
-    preferredLanguage: SupportedLanguage;
+    preferredLanguage: SupportedLanguage | 'auto';
     durationSeconds?: number;
     mode?: 'auto' | 'demo' | 'gemini';
   },
@@ -1252,7 +1253,27 @@ export function verifyAgreementHashApi(
   versionId: string
 ): Promise<AgreementVerifyResult> {
   return apiRequest<AgreementVerifyResult>(
-    `/api/briefs/${briefId}/agreements/${versionId}/verify`
+    `/api/briefs/${briefId}/agreements/${versionId}/verify`,
+    { method: 'POST' }
+  );
+}
+
+export function testAgreementIntegrityApi(
+  briefId: string,
+  versionId: string,
+  payload: {
+    budgetRange?: string;
+    targetDeadline?: string;
+    deliverable?: string;
+    requirementTitle?: string;
+  }
+): Promise<TestIntegrityResult> {
+  return apiRequest<TestIntegrityResult>(
+    `/api/briefs/${briefId}/agreements/${versionId}/test-integrity`,
+    {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }
   );
 }
 

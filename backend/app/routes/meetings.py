@@ -47,6 +47,7 @@ from ..schemas_meetings import (
     TranscriptDetailSchema,
     TranscriptStatusSchema,
 )
+from ..services.audio_transcription_service import compute_audio_digest
 from ..services.audit_service import log_security_event
 from ..services.google_calendar_service import GoogleCalendarService, has_meet_transcript_scope
 from ..services.mapper import meeting_record_to_schema
@@ -532,6 +533,8 @@ def upload_meeting_audio(
     current_freelancer: FreelancerRecord = Depends(get_current_freelancer),
     db: Session = Depends(get_db),
 ) -> TranscriptStatusSchema:
+    data: Optional[bytes] = None
+    audio: Optional[bytes] = None
     try:
         meeting_mutation_limiter.check(f"mcop-up:{current_freelancer.id}:{get_client_ip(request)}")
         brief = _copilot_brief(db, brief_id, current_freelancer.id)
@@ -542,19 +545,22 @@ def upload_meeting_audio(
             data, mime_type=file.content_type, filename=file.filename, client_duration=duration_seconds
         )
         size = len(audio)
+        audio_digest = compute_audio_digest(audio)
         tr = MeetingCopilotService.create_audio_transcript(
             db, brief=brief, meeting=meeting, freelancer_id=current_freelancer.id, consent=True,
             consent_note=consent_note, language=language, filename=file.filename, mime=provider_mime, size=size,
+            content_sha256=audio_digest,
         )
     finally:
         file.file.close()
+        del data
     if tr.processing_status == "queued":
         # The bytes live only in memory until the background transcription finishes, then are discarded.
         background_tasks.add_task(
             MeetingCopilotService.run_pipeline, _session_factory(db), tr.id,
             audio_bytes=audio, audio_mime=provider_mime, mode=mode,
         )
-    del data, audio
+    audio = None
     _audit(db, request, current_freelancer.id, "meeting_audio_uploaded", "meeting", meeting.id,
            f"Uploaded meeting audio ({size} bytes) for transcription via {tr.transcription_provider}; consent confirmed.")
     return MeetingCopilotService.status_schema(tr)

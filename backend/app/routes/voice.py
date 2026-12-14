@@ -55,10 +55,11 @@ def voice_capabilities() -> dict:
     Public, non-sensitive description of what the server can do with voice, so the browser never sends
     recordings to a transcription endpoint that is guaranteed to fail.
     """
-    available = get_settings().is_gemini_configured
+    settings = get_settings()
+    provider = "gemini" if settings.is_gemini_configured else ("whisper" if (settings.openai_api_key or "").strip() else None)
     return {
-        "serverTranscriptionAvailable": available,
-        "provider": "gemini" if available else None,
+        "serverTranscriptionAvailable": provider is not None,
+        "provider": provider,
         "maxAudioBytes": MAX_AUDIO_BYTES,
         "maxRecordingSeconds": int(MAX_DURATION_SECONDS),
         "maxUploadSeconds": int(MAX_UPLOAD_DURATION_SECONDS),
@@ -206,7 +207,7 @@ def upload_client_voice_answer(
     question_id: str = Form(..., max_length=80),
     otp_code: Optional[str] = Form(default=None, max_length=12),
     question_text: str = Form(default="", max_length=4000),
-    preferred_language: Literal["en", "hi", "mr"] = Form(default="en"),
+    preferred_language: Literal["en", "hi", "mr", "auto"] = Form(default="en"),
     duration_seconds: Optional[float] = Form(default=None, ge=0),
     mode: Literal["auto", "demo", "gemini"] = Form(default="auto"),
     db: Session = Depends(get_db),

@@ -1206,7 +1206,7 @@ class ClientVoiceAnswerRequest(CamelModel):
     duration_seconds: Optional[float] = Field(default=None, ge=0, le=120)
     transcript_override: Optional[str] = None
     english_translation_override: Optional[str] = None
-    preferred_language: SupportedLanguage = "en"
+    preferred_language: Literal["en", "hi", "mr", "auto"] = "en"
     mode: Literal["auto", "demo", "gemini"] = "auto"
 
 
@@ -1825,6 +1825,7 @@ class ApprovedBriefVersionSchema(CamelModel):
     change_summary: str
     canonical_snapshot: dict
     approvals: list[AgreementApprovalItemSchema] = Field(default_factory=list)
+    last_verified_at: Optional[str] = None
     created_at: str
 
 
@@ -1851,6 +1852,32 @@ class AgreementVerifyResponse(CamelModel):
     integrity_valid: bool
     checked_at: str
     note: str
+    project_name: Optional[str] = None
+    agreement_status: Optional[Literal["pending_signatures", "approved", "superseded"]] = None
+    freelancer_approved_at: Optional[str] = None
+    client_approved_at: Optional[str] = None
+    last_verified_at: Optional[str] = None
+    change_summary: Optional[str] = None
+    approvals: list[AgreementApprovalItemSchema] = Field(default_factory=list)
+
+
+class TestIntegrityRequest(CamelModel):
+    budget_range: Optional[str] = Field(default=None, max_length=200)
+    target_deadline: Optional[str] = Field(default=None, max_length=200)
+    deliverable: Optional[str] = Field(default=None, max_length=500)
+    requirement_title: Optional[str] = Field(default=None, max_length=400)
+
+
+class TestIntegrityResponse(CamelModel):
+    version_id: str
+    version_number: int
+    original_hash: str
+    modified_hash: str
+    integrity_valid: bool
+    is_demo_test: bool = True
+    modified_fields: list[str] = Field(default_factory=list)
+    explanation: str
+    checked_at: str
 
 
 class CreateAgreementVersionRequest(CamelModel):
@@ -2274,6 +2301,13 @@ class GeminiScopeCreepOutput(BaseModel):
     assumptions: list[str] = Field(default_factory=list)
 
 
+class GeminiMeetingTranscriptionOutput(BaseModel):
+    transcript: str
+    detected_language: str = "en"
+    has_speech: bool = True
+    confidence_note: Optional[str] = None
+
+
 class GeminiMeetingSuggestionItem(BaseModel):
     suggestion_type: Literal[
         "new_requirement",
@@ -2286,6 +2320,8 @@ class GeminiMeetingSuggestionItem(BaseModel):
         "scope_change",
         "open_question",
         "action_item",
+        "risk",
+        "dependency",
     ]
     classification: Literal["mentioned", "suggested", "discussed", "agreed", "unclear"] = "discussed"
     title: str

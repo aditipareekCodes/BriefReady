@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Check,
@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
+import { DigitalFingerprintModal } from '../components/agreements/DigitalFingerprintModal';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
@@ -77,8 +78,10 @@ export function AgreementsTestsPage() {
   const [changeNote, setChangeNote] = useState(() => t('agreements.defaultChangeNote'));
   const [copiedVersionId, setCopiedVersionId] = useState<string | null>(null);
   const [testsExpanded, setTestsExpanded] = useState(false);
+  const [scannerOpen, setScannerOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const versionHistoryRef = useRef<HTMLDivElement | null>(null);
 
   const briefId = activeBrief?.id;
 
@@ -436,22 +439,32 @@ export function AgreementsTestsPage() {
                 </div>
               </div>
 
-              <Button
-                variant="secondary"
-                size="md"
-                onClick={() => void handleCopyFingerprint(selectedVersion)}
-                leftIcon={
-                  copiedVersionId === selectedVersion.id ? (
-                    <Check className="h-4 w-4 text-[#117A40]" />
-                  ) : (
-                    <Copy className="h-4 w-4" />
-                  )
-                }
-              >
-                {copiedVersionId === selectedVersion.id
-                  ? t('agreements.copiedFingerprint')
-                  : t('agreements.copyFingerprint')}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="lime"
+                  size="md"
+                  onClick={() => setScannerOpen(true)}
+                  leftIcon={<Fingerprint className="h-4 w-4" />}
+                >
+                  {t('agreements.openScanner')}
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  onClick={() => void handleCopyFingerprint(selectedVersion)}
+                  leftIcon={
+                    copiedVersionId === selectedVersion.id ? (
+                      <Check className="h-4 w-4 text-[#117A40]" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )
+                  }
+                >
+                  {copiedVersionId === selectedVersion.id
+                    ? t('agreements.copiedFingerprint')
+                    : t('agreements.copyFingerprint')}
+                </Button>
+              </div>
             </div>
 
             <div className="rounded-lg bg-[#0e1129]/80 border border-white/15 px-4 py-4">
@@ -482,21 +495,32 @@ export function AgreementsTestsPage() {
                   {t('agreements.verifyDescription')}
                 </p>
               </div>
-              <Button
-                variant="lime"
-                size="md"
-                disabled={isBusy}
-                onClick={() => void handleVerifyIntegrity()}
-                leftIcon={
-                  busyAction === 'verify' ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <ShieldCheck className="h-4 w-4" />
-                  )
-                }
-              >
-                {t('agreements.verifyIntegrity')}
-              </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                <Button
+                  variant="primary"
+                  size="md"
+                  disabled={isBusy}
+                  onClick={() => setScannerOpen(true)}
+                  leftIcon={<Fingerprint className="h-4 w-4" />}
+                >
+                  {t('agreements.openScanner')}
+                </Button>
+                <Button
+                  variant="lime"
+                  size="md"
+                  disabled={isBusy}
+                  onClick={() => void handleVerifyIntegrity()}
+                  leftIcon={
+                    busyAction === 'verify' ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <ShieldCheck className="h-4 w-4" />
+                    )
+                  }
+                >
+                  {t('agreements.verifyIntegrity')}
+                </Button>
+              </div>
             </div>
 
             {activeVerifyResult ? (
@@ -651,6 +675,7 @@ export function AgreementsTestsPage() {
           </Card>
 
           {/* 6. VERSION HISTORY */}
+          <div ref={versionHistoryRef}>
           <Card padding="md" className="space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -734,6 +759,7 @@ export function AgreementsTestsPage() {
               })}
             </div>
           </Card>
+          </div>
         </>
       )}
 
@@ -877,6 +903,30 @@ export function AgreementsTestsPage() {
           </div>
         )}
       </Card>
+
+      {selectedVersion && (
+        <DigitalFingerprintModal
+          open={scannerOpen}
+          onClose={() => setScannerOpen(false)}
+          briefId={activeBrief.id}
+          projectName={activeBrief.name}
+          version={selectedVersion}
+          initialVerifyResult={activeVerifyResult}
+          onVerified={(res) => {
+            setVerifyResult(res);
+            setVersions((prev) =>
+              prev.map((v) =>
+                v.id === res.versionId
+                  ? { ...v, lastVerifiedAt: res.lastVerifiedAt ?? res.checkedAt }
+                  : v
+              )
+            );
+          }}
+          onJumpToHistory={() => {
+            versionHistoryRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }}
+        />
+      )}
     </div>
   );
 }

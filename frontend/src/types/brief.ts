@@ -439,7 +439,7 @@ export interface VerifyResetOtpResponse {
 
 export interface VoiceCapabilities {
   serverTranscriptionAvailable: boolean;
-  provider: 'gemini' | null;
+  provider: 'gemini' | 'whisper' | null;
   maxAudioBytes: number;
   maxRecordingSeconds: number;
   maxUploadSeconds: number;
@@ -1146,6 +1146,7 @@ export interface ApprovedBriefVersion {
   changeSummary: string;
   canonicalSnapshot: Record<string, unknown>;
   approvals: AgreementApprovalItem[];
+  lastVerifiedAt?: string | null;
   createdAt: string;
 }
 
@@ -1157,6 +1158,25 @@ export interface AgreementVerifyResult {
   integrityValid: boolean;
   checkedAt: string;
   note: string;
+  projectName?: string | null;
+  agreementStatus?: 'pending_signatures' | 'approved' | 'superseded' | null;
+  freelancerApprovedAt?: string | null;
+  clientApprovedAt?: string | null;
+  lastVerifiedAt?: string | null;
+  changeSummary?: string | null;
+  approvals?: AgreementApprovalItem[];
+}
+
+export interface TestIntegrityResult {
+  versionId: string;
+  versionNumber: number;
+  originalHash: string;
+  modifiedHash: string;
+  integrityValid: boolean;
+  isDemoTest: boolean;
+  modifiedFields: string[];
+  explanation: string;
+  checkedAt: string;
 }
 
 export interface AcceptanceTestItem {

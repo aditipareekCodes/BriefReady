@@ -161,6 +161,9 @@ def _ensure_columns() -> None:
         ("meeting_transcripts", "external_provider", "VARCHAR(40)"),
         ("meeting_transcripts", "external_ref", "VARCHAR(255)"),
         ("meeting_transcripts", "external_parent_ref", "VARCHAR(255)"),
+        # Agreement verification tracking & meeting upload deduplication
+        ("approved_brief_versions", "last_verified_at", "VARCHAR(64)"),
+        ("meeting_transcripts", "content_sha256", "VARCHAR(64)"),
     ]
     inspector = inspect(engine)
     existing_tables = set(inspector.get_table_names())
