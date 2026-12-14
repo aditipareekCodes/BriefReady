@@ -77,9 +77,7 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
     >
       <Card padding="none" className="overflow-hidden">
         <div className="grid grid-cols-1 md:grid-cols-12 items-stretch">
-
           <div className="md:col-span-5 relative bg-gradient-to-br from-[#26264f] to-[#5148a9] aspect-video">
-
             {DEMO_VIDEO_CONFIGURED && DEMO_VIDEO.poster && (
               <img
                 src={DEMO_VIDEO.poster}
@@ -124,7 +122,6 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
           </div>
 
           <div className="md:col-span-7 p-5 flex flex-col justify-center gap-2">
-
             <span className="text-[12px] font-semibold uppercase tracking-wider text-[#5148a9]">
               {t('dashboard.demoEyebrow')}
             </span>
@@ -141,7 +138,6 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
 
             {DEMO_VIDEO_CONFIGURED && (
               <div className="mt-1 flex flex-wrap items-center gap-3">
-
                 <button
                   type="button"
                   onClick={() => setOpen(true)}
@@ -159,15 +155,16 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
                   className="inline-flex items-center gap-1.5 rounded-lg border border-[#e6e9f7] bg-white px-3.5 py-2 text-[13px] font-semibold text-[#171b3c] hover:bg-[#f6f7fc] transition-colors"
                 >
                   YouTube Tutorial
-                  <ExternalLink className="h-3.5 w-3.5 text-[#66708f]" aria-hidden="true" />
+                  <ExternalLink
+                    className="h-3.5 w-3.5 text-[#66708f]"
+                    aria-hidden="true"
+                  />
                 </a>
-
               </div>
             )}
           </div>
         </div>
 
-        {/* Video modal portal */}
         {open &&
           createPortal(
             <div
@@ -184,9 +181,7 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
                 aria-describedby={descId}
                 className="w-full max-w-5xl rounded-2xl bg-[#171b3c] shadow-2xl overflow-hidden"
               >
-
                 <div className="flex items-center justify-between gap-3 px-4 py-3 border-b border-white/10">
-
                   <div className="min-w-0">
                     <h2
                       id={titleId}
@@ -254,10 +249,9 @@ export function DemoVideoCard({ className = '' }: { className?: string }) {
                     {t('dashboard.demoUnsupported')}
                   </video>
                 )}
-
               </div>
             </div>,
-            document.body,
+            document.body
           )}
       </Card>
     </section>
