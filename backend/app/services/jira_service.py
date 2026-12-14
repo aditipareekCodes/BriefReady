@@ -33,7 +33,9 @@ from ..schemas import (
     JiraIssueMappingSchema,
     JiraProjectMappingSchema,
     JiraProjectSummarySchema,
+    JiraSiteSchema,
     SelectJiraProjectRequest,
+    SelectJiraSiteRequest,
 )
 from ..security import decrypt_secret, encrypt_secret, generate_secure_token
 from .audit_service import log_security_event
@@ -140,11 +142,12 @@ class JiraService:
             account_email=None,
             site_name=None,
             site_url=None,
-            status="disconnected",
+            status="disconnected" if oauth_ok else "unconfigured",
             callback_url=self.settings.jira_callback_url,
             message=(
-                "Connect with any Jira email + API token below"
-                + (" or use Atlassian OAuth 2.0." if oauth_ok else ".")
+                "Connect your Jira Cloud workspace with Atlassian OAuth 2.0."
+                if oauth_ok
+                else "Jira OAuth 2.0 is not configured. Set JIRA_CLIENT_ID and JIRA_CLIENT_SECRET in backend/.env."
             ),
         )
 
@@ -379,6 +382,7 @@ class JiraService:
             if enc_refresh:
                 conn.encrypted_refresh_token = enc_refresh
             conn.token_expires_at = expires_at
+            conn.scopes = str(tok_data.get("scope") or JIRA_SCOPES)
             conn.status = "connected"
             conn.updated_at = now_iso
 
@@ -479,6 +483,74 @@ class JiraService:
             "Content-Type": "application/json",
         }
         return base, headers
+
+    def list_sites(self, db: Session, freelancer_id: str) -> list[JiraSiteSchema]:
+        conn, token = self._get_valid_conn_and_token(db, freelancer_id)
+        if conn.scopes == "api_token":
+            return [
+                JiraSiteSchema(
+                    id=conn.cloud_id or "direct",
+                    name=conn.site_name or conn.site_url or "Jira Cloud",
+                    url=conn.site_url or "",
+                )
+            ]
+        with _jira_network_errors(), httpx.Client(timeout=15.0) as client:
+            resp = client.get(
+                ATLASSIAN_RESOURCES_URL,
+                headers={"Authorization": f"Bearer {token}", "Accept": "application/json"},
+            )
+        if resp.status_code >= 400:
+            raise BriefReadyError(
+                f"Atlassian rejected accessible sites lookup (HTTP {resp.status_code}).",
+                status_code=502,
+                code="jira_sites_failed",
+            )
+        sites = resp.json()
+        if not isinstance(sites, list):
+            return []
+        return [
+            JiraSiteSchema(
+                id=str(s["id"]),
+                name=str(s.get("name") or s.get("url") or s["id"]),
+                url=str(s.get("url") or ""),
+            )
+            for s in sites
+            if isinstance(s, dict) and s.get("id")
+        ]
+
+    def select_site(
+        self,
+        db: Session,
+        *,
+        freelancer_id: str,
+        payload: SelectJiraSiteRequest,
+        ip_address: Optional[str] = None,
+    ) -> JiraIntegrationStatusSchema:
+        conn = db.scalars(
+            select(JiraConnectionRecord).where(
+                JiraConnectionRecord.freelancer_id == freelancer_id
+            )
+        ).first()
+        if conn is None or conn.status != "connected":
+            raise BriefReadyError("Connect Jira Cloud before selecting a site.", status_code=400, code="jira_not_connected")
+        conn.cloud_id = payload.cloud_id.strip()
+        if payload.site_name is not None:
+            conn.site_name = payload.site_name.strip()
+        if payload.site_url is not None:
+            conn.site_url = payload.site_url.strip()
+        conn.updated_at = _now_iso()
+        log_security_event(
+            db,
+            event_type="jira_site_selected",
+            actor_type="freelancer",
+            freelancer_id=freelancer_id,
+            resource_type="jira_oauth",
+            resource_id=conn.id,
+            detail=f"Selected Jira Cloud site {conn.site_name or conn.cloud_id}.",
+            ip_address=ip_address,
+        )
+        db.commit()
+        return self.get_status(db, freelancer_id)
 
     def list_projects(self, db: Session, freelancer_id: str) -> list[JiraProjectSummarySchema]:
         conn, token = self._get_valid_conn_and_token(db, freelancer_id)
