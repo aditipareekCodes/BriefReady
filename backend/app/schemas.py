@@ -2246,6 +2246,18 @@ class JiraAuthUrlResponse(CamelModel):
     state: str
 
 
+class JiraSiteSchema(CamelModel):
+    id: str
+    name: str
+    url: str
+
+
+class SelectJiraSiteRequest(CamelModel):
+    cloud_id: str = Field(min_length=1, max_length=120)
+    site_name: Optional[str] = None
+    site_url: Optional[str] = None
+
+
 class JiraProjectSummarySchema(CamelModel):
     id: str
     key: str
