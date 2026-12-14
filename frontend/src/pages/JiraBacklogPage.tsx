@@ -1,9 +1,8 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   ExternalLink,
   KanbanSquare,
-  KeyRound,
   Link2,
   Loader2,
   UploadCloud,
@@ -15,19 +14,21 @@ import { EmptyState } from '../components/ui/EmptyState';
 import { HelpTip } from '../components/ui/HelpTip';
 import { useBriefStore } from '../hooks/briefContext';
 import {
-  connectJiraApiTokenApi,
   disconnectJiraApi,
   getJiraAuthUrlApi,
   getJiraDashboardApi,
   getJiraStatusApi,
   listJiraProjectsApi,
+  listJiraSitesApi,
   pushJiraBacklogApi,
   selectJiraProjectApi,
+  selectJiraSiteApi,
 } from '../services/api';
 import type {
   JiraDashboard,
   JiraIntegrationStatus,
   JiraProjectSummary,
+  JiraSite,
 } from '../types/brief';
 import { useI18n } from '../i18n';
 
@@ -37,12 +38,11 @@ export function JiraBacklogPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [status, setStatus] = useState<JiraIntegrationStatus | null>(null);
+  const [sites, setSites] = useState<JiraSite[]>([]);
+  const [selectedSiteId, setSelectedSiteId] = useState('');
   const [projects, setProjects] = useState<JiraProjectSummary[]>([]);
   const [dashboard, setDashboard] = useState<JiraDashboard | null>(null);
   const [selectedProjKey, setSelectedProjKey] = useState('');
-  const [siteUrlInput, setSiteUrlInput] = useState('');
-  const [emailInput, setEmailInput] = useState('');
-  const [apiTokenInput, setApiTokenInput] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
 
@@ -77,12 +77,22 @@ export function JiraBacklogPage() {
       }
       if (st.connected) {
         try {
-          const pList = await listJiraProjectsApi();
+          const [sList, pList] = await Promise.all([listJiraSitesApi(), listJiraProjectsApi()]);
+          setSites(sList);
+          const matchedSite = sList.find((s) => s.url === st.siteUrl || s.name === st.siteName);
+          if (matchedSite) {
+            setSelectedSiteId(matchedSite.id);
+          } else if (sList.length > 0) {
+            setSelectedSiteId(sList[0].id);
+          }
           setProjects(pList);
         } catch {
+          setSites([]);
           setProjects([]);
         }
       } else {
+        setSites([]);
+        setSelectedSiteId('');
         setProjects([]);
       }
     } catch (err) {
@@ -107,22 +117,24 @@ export function JiraBacklogPage() {
     }
   };
 
-  const handleConnectToken = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!siteUrlInput.trim() || !emailInput.trim() || !apiTokenInput.trim()) return;
+  const handleSelectSite = async (siteId: string) => {
+    setSelectedSiteId(siteId);
+    const site = sites.find((s) => s.id === siteId);
+    if (!site) return;
     setBusy(true);
     try {
-      const st = await connectJiraApiTokenApi({
-        siteUrl: siteUrlInput.trim(),
-        accountEmail: emailInput.trim(),
-        apiToken: apiTokenInput.trim(),
+      const updated = await selectJiraSiteApi({
+        cloudId: site.id,
+        siteName: site.name,
+        siteUrl: site.url,
       });
-      setStatus(st);
-      setApiTokenInput('');
-      showToast(t('jira.tokenConnected'), 'success');
-      await loadData();
+      setStatus(updated);
+      setSelectedProjKey('');
+      const pList = await listJiraProjectsApi();
+      setProjects(pList);
+      showToast(t('jira.siteSelected', { name: site.name }), 'success');
     } catch (err) {
-      showToast(err instanceof Error ? err.message : t('jira.connectFailed'), 'error');
+      showToast(err instanceof Error ? err.message : t('jira.siteSelectFailed'), 'error');
     } finally {
       setBusy(false);
     }
@@ -262,80 +274,48 @@ export function JiraBacklogPage() {
           ) : null}
         </div>
 
-        {!status?.connected && (
-          <form
-            onSubmit={(e) => void handleConnectToken(e)}
-            className="pt-3 border-t border-[#e6e9f7] space-y-3"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-[12.5px] font-semibold text-[#171b3c] flex items-center gap-1.5">
-                <KeyRound className="h-3.5 w-3.5 text-[#171b3c]" />
-                {t('jira.tokenFormTitle')}
-              </p>
-              <a
-                href="https://id.atlassian.com/manage-profile/security/api-tokens"
-                target="_blank"
-                rel="noreferrer"
-                className="text-[12px] text-[#171b3c] hover:underline inline-flex items-center gap-1"
-              >
-                {t('jira.createToken')} <ExternalLink className="h-3 w-3" />
-              </a>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
-              <input
-                type="url"
-                required
-                placeholder="https://your-site.atlassian.net"
-                value={siteUrlInput}
-                onChange={(e) => setSiteUrlInput(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
-              />
-              <input
-                type="email"
-                required
-                placeholder={t('jira.emailPlaceholder')}
-                value={emailInput}
-                onChange={(e) => setEmailInput(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
-              />
-              <input
-                type="password"
-                required
-                placeholder={t('jira.tokenPlaceholder')}
-                value={apiTokenInput}
-                onChange={(e) => setApiTokenInput(e.target.value)}
-                className="px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
-              />
-            </div>
-            <Button type="submit" variant="primary" size="sm" disabled={busy}>
-              {busy ? t('jira.verifying') : t('jira.verifyConnect')}
-            </Button>
-          </form>
-        )}
-
         {status?.connected && (
-          <div className="pt-3 border-t border-[#e6e9f7] flex flex-col sm:flex-row gap-2.5 sm:items-center">
-            <select
-              value={selectedProjKey}
-              onChange={(e) => setSelectedProjKey(e.target.value)}
-              className="flex-1 px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
-            >
-              <option value="">{t('jira.selectProject')}</option>
-              {projects.map((p) => (
-                <option key={p.id} value={p.key}>
-                  {p.key} — {p.name}
-                </option>
-              ))}
-            </select>
-            <Button
-              variant="primary"
-              size="sm"
-              leftIcon={<Link2 className="h-3.5 w-3.5" />}
-              disabled={!selectedProjKey || busy}
-              onClick={() => void handleBindProject()}
-            >
-              {t('jira.linkProject')}
-            </Button>
+          <div className="pt-3 border-t border-[#e6e9f7] space-y-2.5">
+            {sites.length > 0 && (
+              <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+                <select
+                  value={selectedSiteId}
+                  disabled={busy}
+                  onChange={(e) => void handleSelectSite(e.target.value)}
+                  className="flex-1 px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
+                >
+                  <option value="">{t('jira.selectSite')}</option>
+                  {sites.map((s) => (
+                    <option key={s.id} value={s.id}>
+                      {s.name} ({s.url})
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            <div className="flex flex-col sm:flex-row gap-2.5 sm:items-center">
+              <select
+                value={selectedProjKey}
+                onChange={(e) => setSelectedProjKey(e.target.value)}
+                className="flex-1 px-3 py-2 rounded-lg border border-[#e6e9f7] bg-white text-[13px] text-[#171b3c]"
+              >
+                <option value="">{t('jira.selectProject')}</option>
+                {projects.map((p) => (
+                  <option key={p.id} value={p.key}>
+                    {p.key} — {p.name}
+                  </option>
+                ))}
+              </select>
+              <Button
+                variant="primary"
+                size="sm"
+                leftIcon={<Link2 className="h-3.5 w-3.5" />}
+                disabled={!selectedProjKey || busy}
+                onClick={() => void handleBindProject()}
+              >
+                {t('jira.linkProject')}
+              </Button>
+            </div>
           </div>
         )}
       </Card>
