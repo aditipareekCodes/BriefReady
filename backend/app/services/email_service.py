@@ -273,14 +273,21 @@ class EmailService:
     def _require_configured(self) -> None:
         if not self.settings.is_smtp_configured:
             logger.warning("Email delivery blocked: SMTP_HOST is not configured in backend/.env.")
+        if not self.settings.is_resend_configured and not self.settings.is_smtp_configured:
+            logger.warning("Email delivery blocked: neither RESEND_API_KEY nor SMTP_HOST is configured in backend/.env.")
             raise BriefReadyError(
                 "Email delivery is not configured on the server. "
                 "Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM_EMAIL in backend/.env.",
+                "Set RESEND_API_KEY (or SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM_EMAIL) in backend/.env.",
                 status_code=503,
                 code="smtp_not_configured",
             )
 
     def _from_email(self) -> str:
+        if self.settings.is_resend_configured:
+            resend_from = self.settings.resend_from_email.strip()
+            if resend_from:
+                return resend_from if "<" in resend_from else f"BriefReady <{resend_from}>"
         username = self.settings.smtp_username.strip()
         raw_from = self.settings.smtp_from_email.strip()
         from_placeholders = {
@@ -302,7 +309,13 @@ class EmailService:
         Deliver via SMTP. Success is only reported when the server accepted the message for every
         recipient (send_message returned no refused recipients). Credentials and message bodies
         (which may contain codes or tokens) are never logged.
+        Deliver via Resend HTTP API (if configured) or SMTP.
+        Credentials and message bodies (which may contain codes or tokens) are never logged.
         """
+        if self.settings.is_resend_configured:
+            self._deliver_via_resend(msg, label=label)
+            return
+
         host = self.settings.smtp_host.strip()
         port = int(self.settings.smtp_port or 587)
         username = self.settings.smtp_username.strip()
@@ -353,6 +366,72 @@ class EmailService:
             )
             raise BriefReadyError(
                 "Unable to deliver the email via the configured SMTP server. Check SMTP_HOST, SMTP_PORT, and TLS/SSL settings.",
+                status_code=502,
+                code="smtp_delivery_failed",
+            ) from exc
+
+    def _deliver_via_resend(self, msg: EmailMessage, *, label: str) -> None:
+        """Deliver an EmailMessage over HTTPS using the Resend API."""
+        import json
+        import urllib.error
+        import urllib.request
+
+        api_key = self.settings.resend_api_key.strip()
+        from_addr = str(msg["From"] or "BriefReady <onboarding@resend.dev>")
+        to_addr = [addr.strip() for addr in str(msg["To"] or "").split(",") if addr.strip()]
+        subject = str(msg["Subject"] or "")
+
+        text_body = ""
+        html_body = ""
+        if msg.is_multipart():
+            for part in msg.walk():
+                ctype = part.get_content_type()
+                if ctype == "text/plain" and not text_body:
+                    text_body = part.get_content()
+                elif ctype == "text/html" and not html_body:
+                    html_body = part.get_content()
+        else:
+            text_body = msg.get_content()
+
+        payload: dict[str, object] = {
+            "from": from_addr,
+            "to": to_addr,
+            "subject": subject,
+        }
+        if html_body:
+            payload["html"] = html_body
+        if text_body:
+            payload["text"] = text_body
+
+        req = urllib.request.Request(
+            "https://api.resend.com/emails",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {api_key}",
+                "Content-Type": "application/json",
+                "User-Agent": "BriefReady/1.0",
+            },
+            method="POST",
+        )
+        try:
+            with urllib.request.urlopen(req, timeout=15) as resp:
+                if resp.status < 200 or resp.status >= 300:
+                    raise BriefReadyError(
+                        "Resend email API rejected the request.",
+                        status_code=502,
+                        code="smtp_delivery_failed",
+                    )
+        except urllib.error.HTTPError as exc:
+            logger.error("%s: Resend API HTTP %s.", label, exc.code)
+            raise BriefReadyError(
+                "Unable to deliver the email via Resend. Check RESEND_API_KEY and RESEND_FROM_EMAIL.",
+                status_code=502,
+                code="smtp_delivery_failed",
+            ) from exc
+        except (urllib.error.URLError, OSError) as exc:
+            logger.error("%s: Resend API request failed (%s).", label, type(exc).__name__)
+            raise BriefReadyError(
+                "Unable to reach the Resend email API.",
                 status_code=502,
                 code="smtp_delivery_failed",
             ) from exc
