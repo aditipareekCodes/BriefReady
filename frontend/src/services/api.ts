@@ -50,6 +50,7 @@ import type {
   JiraIntegrationStatus,
   JiraProjectMapping,
   JiraProjectSummary,
+  JiraSite,
   MeetingAttendee,
   MeetingItem,
   MeetingSuggestionItem,
@@ -1467,6 +1468,21 @@ export function getJiraAuthUrlApi(redirectAfter = '/app/jira'): Promise<{ authUr
 
 export function disconnectJiraApi(): Promise<{ disconnected: boolean }> {
   return apiRequest<{ disconnected: boolean }>('/api/integrations/jira/disconnect', { method: 'POST' });
+}
+
+export function listJiraSitesApi(): Promise<JiraSite[]> {
+  return apiRequest<JiraSite[]>('/api/integrations/jira/sites');
+}
+
+export function selectJiraSiteApi(payload: {
+  cloudId: string;
+  siteName?: string;
+  siteUrl?: string;
+}): Promise<JiraIntegrationStatus> {
+  return apiRequest<JiraIntegrationStatus>('/api/integrations/jira/site', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
 }
 
 export function listJiraProjectsApi(): Promise<JiraProjectSummary[]> {
