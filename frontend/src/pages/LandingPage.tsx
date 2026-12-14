@@ -31,7 +31,6 @@ export function LandingPage() {
   const { t } = useI18n();
   const reduceMotion = useReducedMotion();
   const [menuOpen, setMenuOpen] = useState(false);
-  const [demoPlaying, setDemoPlaying] = useState(false);
   const [faqOpen, setFaqOpen] = useState<number | null>(0);
   const reveal = reduceMotion ? {} : { initial: { opacity: 0, y: 24 }, whileInView: { opacity: 1, y: 0 }, viewport: { once: true, amount: 0.18 }, transition: { duration: 0.65, ease: 'easeOut' as const } };
 
@@ -139,21 +138,18 @@ export function LandingPage() {
             <div className="br-laptop-camera"/><div className="br-laptop-screen">
               <div className="br-demo-appbar"><span className="br-demo-logo">✳ BriefReady</span><span>{t('landing.demoWorkspace')}</span><span className="br-demo-avatar">A</span></div>
               <div className="br-demo-layout"><aside><i/><i/><i/><i/><i/></aside><div className="br-demo-main"><small>{t('landing.demoOverview')}</small><h4>{t('landing.demoProjectName')}</h4><div className="br-demo-metrics"><span><b>86%</b><small>{t('landing.demoClarityScore')}</small></span><span><b>12</b><small>{t('landing.demoRequirements')}</small></span><span><b>4</b><small>{t('landing.demoOpenQuestions')}</small></span></div><div className="br-demo-panels"><div><b>{t('landing.demoRequirementEvidence')}</b><i/><i/><i/><i/></div><div><b>{t('landing.demoScopeSignals')}</b><span className="br-demo-ring">3</span><small>{t('landing.demoItemsToReview')}</small></div></div><div className="br-demo-progress"><span/></div></div></div>
-              {demoPlaying && (
-                <div className="br-demo-overlay" style={{ padding: 0, background: '#000' }}>
-                  <iframe
-                    src="https://www.youtube.com/embed/pmLdO1dK_KI?autoplay=1"
-                    title="BriefReady YouTube Tutorial"
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                    allowFullScreen
-                    style={{ width: '100%', height: '100%', border: 0 }}
-                  />
-                </div>
-              )}
             </div>
           </div>
           <div className="br-laptop-base"/>
-          <button className="br-demo-play" onClick={() => setDemoPlaying(v => !v)} aria-label={demoPlaying ? t('landing.closeDemo') : t('landing.playDemo')}>{demoPlaying ? <X size={19}/> : <Play size={19} fill="currentColor"/>}</button>
+          <a
+            href="https://youtu.be/pmLdO1dK_KI?si=WklC7yKKyCswGRq6"
+            target="_blank"
+            rel="noreferrer"
+            className="br-demo-play"
+            aria-label={t('landing.playDemo')}
+          >
+            <Play size={19} fill="currentColor"/>
+          </a>
           <span className="br-demo-caption">{t('landing.demoCaption')}</span>
         </motion.div>
       </section>
