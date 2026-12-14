@@ -248,6 +248,12 @@ def classify_gemini_transcription_error(exc: Exception) -> TranscriptionError:
             "transcription_auth_failed",
             "The transcription service rejected the configured API key (GEMINI_API_KEY). Check your key in backend/.env.",
         )
+    if any(tok in low for tok in ("exceeded your current quota", "billing", "credit", "free_tier", "freetier", "per day", "perday")):
+        return TranscriptionError(
+            "transcription_quota_exceeded",
+            "The Gemini API key in backend/.env (GEMINI_API_KEY) has exhausted its quota. "
+            "Wait for the quota to reset, enable billing, or use a different key. Your typed answer is unchanged.",
+        )
     if any(tok in low for tok in ("429", "resource_exhausted", "rate limit", "quota")):
         return TranscriptionError(
             "transcription_rate_limited",
@@ -272,6 +278,17 @@ def classify_gemini_transcription_error(exc: Exception) -> TranscriptionError:
         "transcription_provider_error",
         "The transcription service failed unexpectedly. Please retry.",
     )
+
+
+def _openai_error_fields(resp: Any) -> tuple[str, str]:
+    """Return the (code, type) of an OpenAI error body, lowercased; empty strings when unavailable."""
+    try:
+        err = (resp.json() or {}).get("error") or {}
+    except (ValueError, AttributeError):
+        return "", ""
+    if not isinstance(err, dict):
+        return "", ""
+    return str(err.get("code") or "").lower(), str(err.get("type") or "").lower()
 
 
 def transcribe_with_whisper(
@@ -311,6 +328,14 @@ def transcribe_with_whisper(
             "The transcription service rejected the configured API key (OPENAI_API_KEY).",
         )
     if resp.status_code == 429:
+        err_code, err_type = _openai_error_fields(resp)
+        if "insufficient_quota" in (err_code, err_type) or "credit" in err_code or "quota" in err_code:
+            raise TranscriptionError(
+                "transcription_quota_exceeded",
+                "The OpenAI account for OPENAI_API_KEY has no remaining credits or quota. "
+                "Add billing credit to that OpenAI account, or set GEMINI_API_KEY in backend/.env. "
+                "Your typed answer is unchanged.",
+            )
         raise TranscriptionError(
             "transcription_rate_limited",
             "The transcription service is rate limiting requests. Please retry shortly.",

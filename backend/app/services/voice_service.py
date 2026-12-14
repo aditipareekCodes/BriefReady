@@ -177,6 +177,15 @@ def deterministic_translate_to_english(text: str, detected_language: str) -> str
     return translated
 
 
+def _transcription_status(code: str) -> int:
+    """HTTP status for a provider transcription failure (configuration problems are 503, not retryable 502s)."""
+    if code in {"transcription_not_configured", "transcription_quota_exceeded", "transcription_auth_failed"}:
+        return 503
+    if code == "transcription_rate_limited":
+        return 429
+    return 502
+
+
 class VoiceService:
     def __init__(self, gemini_service: GeminiService) -> None:
         self.gemini = gemini_service
@@ -395,6 +404,7 @@ class VoiceService:
         if audio_bytes is None and not transcript_text:
             raise _audio_error("Provide either a voice recording or transcript text to analyze.", "empty_transcript")
 
+        gemini_failure: Optional[TranscriptionError] = None
         use_gemini = self._use_gemini(payload.mode)
         if use_gemini:
             try:
@@ -437,10 +447,13 @@ class VoiceService:
                 )
             except (GeminiUnavailableError, GeminiAPIError) as exc:
                 if audio_bytes is not None and not transcript_text:
-                    audio_bytes = None
-                    mapped = classify_gemini_transcription_error(exc)
-                    status_code = 503 if mapped.code == "transcription_not_configured" else 429 if mapped.code == "transcription_rate_limited" else 502
-                    raise _audio_error(mapped.message, mapped.code, status_code) from exc
+                    gemini_failure = classify_gemini_transcription_error(exc)
+                    # Reuse the already-configured Whisper provider when Gemini cannot serve this request.
+                    if not (self.gemini.settings.openai_api_key or "").strip() or payload.mode == "gemini":
+                        audio_bytes = None
+                        raise _audio_error(
+                            gemini_failure.message, gemini_failure.code, _transcription_status(gemini_failure.code)
+                        ) from exc
 
         # Whisper fallback when Gemini is not configured (or mode != 'gemini') and OPENAI_API_KEY is set
         whisper_key = (self.gemini.settings.openai_api_key or "").strip()
@@ -455,8 +468,10 @@ class VoiceService:
                 transcript_text = wres.raw_text
             except TranscriptionError as exc:
                 audio_bytes = None
-                status_code = 429 if exc.code == "transcription_rate_limited" else 502
-                raise _audio_error(exc.message, exc.code, status_code) from exc
+                message = exc.message
+                if gemini_failure is not None:
+                    message = f"Gemini: {gemini_failure.message} OpenAI Whisper: {exc.message}"
+                raise _audio_error(message, exc.code, _transcription_status(exc.code)) from exc
             finally:
                 audio_bytes = None
 
