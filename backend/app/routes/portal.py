@@ -735,6 +735,32 @@ def verify_portal_access(
     )
 
 
+def _response_has_content(resp: ClientQuestionResponseSchema) -> bool:
+    return bool(
+        resp.selected_options
+        or (resp.other_text and resp.other_text.strip())
+        or (resp.text_answer and resp.text_answer.strip())
+        or (resp.english_translation and resp.english_translation.strip())
+        or (resp.original_transcript and resp.original_transcript.strip())
+    )
+
+
+def _ensure_not_empty_submission(inv: ClientInvitationRecord, responses: list[ClientQuestionResponseSchema]) -> None:
+    """Reject a final submission with no answers at all, before the one-time invitation is consumed.
+
+    Skipping individual questions is intentional ("Skip for now"): the Clarity Loop keeps them open and asks
+    follow-ups. A submission with zero answers, however, would burn the invitation and give the freelancer nothing.
+    """
+    question_ids = {q.id for q in inv.questions}
+    if question_ids and not any(r.question_id in question_ids and _response_has_content(r) for r in responses):
+        raise BriefReadyError(
+            "Please answer at least one question before submitting. You can skip questions you are unsure about, "
+            "or choose 'Not sure yet'.",
+            status_code=422,
+            code="empty_submission",
+        )
+
+
 def _store_portal_responses(
     *,
     db: Session,
@@ -862,6 +888,7 @@ def submit_client_questionnaire(
     if brief is None:
         raise BriefNotFoundError(inv.brief_id)
 
+    _ensure_not_empty_submission(inv, payload.responses)
     now_iso = _iso(_now_dt())
 
     answered_count = _store_portal_responses(
@@ -1079,6 +1106,40 @@ def save_client_portal_blueprint_draft(
     }
 
 
+@router.post("/client-portal/{token}/scope-baseline")
+def get_client_portal_scope_baseline(
+    token: str,
+    payload: ClientChangeRequestAccessInput,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> dict:
+    """Latest scope baseline proposed by the freelancer, summarised for the client (POST keeps the code out of URLs)."""
+    from ..services.agreement_service import AgreementService
+
+    portal_read_limiter.check(f"baseline-read:{get_client_ip(request)}:{token[:8]}")
+    inv = _resolve_invitation(db, token, allow_used=True)
+    _verify_access_and_otp(db, inv, payload.access_code, payload.otp_code)
+    versions = [v for v in AgreementService.list_versions(db, inv.brief_id) if v.status != "superseded"]
+    if not versions:
+        return {"baseline": None}
+    v = versions[0]
+    snap = v.canonical_snapshot or {}
+    reqs = snap.get("confirmedRequirements") or []
+    return {
+        "baseline": {
+            "versionId": v.id,
+            "versionNumber": v.version_number,
+            "status": v.status,
+            "freelancerApprovedAt": v.freelancer_approved_at,
+            "clientApprovedAt": v.client_approved_at,
+            "hashPrefix": v.sha256_hash[:12],
+            "budgetRange": snap.get("budgetRange"),
+            "targetDeadline": snap.get("targetDeadline"),
+            "requirements": [str(r.get("title") or r.get("text") or "") for r in reqs if isinstance(r, dict)][:40],
+        }
+    }
+
+
 @router.post("/client-portal/{token}/agreement/approve", response_model=ApprovedBriefVersionSchema)
 def approve_client_portal_agreement(
     token: str,
@@ -1089,28 +1150,27 @@ def approve_client_portal_agreement(
     from ..services.agreement_service import AgreementService
 
     portal_submit_limiter.check(f"agr-client:{get_client_ip(request)}:{token[:8]}")
-    inv = _resolve_invitation(db, token)
+    # Scope baselines are approved after the questionnaire was submitted, so a used invitation is allowed.
+    inv = _resolve_invitation(db, token, allow_used=True)
     _verify_access_and_otp(db, inv, payload.access_code, payload.otp_code)
 
     brief = db.get(BriefRecord, inv.brief_id)
     if brief is None:
         raise BriefNotFoundError(inv.brief_id)
 
+    # The client can only approve a scope the freelancer has proposed and approved first
+    # (explicit approval by both parties); nothing is created on the client's behalf.
     versions = AgreementService.list_versions(db, brief.id)
-    if not versions:
-        created = AgreementService.create_version(
-            db,
-            brief=brief,
-            freelancer_id=brief.freelancer_id or "",
-            change_summary="Initial agreement snapshot for client sign-off",
-        )
-        ver_id = created.id
-    else:
-        ver_id = payload.version_id or versions[0].id
-
-    ver_rec = db.get(ApprovedBriefVersionRecord, ver_id)
+    ver_id = payload.version_id or (versions[0].id if versions else None)
+    ver_rec = db.get(ApprovedBriefVersionRecord, ver_id) if ver_id else None
     if ver_rec is None or ver_rec.brief_id != brief.id:
-        raise EntityNotFoundError("ApprovedBriefVersion", ver_id)
+        raise BriefReadyError(
+            "There is no scope baseline waiting for your approval yet.", status_code=409, code="no_scope_baseline"
+        )
+    if ver_rec.status == "superseded" or not ver_rec.freelancer_approved_at:
+        raise BriefReadyError(
+            "This scope baseline is not ready for your approval.", status_code=409, code="scope_baseline_not_ready"
+        )
 
     res = AgreementService.record_approval(
         db,

@@ -1,5 +1,5 @@
 from typing import Literal, Optional
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic.alias_generators import to_camel
 
 
@@ -1427,6 +1427,17 @@ class MeetingSchema(CamelModel):
     cancelled_at: Optional[str] = None
 
 
+def _validate_iso_datetime(value: str) -> str:
+    """Reject unparseable meeting times with a 422 before any calendar integration is contacted."""
+    from datetime import datetime as _dt
+
+    try:
+        _dt.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise ValueError("startTime must be an ISO 8601 date-time, for example 2027-01-10T10:00:00+05:30.") from exc
+    return value.strip()
+
+
 class CreateMeetingRequest(CamelModel):
     title: str = Field(min_length=2, max_length=240)
     agenda: str = Field(default="", max_length=3000)
@@ -1438,6 +1449,11 @@ class CreateMeetingRequest(CamelModel):
     linked_scenario_ids: list[str] = Field(default_factory=list)
     linked_requirement_ids: list[str] = Field(default_factory=list)
 
+    @field_validator("start_time")
+    @classmethod
+    def _start_time_is_iso(cls, value: str) -> str:
+        return _validate_iso_datetime(value)
+
 
 class RescheduleMeetingRequest(CamelModel):
     title: Optional[str] = Field(default=None, min_length=2, max_length=240)
@@ -1446,6 +1462,11 @@ class RescheduleMeetingRequest(CamelModel):
     duration_minutes: int = Field(default=30, ge=10, le=240)
     timezone: str = Field(default="UTC", min_length=2, max_length=80)
     attendees: Optional[list[MeetingAttendeeSchema]] = None
+
+    @field_validator("start_time")
+    @classmethod
+    def _start_time_is_iso(cls, value: str) -> str:
+        return _validate_iso_datetime(value)
 
 
 class SecurityAuditLogSchema(CamelModel):

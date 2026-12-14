@@ -908,11 +908,16 @@ def seed_demo_briefs(
     if freelancer_id is None:
         return
 
+    prefix = freelancer_id.replace("frl-", "")[:8]
     if force_reset:
+        # Only replace the seeded sample projects (deterministic IDs). Never delete the freelancer's own projects,
+        # including older ones that were stored with is_demo=True by the no-Gemini analysis path.
+        seeded_ids = [f"{prefix}-{item['id']}" for item in DEMO_BRIEF_DICTS]
         existing = db.scalars(
             select(BriefRecord).where(
                 BriefRecord.freelancer_id == freelancer_id,
                 BriefRecord.is_demo.is_(True),
+                BriefRecord.id.in_(seeded_ids),
             )
         ).all()
         for row in existing:
@@ -925,7 +930,6 @@ def seed_demo_briefs(
         if existing_id is not None:
             return
 
-    prefix = freelancer_id.replace("frl-", "")[:8]
     for item in DEMO_BRIEF_DICTS:
         scoped = _scope_dict_ids(item, prefix)
         schema = ProjectBriefSchema.model_validate(scoped)

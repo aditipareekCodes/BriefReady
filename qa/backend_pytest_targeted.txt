@@ -1,0 +1,3 @@
+....................................                                     [100%]
+36 passed in 272.36s (0:04:32)
+audio/voice tests after BUG-013 change (test_audio_and_fingerprint_enhancements.py, test_voice_multilingual.py): 14 passed

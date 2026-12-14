@@ -123,3 +123,37 @@ export function submitClientScopeRequestApi(
 ): Promise<ClientScopeRequest> {
   return apiRequest<ClientScopeRequest>(`${portal(token)}/submit`, { method: 'POST', body: JSON.stringify(payload) });
 }
+
+// --- Scope baseline (Option 1 for BUG-004): freelancer locks, client approves in the portal ---
+
+export interface ClientScopeBaseline {
+  versionId: string;
+  versionNumber: number;
+  status: 'pending_signatures' | 'approved' | 'superseded';
+  freelancerApprovedAt?: string | null;
+  clientApprovedAt?: string | null;
+  hashPrefix: string;
+  budgetRange?: string | null;
+  targetDeadline?: string | null;
+  requirements: string[];
+}
+
+export function getClientScopeBaselineApi(
+  token: string,
+  payload: { accessCode: string; otpCode?: string }
+): Promise<{ baseline: ClientScopeBaseline | null }> {
+  return apiRequest<{ baseline: ClientScopeBaseline | null }>(
+    `/api/client-portal/${encodeURIComponent(token)}/scope-baseline`,
+    { method: 'POST', body: JSON.stringify(payload) }
+  );
+}
+
+export function approveClientScopeBaselineApi(
+  token: string,
+  payload: { accessCode: string; otpCode?: string; versionId: string }
+): Promise<unknown> {
+  return apiRequest<unknown>(`/api/client-portal/${encodeURIComponent(token)}/agreement/approve`, {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  });
+}

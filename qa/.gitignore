@@ -1,0 +1,10 @@
+﻿# Large / sensitive QA outputs stay local (do not commit videos, traces or invitation secrets)
+recordings/
+traces/
+demo/*.mp4
+demo/*.webm
+api_artifacts/.*secret*.json
+*.webm
+
+# 132 MB of full-page QA screenshots: kept locally as evidence, too large for the repository
+screenshots/

@@ -1,0 +1,159 @@
+1
+00:00:03,750 --> 00:00:09,851
+BriefReady — Most software projects do not fail because developers cannot write code. They struggle because clients and developers begin with different expectations.
+
+2
+00:00:09,951 --> 00:00:14,538
+BriefReady helps freelancers and clients establish clarity before code.
+
+3
+00:00:18,750 --> 00:00:21,478
+Scene 1 — Initial client request
+
+4
+00:00:21,578 --> 00:00:25,078
+Arjun Mehta, a full-stack freelancer, creates his BriefReady workspace.
+
+5
+00:00:28,782 --> 00:00:32,969
+Priya Sharma (BloomCart) sends a vague request: premium website, fast delivery, ₹25,000, 15 days.
+
+6
+00:00:37,978 --> 00:00:42,703
+Arjun pastes the request exactly as received — BriefReady will separate facts from assumptions.
+
+7
+00:00:45,000 --> 00:00:48,816
+Scene 2 — AI requirement intelligence
+
+8
+00:00:48,916 --> 00:00:53,851
+Requirements are split into confirmed, unclear and missing — each with a stable BR-ID.
+
+9
+00:00:58,277 --> 00:01:03,210
+Requirement Sources: every requirement is linked to the client's exact words.
+
+10
+00:01:09,040 --> 00:01:14,402
+Vague words like “premium”, “fast delivery”, “good security” and “works smoothly” become measurable choices.
+
+11
+00:01:22,837 --> 00:01:28,200
+Unresolved ambiguity is shown as a best-case / worst-case hour range — risk exposure, not a quote.
+
+12
+00:01:34,496 --> 00:01:39,842
+Budget and deadline are checked against the requested scope, with trade-off options.
+
+13
+00:01:44,675 --> 00:01:49,394
+Open Decisions keeps assumptions separate from confirmed requirements.
+
+14
+00:01:50,750 --> 00:01:54,865
+Scene 3 — Client collaboration
+
+15
+00:01:59,645 --> 00:02:04,953
+A one-time, expiring invitation with a private access code is generated for Priya (code hidden here).
+
+16
+00:02:07,177 --> 00:02:11,691
+Priya opens the private link in her own browser — no account needed.
+
+17
+00:02:13,101 --> 00:02:17,612
+She answers the questions BriefReady generated from the gaps in her own request.
+
+18
+00:02:52,677 --> 00:02:56,824
+Voice answers: Priya uploads a short recording (synthetic test voice) and clicks Transcribe.
+
+19
+00:03:01,555 --> 00:03:07,624
+Honest result: the configured speech provider has no credits, so BriefReady shows an actionable error and keeps her typed answer.
+
+20
+00:03:11,177 --> 00:03:16,338
+Budget & timeline: a strict cap, 2–4 weeks, phasing OK. The ranges are in US dollars, so she writes ₹25,000 and 15 days in the notes.
+
+21
+00:03:21,799 --> 00:03:26,354
+Review & submit. Questions she is unsure about can be skipped and stay open for follow-up; an empty form is not accepted.
+
+22
+00:03:28,720 --> 00:03:32,080
+Submitted. Arjun is notified in his workspace.
+
+23
+00:03:32,180 --> 00:03:36,094
+Scene 4 — Clarity loop
+
+24
+00:03:36,194 --> 00:03:40,860
+Priya’s answers arrive in Arjun’s workspace for review.
+
+25
+00:03:49,872 --> 00:03:55,169
+Each requirement is re-checked: clarified, still unclear, or needs one follow-up question.
+
+26
+00:03:58,930 --> 00:04:02,835
+Scene 5 — Scope negotiation
+
+27
+00:04:02,935 --> 00:04:08,174
+Must-have vs later: core e-commerce stays in the ₹25,000 MVP; extras move to phase two.
+
+28
+00:04:11,659 --> 00:04:16,267
+Project Readiness summarises what is still blocking a confident start.
+
+29
+00:04:17,430 --> 00:04:21,176
+Scene 6 — Scope creep detection
+
+30
+00:04:21,276 --> 00:04:25,900
+New request from Priya: “Please develop a native Android and iOS application too.”
+
+31
+00:04:29,550 --> 00:04:35,720
+The request is logged for review and never auto-approved into the scope. Impact classification needs an approved scope baseline.
+
+32
+00:04:37,680 --> 00:04:41,872
+Scene 7 — Meeting Copilot
+
+33
+00:04:46,906 --> 00:04:52,023
+With participant consent confirmed, the copilot extracts decisions, action items, dependencies and scope changes.
+
+34
+00:05:00,364 --> 00:05:04,330
+Suggestions stay “needs review” until Arjun approves them — nothing changes the brief silently.
+
+35
+00:05:04,430 --> 00:05:07,850
+Scene 8 — Development integrations
+
+36
+00:05:07,950 --> 00:05:11,830
+GitHub, Jira and Google Calendar need OAuth credentials; they are not configured in this environment.
+
+37
+00:05:11,930 --> 00:05:15,954
+Scene 9 — Final project brief
+
+38
+00:05:16,054 --> 00:05:21,382
+The final brief: overview, deliverables, out-of-scope items, acceptance criteria and assumptions.
+
+39
+00:05:31,676 --> 00:05:36,586
+The dashboard reflects the real BloomCart project data.
+
+40
+00:05:39,430 --> 00:05:45,630
+BriefReady — From vague requests to clear, actionable and traceable project requirements — BriefReady brings clarity before code.

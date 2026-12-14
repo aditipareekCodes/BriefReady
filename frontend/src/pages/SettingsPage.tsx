@@ -158,7 +158,7 @@ export function SettingsPage() {
               {t('settings.tabWorkspace')}
             </h2>
             <p className="text-[13px] text-[#66708f] mt-0.5">
-              Manage your workspace identity, display language, and requirement organization defaults.
+              {t('settings.workspaceSectionSubtitle')}
             </p>
           </div>
 
@@ -166,14 +166,15 @@ export function SettingsPage() {
             {/* Workspace Identity */}
             <div className="space-y-3">
               <h3 className="text-[13px] font-semibold text-[#303653]">
-                Workspace Identity
+                {t('settings.workspaceIdentity')}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-[12px] font-semibold text-[#171b3c] mb-1">
+                  <label htmlFor="settings-display-name" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                     {t('settings.displayName')}
                   </label>
                   <input
+                    id="settings-display-name"
                     type="text"
                     value={userName}
                     onChange={(e) => setUserName(e.target.value)}
@@ -181,10 +182,11 @@ export function SettingsPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[12px] font-semibold text-[#171b3c] mb-1">
+                  <label htmlFor="settings-professional-title" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                     {t('settings.professionalTitle')}
                   </label>
                   <input
+                    id="settings-professional-title"
                     type="text"
                     value={userRole}
                     onChange={(e) => setUserRole(e.target.value)}
@@ -192,10 +194,11 @@ export function SettingsPage() {
                   />
                 </div>
                 <div className="sm:col-span-2">
-                  <label className="block text-[12px] font-semibold text-[#171b3c] mb-1">
+                  <label htmlFor="settings-studio-name" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                     {t('settings.studioName')}
                   </label>
                   <input
+                    id="settings-studio-name"
                     type="text"
                     value={studioName}
                     onChange={(e) => setStudioName(e.target.value)}
@@ -221,14 +224,15 @@ export function SettingsPage() {
             {/* Analysis Preferences */}
             <div className="space-y-3 pt-2 border-t border-[#eef0fa]">
               <h3 className="text-[13px] font-semibold text-[#303653]">
-                Analysis Preferences
+                {t('settings.analysisPreferences')}
               </h3>
               <div className="space-y-3">
                 <div className="sm:max-w-sm">
-                  <label className="block text-[12px] font-semibold text-[#171b3c] mb-1">
+                  <label htmlFor="settings-default-mode" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                     {t('settings.defaultMode')}
                   </label>
                   <select
+                    id="settings-default-mode"
                     value={preferredMode}
                     onChange={(e) =>
                       setPreferredMode(e.target.value as 'auto' | 'demo' | 'gemini')
@@ -272,7 +276,7 @@ export function SettingsPage() {
               {t('settings.accountOverview')}
             </h2>
             <p className="text-[13px] text-[#66708f] mt-0.5">
-              Your BriefReady account details and sign-in information.
+              {t('settings.accountSectionSubtitle')}
             </p>
           </div>
 
@@ -315,7 +319,7 @@ export function SettingsPage() {
               {t('settings.tabSecurity')}
             </h2>
             <p className="text-[13px] text-[#66708f] mt-0.5">
-              Update your password and manage devices signed in to your account.
+              {t('settings.securitySectionSubtitle')}
             </p>
           </div>
 
@@ -333,10 +337,11 @@ export function SettingsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="sm:col-span-2">
-                <label className="block text-[12px] font-semibold text-[#171b3c] mb-1">
+                <label htmlFor="settings-current-password" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('settings.currentPassword')}
                 </label>
                 <input
+                    id="settings-current-password"
                   type="password"
                   value={currentPassword}
                   onChange={(e) => setCurrentPassword(e.target.value)}
@@ -345,10 +350,11 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-semibold text-[#171b3c] mb-1">
+                <label htmlFor="settings-new-password" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('settings.newPassword')}
                 </label>
                 <input
+                    id="settings-new-password"
                   type="password"
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
@@ -358,10 +364,11 @@ export function SettingsPage() {
                 />
               </div>
               <div>
-                <label className="block text-[12px] font-semibold text-[#171b3c] mb-1">
+                <label htmlFor="settings-confirm-password" className="block text-[12px] font-semibold text-[#171b3c] mb-1">
                   {t('settings.confirmNewPassword')}
                 </label>
                 <input
+                    id="settings-confirm-password"
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}

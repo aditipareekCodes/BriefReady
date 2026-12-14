@@ -10,7 +10,10 @@ class Base(DeclarativeBase):
 
 def _build_engine():
     settings = get_settings()
-    connect_args = {"check_same_thread": False} if settings.database_url.startswith("sqlite") else {}
+    # SQLite: wait up to 30 s for a competing writer instead of the 5 s default. A project analysis
+    # holds the write lock for several seconds, so concurrent requests otherwise failed with
+    # "database is locked" (HTTP 500). Connection setting only; the database file is unchanged.
+    connect_args = {"check_same_thread": False, "timeout": 30} if settings.database_url.startswith("sqlite") else {}
     return create_engine(settings.database_url, connect_args=connect_args, future=True)
 
 

@@ -83,6 +83,11 @@ export default defineMessages(
     sessionsRevoked: 'Signed out {count} other active session(s).',
     noOtherSessions: 'No other active sessions to sign out.',
     revokeFailed: 'Unable to revoke sessions.',
+    workspaceSectionSubtitle: 'Manage your workspace identity, display language, and requirement organization defaults.',
+    workspaceIdentity: 'Workspace Identity',
+    analysisPreferences: 'Analysis Preferences',
+    accountSectionSubtitle: 'Your BriefReady account details and sign-in information.',
+    securitySectionSubtitle: 'Update your password and manage devices signed in to your account.',
   },
   {
     hi: {
@@ -159,6 +164,11 @@ export default defineMessages(
       sessionsRevoked: '{count} अन्य सक्रिय सत्रों से साइन आउट कर दिया गया।',
       noOtherSessions: 'साइन आउट करने के लिए कोई अन्य सक्रिय सत्र नहीं है।',
       revokeFailed: 'सत्र रद्द नहीं किए जा सके।',
+      workspaceSectionSubtitle: 'अपने वर्कस्पेस की पहचान, प्रदर्शन भाषा और आवश्यकताओं को व्यवस्थित करने के डिफ़ॉल्ट प्रबंधित करें।',
+      workspaceIdentity: 'वर्कस्पेस पहचान',
+      analysisPreferences: 'विश्लेषण प्राथमिकताएँ',
+      accountSectionSubtitle: 'आपके BriefReady खाते का विवरण और साइन-इन जानकारी।',
+      securitySectionSubtitle: 'अपना पासवर्ड बदलें और अपने खाते में साइन-इन डिवाइस प्रबंधित करें।',
     },
     mr: {
       title: 'सेटिंग्ज',
@@ -234,6 +244,11 @@ export default defineMessages(
       sessionsRevoked: 'इतर {count} सक्रिय सत्रांमधून साइन आउट केले.',
       noOtherSessions: 'साइन आउट करण्यासाठी इतर कोणतेही सक्रिय सत्र नाही.',
       revokeFailed: 'सत्रे रद्द करता आली नाहीत.',
+      workspaceSectionSubtitle: 'तुमच्या वर्कस्पेसची ओळख, प्रदर्शन भाषा आणि आवश्यकता मांडणीचे डीफॉल्ट व्यवस्थापित करा.',
+      workspaceIdentity: 'वर्कस्पेस ओळख',
+      analysisPreferences: 'विश्लेषण प्राधान्ये',
+      accountSectionSubtitle: 'तुमच्या BriefReady खात्याचे तपशील आणि साइन-इन माहिती.',
+      securitySectionSubtitle: 'तुमचा पासवर्ड बदला आणि तुमच्या खात्यात साइन-इन केलेली उपकरणे व्यवस्थापित करा.',
     },
   }
 );

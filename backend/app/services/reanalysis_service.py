@@ -33,6 +33,15 @@ def _now_iso() -> str:
     return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
 
 
+_UNDECIDED_ANSWERS = {"", "not sure", "not sure yet", "flexible / not sure yet", "flexible", "unsure", "n/a"}
+
+
+def _decided_value(value: str | None) -> str | None:
+    """Return the client's budget/timeline answer only when it is an actual choice."""
+    cleaned = (value or "").strip()
+    return None if cleaned.lower() in _UNDECIDED_ANSWERS else cleaned
+
+
 def detect_budget_and_scope_mismatches(
     *,
     feature_priorities: list[tuple[str, str]],
@@ -218,8 +227,14 @@ class ReanalysisService:
         brief_record.final_brief_json = updated_fb.model_dump(by_alias=True)
 
         # Update brief metadata & status
-        brief_record.target_deadline = payload.budget_preference.preferred_timeline or brief_record.target_deadline
-        brief_record.budget_range = payload.budget_preference.approximate_budget or brief_record.budget_range
+        # An undecided client answer ("Not sure yet", blank) must not replace a budget or
+        # deadline the freelancer already recorded for the project.
+        brief_record.target_deadline = (
+            _decided_value(payload.budget_preference.preferred_timeline) or brief_record.target_deadline
+        )
+        brief_record.budget_range = (
+            _decided_value(payload.budget_preference.approximate_budget) or brief_record.budget_range
+        )
         brief_record.updated_at = _now_iso()
 
         schema = brief_record_to_schema(brief_record)

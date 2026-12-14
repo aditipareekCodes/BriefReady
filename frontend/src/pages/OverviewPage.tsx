@@ -32,6 +32,7 @@ import {
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { Card } from '../components/ui/Card';
+import { DemoVideoCard } from '../components/dashboard/DemoVideoCard';
 import { HelpTip } from '../components/ui/HelpTip';
 import { MetricCard } from '../components/ui/MetricCard';
 import { ScoreBar } from '../components/ui/ScoreBar';
@@ -307,6 +308,8 @@ export function OverviewPage() {
             </Button>
           </div>
         </Card>
+
+        <DemoVideoCard className="max-w-2xl" />
       </div>
     );
   }
@@ -552,7 +555,7 @@ export function OverviewPage() {
           </div>
 
           <div className="mt-4 pt-3.5 border-t border-[#e6e9f7] flex items-center justify-between gap-2 text-[12px] text-[#66708f]">
-            <span>Target threshold: 80+ ready</span>
+            <span>{t('dashboard.targetThreshold')}</span>
             <button
               type="button"
               onClick={() => navigate('/app/health-check')}
@@ -652,7 +655,7 @@ export function OverviewPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h2 className="text-[17px] font-semibold text-[#171b3c]">
-                    Requirement Health
+                    {t('dashboard.requirementHealth')}
                   </h2>
                   <Badge tone="neutral">{healthTotal} total</Badge>
                 </div>
@@ -664,7 +667,7 @@ export function OverviewPage() {
               <div
                 className="inline-flex items-center rounded-xl bg-[#eef1ff]/90 border border-[#dce1f7] p-0.5 text-[11.5px]"
                 role="group"
-                aria-label="Requirement health scope"
+                aria-label={t('dashboard.requirementHealthScope')}
               >
                 <button
                   type="button"
@@ -874,7 +877,7 @@ export function OverviewPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-[17px] font-semibold text-[#171b3c]">
-                  Recent Activity
+                  {t('dashboard.recentActivity')}
                 </h2>
                 <Badge tone="neutral">{recentActivity.length}</Badge>
               </div>
@@ -898,10 +901,10 @@ export function OverviewPage() {
                   <Activity className="h-5 w-5" />
                 </div>
                 <div className="text-[14px] font-semibold text-[#171b3c]">
-                  No recent activity
+                  {t('dashboard.noRecentActivity')}
                 </div>
                 <p className="text-[12.5px] text-[#66708f] mt-1">
-                  Updates will appear here as briefs, scope changes, and client responses arrive.
+                  {t('dashboard.recentActivityEmpty')}
                 </p>
               </div>
             ) : (
@@ -957,6 +960,9 @@ export function OverviewPage() {
           </div>
         </Card>
       </section>
+
+      {/* 7. Product demo video (lazy: nothing is downloaded until the viewer presses play) */}
+      <DemoVideoCard />
     </div>
   );
 }
