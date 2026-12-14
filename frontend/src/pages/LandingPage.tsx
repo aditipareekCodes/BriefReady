@@ -1,3 +1,4 @@
+
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ArrowUpRight, AudioLines, BarChart3, Check, CheckCircle2, ChevronRight, CircleHelp, ClipboardCheck, FileText, Fingerprint, Layers3, Menu, MessageCircle, Play, ScanSearch, ShieldCheck, Sparkles, Upload, Workflow, X } from 'lucide-react';
 import { useState } from 'react';
@@ -121,14 +122,34 @@ export function LandingPage() {
           <h2>{t('landing.demoTitleLine1')}<br/><em>{t('landing.demoTitleEm')}</em></h2>
           <p>{t('landing.demoDescription')}</p>
           <ul><li><CheckCircle2/> {t('landing.demoBullet1')}</li><li><CheckCircle2/> {t('landing.demoBullet2')}</li><li><CheckCircle2/> {t('landing.demoBullet3')}</li></ul>
-          <Link to="/register" className="br-text-link">{t('landing.tryBriefReady')} <ArrowUpRight size={16}/></Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link to="/register" className="br-text-link">{t('landing.tryBriefReady')} <ArrowUpRight size={16}/></Link>
+            <a
+              href="https://youtu.be/pmLdO1dK_KI?si=WklC7yKKyCswGRq6"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#ff0033]/10 border border-[#ff0033]/25 px-4 py-2 text-[13.5px] font-semibold text-[#c40027] hover:bg-[#ff0033]/15 transition-colors"
+            >
+              <Play size={14} fill="currentColor" /> Watch Tutorial on YouTube <ArrowUpRight size={15} />
+            </a>
+          </div>
         </motion.div>
         <motion.div className="br-laptop-wrap" {...reveal}>
           <div className="br-laptop">
             <div className="br-laptop-camera"/><div className="br-laptop-screen">
               <div className="br-demo-appbar"><span className="br-demo-logo">✳ BriefReady</span><span>{t('landing.demoWorkspace')}</span><span className="br-demo-avatar">A</span></div>
               <div className="br-demo-layout"><aside><i/><i/><i/><i/><i/></aside><div className="br-demo-main"><small>{t('landing.demoOverview')}</small><h4>{t('landing.demoProjectName')}</h4><div className="br-demo-metrics"><span><b>86%</b><small>{t('landing.demoClarityScore')}</small></span><span><b>12</b><small>{t('landing.demoRequirements')}</small></span><span><b>4</b><small>{t('landing.demoOpenQuestions')}</small></span></div><div className="br-demo-panels"><div><b>{t('landing.demoRequirementEvidence')}</b><i/><i/><i/><i/></div><div><b>{t('landing.demoScopeSignals')}</b><span className="br-demo-ring">3</span><small>{t('landing.demoItemsToReview')}</small></div></div><div className="br-demo-progress"><span/></div></div></div>
-              {demoPlaying && <div className="br-demo-overlay"><div><span className="br-demo-play-pulse"><Play fill="currentColor"/></span><b>{t('landing.demoOverlayTitle')}</b><small>{t('landing.demoOverlayText')}</small></div></div>}
+              {demoPlaying && (
+                <div className="br-demo-overlay" style={{ padding: 0, background: '#000' }}>
+                  <iframe
+                    src="https://www.youtube.com/embed/pmLdO1dK_KI?autoplay=1"
+                    title="BriefReady YouTube Tutorial"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    style={{ width: '100%', height: '100%', border: 0 }}
+                  />
+                </div>
+              )}
             </div>
           </div>
           <div className="br-laptop-base"/>
