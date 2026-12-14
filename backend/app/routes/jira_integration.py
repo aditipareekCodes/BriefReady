@@ -18,7 +18,9 @@ from ..schemas import (
     JiraIntegrationStatusSchema,
     JiraProjectMappingSchema,
     JiraProjectSummarySchema,
+    JiraSiteSchema,
     SelectJiraProjectRequest,
+    SelectJiraSiteRequest,
 )
 from ..services.jira_service import JiraService
 
@@ -107,6 +109,29 @@ def disconnect_jira(
         ip_address=get_client_ip(request),
     )
     return {"disconnected": True}
+
+
+@router.get("/integrations/jira/sites", response_model=list[JiraSiteSchema])
+def list_jira_sites(
+    current_freelancer: FreelancerRecord = Depends(get_current_freelancer),
+    db: Session = Depends(get_db),
+) -> list[JiraSiteSchema]:
+    return JiraService().list_sites(db, current_freelancer.id)
+
+
+@router.post("/integrations/jira/site", response_model=JiraIntegrationStatusSchema)
+def select_jira_site(
+    payload: SelectJiraSiteRequest,
+    request: Request,
+    current_freelancer: FreelancerRecord = Depends(get_current_freelancer),
+    db: Session = Depends(get_db),
+) -> JiraIntegrationStatusSchema:
+    return JiraService().select_site(
+        db,
+        freelancer_id=current_freelancer.id,
+        payload=payload,
+        ip_address=get_client_ip(request),
+    )
 
 
 @router.get("/integrations/jira/projects", response_model=list[JiraProjectSummarySchema])
