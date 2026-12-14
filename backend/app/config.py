@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     smtp_use_tls: bool = True
     smtp_use_ssl: bool = False
 
+    # Optional Resend HTTP API delivery (recommended on hosts like Render that block outbound SMTP)
+    resend_api_key: str = ""
+    resend_from_email: str = ""
+
     # Runtime environment. Anything other than "development"/"dev"/"local"/"test" is treated as production.
     app_env: str = "development"
     # DEVELOPMENT ONLY: when SMTP is not configured, return OTP codes in API responses so the flow can be
@@ -111,6 +115,11 @@ class Settings(BaseSettings):
         host = self.smtp_host.strip()
         placeholders = {"your_smtp_host", "smtp.example.com", "placeholder", "none"}
         return bool(host) and host.lower() not in placeholders
+
+    @property
+    def is_resend_configured(self) -> bool:
+        key = self.resend_api_key.strip()
+        return bool(key) and key.lower() not in {"your_resend_api_key", "placeholder", "none"}
 
 
 @lru_cache
