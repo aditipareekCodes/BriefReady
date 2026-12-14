@@ -229,7 +229,7 @@ def upload_client_voice_answer(
         voice_service = _get_voice_service()
         if not voice_service.server_transcription_available and mode != "gemini":
             raise BriefReadyError(
-                "Server-side audio transcription is not available because GEMINI_API_KEY is not configured. "
+                "Server-side audio transcription is not available because neither GEMINI_API_KEY nor OPENAI_API_KEY is configured in backend/.env. "
                 "Use live dictation in your browser or type your answer instead.",
                 status_code=503,
                 code="transcription_unavailable",

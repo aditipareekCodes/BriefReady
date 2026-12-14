@@ -216,3 +216,85 @@ def test_edited_transcript_is_analysed_without_audio(portal):
     body = res.json()
     assert body["originalTranscript"] == "मला ऑर्डर ट्रॅकिंग हवे आहे"  # user text preserved verbatim
     assert body["analysisMode"] == "demo"
+
+
+class _FakeResp:
+    def __init__(self, status_code: int, body: dict):
+        self.status_code = status_code
+        self._body = body
+
+    def json(self):
+        return self._body
+
+
+class _FakeHttpClient:
+    def __init__(self, resp: "_FakeResp", **_kwargs):
+        self._resp = resp
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def post(self, *_args, **_kwargs):
+        return self._resp
+
+
+def test_whisper_insufficient_quota_is_reported_as_quota_not_rate_limit():
+    from app.services.audio_transcription_service import TranscriptionError, transcribe_with_whisper
+
+    resp = _FakeResp(429, {"error": {"code": "insufficient_quota", "type": "insufficient_quota"}})
+    with pytest.raises(TranscriptionError) as err:
+        transcribe_with_whisper(
+            audio=b"x", mime="audio/wav", language="en", api_key="k", client_cls=lambda **kw: _FakeHttpClient(resp)
+        )
+    assert err.value.code == "transcription_quota_exceeded"
+    assert "OPENAI_API_KEY" in err.value.message
+
+    plain = _FakeResp(429, {"error": {"code": "rate_limit_exceeded", "type": "requests"}})
+    with pytest.raises(TranscriptionError) as err2:
+        transcribe_with_whisper(
+            audio=b"x", mime="audio/wav", language="en", api_key="k", client_cls=lambda **kw: _FakeHttpClient(plain)
+        )
+    assert err2.value.code == "transcription_rate_limited"
+
+
+def test_upload_quota_error_is_actionable_503(portal):
+    from app.services.audio_transcription_service import TranscriptionError
+
+    tc, token, code, q_id = portal
+    whisper_only = Settings(_env_file=None, gemini_api_key="", openai_api_key="sk-test-not-real")
+
+    def quota_fail(**_kwargs):
+        raise TranscriptionError("transcription_quota_exceeded", "The OpenAI account for OPENAI_API_KEY has no remaining credits or quota.")
+
+    with patch("app.services.gemini_service.get_settings", return_value=whisper_only), patch(
+        "app.services.voice_service.transcribe_with_whisper", side_effect=quota_fail
+    ):
+        res = _upload(tc, token, code, q_id, "answer.wav", "audio/wav", SAMPLES["answer.wav"][1])
+    assert res.status_code == 503
+    assert res.json()["error"] == "transcription_quota_exceeded"
+    assert "OPENAI_API_KEY" in res.json()["detail"]
+
+
+def test_gemini_failure_falls_back_to_configured_whisper(portal):
+    from app.exceptions import GeminiAPIError
+    from app.services.audio_transcription_service import WhisperTranscriptionResult
+
+    tc, token, code, q_id = portal
+    both = Settings(_env_file=None, gemini_api_key="test-key-not-real-123", openai_api_key="sk-test-not-real")
+
+    def gemini_quota(self, **_kwargs):
+        raise GeminiAPIError("429 RESOURCE_EXHAUSTED: You exceeded your current quota")
+
+    with patch("app.services.gemini_service.get_settings", return_value=both), patch(
+        "app.services.gemini_service.GeminiService.transcribe_and_extract_client_voice", gemini_quota
+    ), patch(
+        "app.services.voice_service.transcribe_with_whisper",
+        return_value=WhisperTranscriptionResult(raw_text="We need guest checkout", timed_segments=[]),
+    ) as whisper:
+        res = _upload(tc, token, code, q_id, "answer.wav", "audio/wav", SAMPLES["answer.wav"][1], preferred_language="en")
+    assert res.status_code == 200, res.text
+    assert res.json()["originalTranscript"] == "We need guest checkout"
+    assert whisper.call_args.kwargs["language"] == "en"
