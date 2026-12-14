@@ -31,6 +31,7 @@ import {
 import { useBriefStore } from '../../hooks/briefContext';
 import { BrandLogo } from '../ui/BrandLogo';
 import { useI18n } from '../../i18n';
+import { ENABLE_AGREEMENTS } from '../../config/features';
 
 interface NavItem {
   to: string;
@@ -138,11 +139,16 @@ export function Sidebar({ mobileOpen, onClose, onReplayTour }: SidebarProps) {
       icon: <Activity className="h-4 w-4" />,
       tourId: 'project-readiness',
     },
-    {
-      to: '/app/agreements',
-      label: t('nav.agreementTests'),
-      icon: <ShieldCheck className="h-4 w-4" />,
-    },
+    // Hidden while ENABLE_AGREEMENTS is false (see src/config/features.ts).
+    ...(ENABLE_AGREEMENTS
+      ? [
+          {
+            to: '/app/agreements',
+            label: t('nav.agreementTests'),
+            icon: <ShieldCheck className="h-4 w-4" />,
+          },
+        ]
+      : []),
     {
       to: '/app/scope-creep',
       label: t('nav.scopeCreepRadar'),
