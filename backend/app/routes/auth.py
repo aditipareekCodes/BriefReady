@@ -404,16 +404,16 @@ def forgot_password(
 
     settings = get_settings()
     email_service = EmailService()
-    dev_preview_allowed = settings.dev_otp_preview_enabled and not email_service.settings.is_smtp_configured
-    # Check server-wide email readiness before any user lookup so this response never enumerates accounts.
-    if not email_service.settings.is_smtp_configured and not dev_preview_allowed:
+    email_configured = bool(settings.resend_api_key) or email_service.settings.is_smtp_configured
+
+    dev_preview_allowed = settings.dev_otp_preview_enabled and not email_configured
+
+    if not email_configured and not dev_preview_allowed:
         raise BriefReadyError(
-            "Password reset email delivery is not configured on the server. "
-            "Set SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD, and SMTP_FROM_EMAIL in backend/.env.",
+            "Password reset email delivery is not configured on the server.",
             status_code=503,
             code="smtp_not_configured",
         )
-
     otp_service = OtpService()
     subject_key = f"email:{hash_secret(email)}"
     issued = otp_service.issue(db, purpose=PURPOSE_PASSWORD_RESET, subject_key=subject_key, ip_address=ip)
