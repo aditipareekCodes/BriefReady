@@ -1052,7 +1052,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
             onChange={handleFileChosen}
           />
           {!selected && (
-            <Button
+       /*     <Button
               type="button"
               variant="secondary"
               size="sm"
@@ -1064,7 +1064,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
             >
               {t('voice.uploadAudio')}
             </Button>
-          )}
+          )}*/
 
           {wantsReadAloud && (
             <Button
