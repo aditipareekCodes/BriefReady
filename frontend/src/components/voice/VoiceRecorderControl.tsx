@@ -1051,8 +1051,8 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
             aria-label={t('voice.uploadAudioAria')}
             onChange={handleFileChosen}
           />
-          {!selected && (
-       /*     <Button
+         {!selected && (
+        /*   <Button
               type="button"
               variant="secondary"
               size="sm"
@@ -1204,7 +1204,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
         )}
       </div>
 
-      {/* Selected or recorded audio preview */}
+      {/* Selected or recorded audio preview 
       {selected && (
         <div
           role="region"
@@ -1325,7 +1325,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
               )}
             </div>
           </div>
-
+*/
           <audio
             controls
             preload="metadata"
