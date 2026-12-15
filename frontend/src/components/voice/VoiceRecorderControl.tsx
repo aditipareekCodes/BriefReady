@@ -1178,7 +1178,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
                     >
                       {t('voice.recordAgain')}
                     </Button>
-                  )}
+                  ) : null}
                   <Button
                     type="button"
                     variant="ghost"
