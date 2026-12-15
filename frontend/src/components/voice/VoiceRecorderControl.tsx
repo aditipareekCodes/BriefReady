@@ -10,13 +10,11 @@ import {
   Pause,
   Play,
   Radio,
-  RefreshCw,
   RotateCcw,
   ShieldCheck,
   Sparkles,
   Square,
   Trash2,
-  Upload,
   Volume2,
   VolumeX,
   X,
@@ -26,26 +24,20 @@ import { useI18n, type TranslationKey } from '../../i18n';
 import { ApiError, fetchVoiceCapabilitiesApi } from '../../services/api';
 import type { SupportedLanguage, TranscriptConfidence, VoiceCapabilities } from '../../types/brief';
 import {
-  AUDIO_FILE_ACCEPT,
-  DEFAULT_AUDIO_EXTENSIONS,
-  DEFAULT_AUDIO_MIME_TYPES,
   DEFAULT_MAX_AUDIO_BYTES,
   DEFAULT_MAX_RECORDING_SECONDS,
   DEFAULT_MAX_UPLOAD_SECONDS,
   blobToBase64,
   cancelSpeech,
   claimVoiceSession,
-  fileExtension,
   formatClock,
   getSpeakingOwner,
   getSpeechRecognitionCtor,
   guessAudioMimeType,
-  isAcceptedAudioFile,
   isMediaRecordingSupported,
   isSpeechSynthesisSupported,
   joinTranscript,
   pickVoice,
-  readAudioDuration,
   releaseVoiceSession,
   speakText,
   subscribeSpeech,
@@ -130,13 +122,6 @@ interface SelectedAudio {
   durationSeconds?: number;
   durationLoading: boolean;
   transcribed: boolean;
-}
-
-function audioFormatTag(file: File): string {
-  const ext = fileExtension(file.name).replace('.', '').toUpperCase();
-  if (ext) return ext;
-  const sub = (file.type || '').split('/').pop()?.split(';')[0]?.trim().toUpperCase();
-  return sub || 'AUDIO';
 }
 
 const LANGUAGE_TAG_KEYS: Record<string, TranslationKey> = {
@@ -228,7 +213,6 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
   const [notice, setNotice] = useState<Notice | null>(null);
   const [userEdited, setUserEdited] = useState(false);
   const [selected, setSelected] = useState<SelectedAudio | null>(null);
-  const [dragging, setDragging] = useState(false);
   const [localSpokenLang, setLocalSpokenLang] = useState<SupportedLanguage | 'auto'>(
     spokenLanguageProp ?? preferredLanguage ?? 'auto'
   );
@@ -266,7 +250,6 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
   const discardRecordingRef = useRef<Notice | null>(null);
   const limitReachedRef = useRef(false);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const selectedRef = useRef<SelectedAudio | null>(null);
   const fileSeqRef = useRef(0);
   const uploadAbortRef = useRef<AbortController | null>(null);
@@ -704,73 +687,6 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
     setSelected(next);
   };
 
-  const selectAudioFile = (file: File) => {
-    const extensions = caps?.acceptedExtensions?.length ? caps.acceptedExtensions : DEFAULT_AUDIO_EXTENSIONS;
-    const mimeTypes = caps?.acceptedMimeTypes?.length ? caps.acceptedMimeTypes : DEFAULT_AUDIO_MIME_TYPES;
-    if (!isAcceptedAudioFile(file, extensions, mimeTypes)) {
-      setNotice({ tone: 'error', key: 'voice.fileTypeInvalid', values: { name: file.name } });
-      return;
-    }
-    if (file.size === 0) {
-      setNotice({ tone: 'error', key: 'voice.fileEmpty' });
-      return;
-    }
-    if (file.size > maxAudioBytes) {
-      setNotice({ tone: 'error', key: 'voice.fileTooLarge', values: { size: formatSize(file.size), max: maxAudioMb } });
-      return;
-    }
-    setPendingConflict(null);
-    fileSeqRef.current += 1;
-    const id = fileSeqRef.current;
-    replaceSelected({
-      id,
-      file,
-      previewUrl: URL.createObjectURL(file),
-      source: 'uploaded',
-      formatLabel: audioFormatTag(file),
-      durationLoading: true,
-      transcribed: false,
-    });
-    setNotice({ tone: 'info', key: 'voice.stateSelected' });
-    void readAudioDuration(file).then((durationSeconds) => {
-      if (!mountedRef.current || selectedRef.current?.id !== id) return;
-      const next = { ...selectedRef.current, durationSeconds, durationLoading: false };
-      selectedRef.current = next;
-      setSelected(next);
-      if (durationSeconds && durationSeconds > maxFileSeconds + 0.5) {
-        setNotice({
-          tone: 'error',
-          key: 'voice.fileTooLong',
-          values: { duration: formatClock(durationSeconds), max: formatClock(maxFileSeconds) },
-        });
-      }
-    });
-  };
-
-  const handleFileChosen = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (file) selectAudioFile(file);
-  };
-
-  const handleDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    if (!isBusy && !recording) setDragging(true);
-  };
-
-  const handleDragLeave = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragging(false);
-  };
-
-  const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    setDragging(false);
-    if (isBusy || recording) return;
-    const file = e.dataTransfer.files?.[0];
-    if (file) selectAudioFile(file);
-  };
-
   const removeSelected = () => {
     uploadAbortRef.current?.abort();
     replaceSelected(null);
@@ -946,12 +862,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
     <div
       role="group"
       aria-label={t('voice.controlsLabel')}
-      onDragOver={handleDragOver}
-      onDragLeave={handleDragLeave}
-      onDrop={handleDrop}
-      className={`rounded-xl border p-3.5 space-y-3 transition-colors ${
-        dragging ? 'border-[#7769d8] bg-[#eef1ff]/75' : 'border-[#e6e9f7] bg-white'
-      }`}
+      className="rounded-xl border border-[#e6e9f7] bg-white p-3.5 space-y-3"
     >
       {/* Control bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -1042,30 +953,6 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
               </Button>
             ))}
 
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={AUDIO_FILE_ACCEPT}
-            className="hidden"
-            tabIndex={-1}
-            aria-label={t('voice.uploadAudioAria')}
-            onChange={handleFileChosen}
-          />
-         {!selected && (
-        /*   <Button
-              type="button"
-              variant="secondary"
-              size="sm"
-              className={FOCUS_RING}
-              aria-label={t('voice.uploadAudioAria')}
-              disabled={isBusy || recording}
-              leftIcon={<Upload className="h-3.5 w-3.5 text-[#171b3c]" />}
-              onClick={() => fileInputRef.current?.click()}
-            >
-              {t('voice.uploadAudio')}
-            </Button>
-          )}*
-
           {wantsReadAloud && (
             <Button
               type="button"
@@ -1086,7 +973,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
             >
               {speaking ? t('voice.stopReading') : t('voice.readAloud')}
             </Button>
-          )}*/
+          )}
 
           {dictating && (
             <span
@@ -1204,7 +1091,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
         )}
       </div>
 
-      {/* Selected or recorded audio preview 
+      {/* Selected or recorded audio preview */}
       {selected && (
         <div
           role="region"
@@ -1291,19 +1178,6 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
                     >
                       {t('voice.recordAgain')}
                     </Button>
-                  ) : (
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      className={FOCUS_RING}
-                      aria-label={t('voice.replaceFileAria', { name: selected.file.name })}
-                      disabled={isBusy}
-                      leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
-                      onClick={() => fileInputRef.current?.click()}
-                    >
-                      {t('voice.replaceFile')}
-                    </Button>
                   )}
                   <Button
                     type="button"
@@ -1325,7 +1199,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
               )}
             </div>
           </div>
-*/
+
           <audio
             controls
             preload="metadata"
@@ -1358,18 +1232,6 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
               </p>
             </div>
           )}
-        </div>
-      )}
-
-      {!selected && (
-        <div
-          onClick={() => {
-            if (!isBusy && !recording) fileInputRef.current?.click();
-          }}
-          className="cursor-pointer rounded-lg border border-dashed border-[#cfd6ee] bg-[#f8faff]/70 px-3 py-2 text-[11.5px] text-[#66708f] hover:border-[#7769d8] transition-colors flex flex-wrap items-center justify-between gap-2"
-        >
-          <span>{t('voice.dragDropHint')}</span>
-          <span className="text-[#8a93b0]">{t('voice.uploadHint', { size: maxAudioMb, duration: formatClock(maxFileSeconds) })}</span>
         </div>
       )}
 
