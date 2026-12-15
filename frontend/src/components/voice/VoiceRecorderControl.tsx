@@ -1064,7 +1064,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
             >
               {t('voice.uploadAudio')}
             </Button>
-          )}*/
+          )}*
 
           {wantsReadAloud && (
             <Button
@@ -1086,7 +1086,7 @@ export const VoiceRecorderControl: React.FC<VoiceRecorderControlProps> = ({
             >
               {speaking ? t('voice.stopReading') : t('voice.readAloud')}
             </Button>
-          )}
+          )}*/
 
           {dictating && (
             <span
