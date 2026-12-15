@@ -24,9 +24,6 @@ export default defineMessages(
     expiryLabel: 'Invitation Expiry',
     expiryOneDay: '1 day (24 hours)',
     expiryRecommended: '{count} days (Recommended)',
-    blueprintTitle: 'Include Visual Product Blueprint Preview',
-    blueprintBody:
-      'Lets the client explore the interactive prototype and confirm, modify, reject, or request missing screens before development starts.',
     otpTitle: 'Require Email OTP Verification',
     otpBody:
       'Adds a 6-digit email verification code check on top of the cryptographic URL token and one-time access code.',
@@ -68,9 +65,6 @@ export default defineMessages(
       expiryLabel: 'आमंत्रण की समय-सीमा',
       expiryOneDay: '1 दिन (24 घंटे)',
       expiryRecommended: '{count} दिन (अनुशंसित)',
-      blueprintTitle: 'विज़ुअल प्रोडक्ट ब्लूप्रिंट प्रीव्यू शामिल करें',
-      blueprintBody:
-        'डेवलपमेंट शुरू होने से पहले क्लाइंट इंटरैक्टिव प्रोटोटाइप देख सकता है और स्क्रीन की पुष्टि कर सकता है, बदलाव सुझा सकता है, उन्हें अस्वीकार कर सकता है या छूटी हुई स्क्रीन माँग सकता है।',
       otpTitle: 'ईमेल OTP सत्यापन अनिवार्य करें',
       otpBody:
         'क्रिप्टोग्राफ़िक URL टोकन और एक बार उपयोग होने वाले एक्सेस कोड के साथ-साथ 6 अंकों के ईमेल सत्यापन कोड की जाँच भी जोड़ता है।',
@@ -100,37 +94,3 @@ export default defineMessages(
       toastCreated: 'क्लायंट आमंत्रण तयार करून जतन केले.',
       errorGenerate: 'क्लायंट आमंत्रण तयार करता आले नाही.',
       toastRevoked: 'आमंत्रण रद्द केले.',
-      errorRevoke: 'आमंत्रण रद्द करता आले नाही.',
-      copiedFeedback: '{label} क्लिपबोर्डवर कॉपी केले',
-      copiedToast: '{label} कॉपी केले.',
-      copyFailed: 'कॉपी करता आले नाही — कृपया मजकूर निवडून स्वतः कॉपी करा.',
-      privacyTitle: 'क्लायंटची गोपनीयता आणि सुरक्षा',
-      privacyBody:
-        'क्लायंटला फक्त त्यांच्यासाठी तयार केलेले स्पष्टीकरण प्रश्न, फीचर प्राधान्याचे पर्याय आणि बजेटविषयक पसंती दिसतात. डेव्हलपरच्या अंतर्गत नोंदी आणि मूळ स्कोअर खाजगी राहतात.',
-      clientEmailLabel: 'क्लायंट ईमेल (ऐच्छिक)',
-      expiryLabel: 'आमंत्रणाची मुदत',
-      expiryOneDay: '1 दिवस (24 तास)',
-      expiryRecommended: '{count} दिवस (शिफारस केलेले)',
-      blueprintTitle: 'व्हिज्युअल प्रॉडक्ट ब्लूप्रिंट प्रिव्ह्यू समाविष्ट करा',
-      blueprintBody:
-        'डेव्हलपमेंट सुरू होण्यापूर्वी क्लायंट इंटरॲक्टिव्ह प्रोटोटाइप पाहू शकतो आणि स्क्रीनची पुष्टी करू शकतो, बदल सुचवू शकतो, त्या नाकारू शकतो किंवा राहिलेल्या स्क्रीनची मागणी करू शकतो.',
-      otpTitle: 'ईमेल OTP पडताळणी आवश्यक करा',
-      otpBody:
-        'क्रिप्टोग्राफिक URL टोकन आणि एकदाच वापरता येणाऱ्या ॲक्सेस कोडसोबतच 6 अंकी ईमेल पडताळणी कोडची तपासणीही जोडते.',
-      generatingInvitation: 'आमंत्रण तयार होत आहे...',
-      generateInvitation: 'आमंत्रण तयार करा',
-      revokedNotice:
-        'हे आमंत्रण रद्द केले आहे. क्लायंटला आता या लिंकद्वारे पोर्टल उघडता किंवा उत्तरे सबमिट करता येणार नाहीत.',
-      expiresOn: '{date} रोजी मुदत संपेल',
-      invitationLinkHeading: 'क्लायंट आमंत्रण लिंक',
-      invitationLinkLabel: 'आमंत्रण लिंक',
-      accessCodeLabel: 'ॲक्सेस कोड',
-      oneTimeAccessCode: 'एकदाच वापरता येणारा ॲक्सेस कोड:',
-      copyAccessCode: 'ॲक्सेस कोड कॉपी करा',
-      revoking: 'रद्द होत आहे...',
-      revokeInvitation: 'आमंत्रण रद्द करा',
-      openPortal: 'पोर्टल उघडा',
-      done: 'झाले',
-    },
-  }
-);
